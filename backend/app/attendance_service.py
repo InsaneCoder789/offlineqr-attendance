@@ -276,7 +276,8 @@ def start_attendance_session(faculty_id: UUID, course_offering_id: UUID,
                 conn.execute(
                     """
                     UPDATE attendance_sessions
-                    SET state = 'ACTIVE', started_at = COALESCE(started_at, %s), updated_at = now()
+                    SET state = 'ACTIVE', started_at = COALESCE(started_at, %s),
+                        closed_at = NULL, updated_at = now()
                     WHERE id = %s
                     """,
                     [now, session_id],

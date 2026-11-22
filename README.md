@@ -190,6 +190,11 @@ Faculty access is scoped at the API and database boundary. Real institutional us
 - QR replay, stale epoch, revoked device, wrong enrollment and duplicate proof rejection.
 - No passwords, private keys, confidential spreadsheets or onboarding registers committed to Git.
 
+## Documentation
+
+- [How it works, in plain language](docs/FLOW_FOR_MARKETING.md): a non-technical walkthrough with diagrams of online and offline scanning, protection against cheating and end-of-class absences.
+- [Project user manual](docs/USER_MANUAL.md): step-by-step guides for the student app, the faculty portal and the ICT admin portal. Screenshot checklist: [docs/manual/SCREENSHOTS.md](docs/manual/SCREENSHOTS.md).
+
 ## Repository Layout
 
 ```text

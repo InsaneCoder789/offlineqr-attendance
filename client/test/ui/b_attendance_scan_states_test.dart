@@ -416,10 +416,10 @@ void main() {
       double y(String t) => tester.getTopLeft(find.text(t)).dy;
       // Lowest first: Zebra (10%) above Alpha (90%).
       expect(y('Zebra studies'), lessThan(y('Alpha studies')));
-      await tester.tap(find.text('A to Z'));
+      await tester.tap(find.text('A–Z'));
       await tester.pump(const Duration(milliseconds: 450));
       expect(y('Alpha studies'), lessThan(y('Zebra studies')));
-      await tester.tap(find.text('Lowest first'));
+      await tester.tap(find.text('At risk first'));
       await tester.pump(const Duration(milliseconds: 450));
       expect(y('Zebra studies'), lessThan(y('Alpha studies')));
       expect(tester.takeException(), isNull);

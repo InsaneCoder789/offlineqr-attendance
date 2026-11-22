@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/database/local_database.dart';
@@ -5,11 +7,11 @@ import '../../core/network/api_config.dart';
 import '../../core/security/student_auth_service.dart';
 import '../../core/security/student_auth_store.dart';
 import '../../core/sync/bootstrap_sync_service.dart';
-import '../../ui/dark_kit.dart';
 import '../../ui/dark_kit_extra_b.dart';
-import '../../ui/product_components.dart';
 import '../../ui/product_theme.dart';
 import '../../ui/responsive.dart';
+import '../../ui/silk/silk.dart';
+import '../../ui/silk/silk_extra_b.dart';
 
 class StudentLoginPage extends StatefulWidget {
   const StudentLoginPage({
@@ -44,10 +46,11 @@ class _StudentLoginPageState extends State<StudentLoginPage> {
   }
 
   Future<void> login() async {
+    if (loading) return;
     final roll = rollController.text.trim();
+    final password = passwordController.text;
     final rollProblem = LoginValidation.rollProblem(roll);
-    final passwordProblem =
-        LoginValidation.passwordProblem(passwordController.text);
+    final passwordProblem = LoginValidation.passwordProblem(password);
     if (rollProblem != null || passwordProblem != null) {
       setState(() {
         rollError = rollProblem;
@@ -67,11 +70,11 @@ class _StudentLoginPageState extends State<StudentLoginPage> {
           StudentAuthService(baseUri: apiBaseUri(), store: widget.authStore);
       final result = await auth.login(
         rollNumber: roll,
-        password: passwordController.text,
+        password: password,
       );
+      if (!mounted) return;
       if (result.mustChangePassword) {
-        final changed =
-            await _requirePasswordChange(auth, passwordController.text);
+        final changed = await _requirePasswordChange(auth, password);
         if (!changed) return;
         throw StateError(
             'Password changed. Sign in again with your new password.');
@@ -81,7 +84,7 @@ class _StudentLoginPageState extends State<StudentLoginPage> {
         baseUri: apiBaseUri(),
         authStore: widget.authStore,
       ).sync();
-      widget.onLoginComplete();
+      if (mounted) widget.onLoginComplete();
     } catch (exception) {
       if (mounted) {
         setState(
@@ -96,17 +99,9 @@ class _StudentLoginPageState extends State<StudentLoginPage> {
 
   Future<bool> _requirePasswordChange(
       StudentAuthService auth, String currentPassword) async {
-    final result = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      isDismissible: false,
-      enableDrag: false,
-      useSafeArea: true,
-      showDragHandle: false,
-      backgroundColor: ProductColors.surfaceElevated,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
+    final result = await showSilkSheet<bool>(
+      context,
+      dismissible: false,
       builder: (context) => _CreatePasswordSheet(
         auth: auth,
         currentPassword: currentPassword,
@@ -263,120 +258,106 @@ class StudentLoginView extends StatelessWidget {
   final LoginProblem? problem;
   final VoidCallback? onChanged;
 
-  Widget _banner(LoginProblem p) {
+  Widget _notice(LoginProblem p) {
     switch (p.issue) {
       case LoginIssue.passwordChanged:
-        return ProductNoticeBanner(
+        return SilkNotice(
           title: 'Password updated',
           message: p.message,
-          tone: StatusTone.success,
+          mood: SilkMood.calm,
         );
       case LoginIssue.wrongPassword:
         final left = p.attemptsLeft;
-        return ProductNoticeBanner(
+        return SilkNotice(
           title: 'Sign in unsuccessful',
           message: left == null
               ? p.message
               : '${p.message} $left ${left == 1 ? 'attempt' : 'attempts'} left before a temporary lock.',
-          tone: StatusTone.error,
         );
       case LoginIssue.lockedOut:
-        final min = p.lockMinutes;
-        return ProductNoticeBanner(
-          title: 'Too many attempts',
-          message: min == null
-              ? 'Sign in is paused for a few minutes. Try again shortly.'
-              : 'Sign in is paused. Try again in $min ${min == 1 ? 'minute' : 'minutes'}.',
-          tone: StatusTone.warning,
-        );
+        return _LockoutNotice(key: ValueKey(p.message), minutes: p.lockMinutes);
       case LoginIssue.offline:
-        return ProductNoticeBanner(
+        return SilkNotice(
           title: 'You are offline',
           message: p.message,
-          tone: StatusTone.warning,
+          mood: SilkMood.warning,
+          icon: Icons.wifi_off_rounded,
           action: submitting
               ? null
-              : TextButton.icon(
-                  onPressed: onSubmit,
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: const Text('Try again'),
-                ),
+              : SilkTextAction(
+                  label: 'Try again',
+                  color: SilkPalette.amberText,
+                  onPressed: onSubmit),
         );
       case LoginIssue.server:
-        return ProductNoticeBanner(
+        return SilkNotice(
           title: 'Server problem',
           message:
               '${p.message}\nThis is not your fault. Try again in a moment.',
-          tone: StatusTone.error,
         );
       case LoginIssue.other:
-        return ProductNoticeBanner(
+        return SilkNotice(
           title: 'Sign in unsuccessful',
           message: p.message,
-          tone: StatusTone.error,
         );
     }
+  }
+
+  void _showHelp(BuildContext context) {
+    showSilkSheet<void>(
+      context,
+      builder: (_) => const SilkInfoSheet(
+        icon: Icons.support_agent_rounded,
+        title: 'Trouble signing in?',
+        lines: [
+          'Use your institution roll number (digits only) and the password issued by your institution.',
+          'Forgot your password or locked out? After a few wrong attempts sign in pauses for a short while. Wait, then try again, or ask the ICT help desk to reset it.',
+          'New phone? Sign in here, then open Profile → Attendance device to transfer or relink.',
+        ],
+        closeLabel: 'Got it',
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Scaffold(
+    return SilkScaffold(
       resizeToAvoidBottomInset: true,
-      body: Stack(
-        children: [
-          const Positioned(
-            top: -120,
-            left: -80,
-            right: -80,
-            height: 520,
-            child: AmbientGlow(opacity: 0.30),
-          ),
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) => ListView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: EdgeInsets.symmetric(
-                  horizontal: constraints.maxWidth > 600
-                      ? (constraints.maxWidth - 480) / 2
-                      : ProductSpacing.x5,
-                  vertical: ProductSpacing.x6,
-                ),
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final narrow = constraints.maxWidth < 340;
+            final wide = constraints.maxWidth >= 600;
+            final landscape = constraints.maxWidth > constraints.maxHeight &&
+                constraints.maxHeight < 500;
+            final side = narrow ? ProductSpacing.x3 : ProductSpacing.x4;
+            final hero = Padding(
+              padding: EdgeInsets.fromLTRB(
+                narrow ? ProductSpacing.x4 : 28 - side,
+                landscape ? ProductSpacing.x5 : (narrow ? 40 : 72),
+                ProductSpacing.x4,
+                ProductSpacing.x6,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const FadeSlideIn(child: SilkLogoTile()),
+                  const SizedBox(height: 28),
                   FadeSlideIn(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: GlowMark(
-                        size: 76,
-                        child: Container(
-                          width: 72,
-                          height: 72,
-                          padding: const EdgeInsets.all(ProductSpacing.x3),
-                          decoration: BoxDecoration(
-                            color: ProductColors.surfaceElevated,
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(
-                                color: ProductColors.brandPrimary
-                                    .withValues(alpha: 0.4)),
+                    index: 1,
+                    child: CappedTextScale(
+                      max: 1.5,
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          'Attendance that stays with you.',
+                          style: theme.textTheme.displaySmall?.copyWith(
+                            fontSize: narrow ? 28 : 34,
+                            height: 1.1,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.85,
                           ),
-                          child: const ProductLogo(height: 48),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: ProductSpacing.x6),
-                  CappedTextScale(
-                    max: 1.4,
-                    child: FadeSlideIn(
-                      index: 1,
-                      child: Text(
-                        'Welcome to OfflineQR',
-                        style: theme.textTheme.displaySmall?.copyWith(
-                          fontSize: constraints.maxWidth < 340 ? 30 : 40,
-                          height: 1.04,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -1.4,
                         ),
                       ),
                     ),
@@ -385,122 +366,200 @@ class StudentLoginView extends StatelessWidget {
                   FadeSlideIn(
                     index: 2,
                     child: Text(
-                      'Sign in with your institutional student credentials. Your assigned section and timetable are loaded automatically.',
+                      'Sign in with your institution roll number.',
                       style: theme.textTheme.bodyLarge?.copyWith(
-                        color: ProductColors.textSecondary,
-                      ),
+                          color: ProductColors.textSecondary, fontSize: 15),
                     ),
                   ),
-                  const SizedBox(height: ProductSpacing.x8),
-                  FadeSlideIn(
-                    index: 3,
-                    child: GlassCard(
-                      padding: const EdgeInsets.all(ProductSpacing.x5),
-                      radius: 28,
-                      glow: ProductColors.brandPrimary,
-                      child: AutofillGroup(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Student sign in',
-                                style: theme.textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -0.4)),
-                            const SizedBox(height: ProductSpacing.x1),
-                            Text(
-                              'Use the same roll number registered with Institution.',
-                              style: theme.textTheme.bodyMedium,
-                            ),
-                            const SizedBox(height: ProductSpacing.x4),
-                            TextField(
-                              controller: rollController,
-                              keyboardType: TextInputType.number,
-                              autofillHints: const [AutofillHints.username],
-                              textInputAction: TextInputAction.next,
-                              enabled: !submitting,
-                              maxLines: 1,
-                              scrollPadding: const EdgeInsets.all(24),
-                              onChanged: (_) => onChanged?.call(),
-                              decoration: _fieldDecoration(
-                                labelText: 'Roll number',
-                                hintText: '90010001',
-                                errorText: rollError,
-                                prefixIcon: const Icon(Icons.badge_outlined),
-                              ),
-                            ),
-                            const SizedBox(height: ProductSpacing.x4),
-                            TextField(
-                              controller: passwordController,
-                              obscureText: obscurePassword,
-                              autofillHints: const [AutofillHints.password],
-                              textInputAction: TextInputAction.done,
-                              enabled: !submitting,
-                              maxLines: 1,
-                              scrollPadding: const EdgeInsets.all(24),
-                              onChanged: (_) => onChanged?.call(),
-                              onSubmitted: (_) =>
-                                  submitting ? null : onSubmit(),
-                              decoration: _fieldDecoration(
-                                labelText: 'Password',
-                                errorText: passwordError,
-                                prefixIcon: const Icon(Icons.lock_outline),
-                                suffixIcon: IconButton(
-                                  tooltip: obscurePassword
-                                      ? 'Show password'
-                                      : 'Hide password',
-                                  onPressed: onToggleObscure,
-                                  icon: Icon(obscurePassword
-                                      ? Icons.visibility_outlined
-                                      : Icons.visibility_off_outlined),
-                                ),
-                              ),
-                            ),
-                            if (problem != null) ...[
-                              const SizedBox(height: ProductSpacing.x4),
-                              _banner(problem!),
-                            ],
-                            const SizedBox(height: ProductSpacing.x5),
-                            _NeonButton(
-                              onPressed: submitting ? null : onSubmit,
-                              loading: submitting,
-                              icon: Icons.login,
-                              label: submitting ? 'Signing in' : 'Continue',
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: ProductSpacing.x5),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                ],
+              ),
+            );
+            final form = FadeSlideIn(
+              index: 3,
+              child: SatinCard(
+                radius: 30,
+                padding: EdgeInsets.all(narrow ? ProductSpacing.x4 : 22),
+                child: AutofillGroup(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.only(top: 2),
-                        child: Icon(
-                          Icons.lock_outline_rounded,
-                          size: 16,
-                          color: ProductColors.textMuted,
+                      const _FieldLabel('Roll number'),
+                      Semantics(
+                        label: 'Roll number',
+                        child: TextField(
+                          controller: rollController,
+                          keyboardType: TextInputType.number,
+                          autofillHints: const [AutofillHints.username],
+                          textInputAction: TextInputAction.next,
+                          enabled: !submitting,
+                          maxLines: 1,
+                          scrollPadding:
+                              const EdgeInsets.fromLTRB(24, 24, 24, 120),
+                          onChanged: (_) => onChanged?.call(),
+                          style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              color: ProductColors.textPrimary),
+                          decoration: silkInputDecoration(
+                            hintText: 'e.g. 24155001',
+                            errorText: rollError,
+                          ),
                         ),
                       ),
-                      const SizedBox(width: ProductSpacing.x2),
-                      Flexible(
-                        child: Text(
-                          'Your attendance device remains bound to your student identity.',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium
-                              ?.copyWith(color: ProductColors.textMuted),
+                      const SizedBox(height: 14),
+                      const _FieldLabel('Password'),
+                      Semantics(
+                        label: 'Password',
+                        child: TextField(
+                          controller: passwordController,
+                          obscureText: obscurePassword,
+                          autofillHints: const [AutofillHints.password],
+                          textInputAction: TextInputAction.done,
+                          enabled: !submitting,
+                          maxLines: 1,
+                          scrollPadding:
+                              const EdgeInsets.fromLTRB(24, 24, 24, 120),
+                          onChanged: (_) => onChanged?.call(),
+                          onSubmitted: (_) => submitting ? null : onSubmit(),
+                          style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              color: ProductColors.textPrimary),
+                          decoration: silkInputDecoration(
+                            errorText: passwordError,
+                            suffixIcon: Padding(
+                              padding: const EdgeInsetsDirectional.only(end: 4),
+                              child: IconButton(
+                                tooltip: obscurePassword
+                                    ? 'Show password'
+                                    : 'Hide password',
+                                constraints: const BoxConstraints(
+                                    minWidth: 48, minHeight: 48),
+                                onPressed: onToggleObscure,
+                                color: ProductColors.textSecondary,
+                                icon: Icon(obscurePassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      SilkAnimatedSize(
+                        child: problem == null
+                            ? const SizedBox(width: double.infinity)
+                            : Padding(
+                                padding: const EdgeInsets.only(top: 14),
+                                child: _notice(problem!),
+                              ),
+                      ),
+                      const SizedBox(height: 18),
+                      JadeButton(
+                        label: submitting ? 'Signing in' : 'Sign in',
+                        busy: submitting,
+                        onPressed: submitting ? null : onSubmit,
+                      ),
+                      const SizedBox(height: ProductSpacing.x1),
+                      Center(
+                        child: SilkTextAction(
+                          label: 'Trouble signing in?',
+                          onPressed: () => _showHelp(context),
                         ),
                       ),
                     ],
                   ),
-                ],
+                ),
               ),
-            ),
-          ),
-        ],
+            );
+            final gutter = constraints.maxWidth > 460 + side * 2
+                ? (constraints.maxWidth - 460) / 2
+                : side;
+            final bottom = wide ? ProductSpacing.x8 : ProductSpacing.x4;
+            return SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.fromLTRB(gutter, 0, gutter, bottom),
+              child: ConstrainedBox(
+                // Fill the viewport so the form card sits at the bottom;
+                // taller content (keyboard, big text) simply scrolls.
+                constraints: BoxConstraints(
+                    minHeight: (constraints.maxHeight - bottom)
+                        .clamp(0, double.infinity)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [hero, form],
+                ),
+              ),
+            );
+          },
+        ),
       ),
+    );
+  }
+}
+
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(start: 2, bottom: 6),
+        child: Text(text,
+            style: const TextStyle(
+                color: silkLabel, fontSize: 13, fontWeight: FontWeight.w600)),
+      ),
+    );
+  }
+}
+
+/// Lockout notice with a live minute countdown when the server named one.
+class _LockoutNotice extends StatefulWidget {
+  const _LockoutNotice({super.key, this.minutes});
+
+  final int? minutes;
+
+  @override
+  State<_LockoutNotice> createState() => _LockoutNoticeState();
+}
+
+class _LockoutNoticeState extends State<_LockoutNotice> {
+  Timer? _timer;
+  late int? _left = widget.minutes;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_left != null && _left! > 0) {
+      _timer = Timer.periodic(const Duration(minutes: 1), (t) {
+        if (!mounted) return;
+        setState(() => _left = (_left! - 1).clamp(0, 1 << 20));
+        if (_left == 0) t.cancel();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final min = _left;
+    return SilkNotice(
+      title: 'Too many attempts',
+      mood: SilkMood.warning,
+      icon: Icons.lock_clock_outlined,
+      message: min == null
+          ? 'Sign in is paused for a few minutes. Try again shortly.'
+          : min == 0
+              ? 'You can try signing in again now.'
+              : 'Sign in is paused. Try again in $min ${min == 1 ? 'minute' : 'minutes'}.',
     );
   }
 }
@@ -571,6 +630,7 @@ class _CreatePasswordFormState extends State<CreatePasswordForm> {
       confirmPassword.text == newPassword.text;
 
   Future<void> _submit() async {
+    if (saving) return;
     if (newPassword.text != confirmPassword.text) {
       setState(() => sheetError = 'The passwords do not match.');
       return;
@@ -601,6 +661,10 @@ class _CreatePasswordFormState extends State<CreatePasswordForm> {
     final theme = Theme.of(context);
     final showMismatch =
         confirmPassword.text.isNotEmpty && !_matches && !saving;
+    const fieldStyle = TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w500,
+        color: ProductColors.textPrimary);
     return PopScope(
       canPop: false,
       child: SingleChildScrollView(
@@ -614,215 +678,139 @@ class _CreatePasswordFormState extends State<CreatePasswordForm> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
-            child: done
-                ? Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.check_circle_rounded,
-                          size: 56, color: ProductColors.success),
-                      const SizedBox(height: ProductSpacing.x3),
-                      Text('Password updated',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.titleLarge),
-                      const SizedBox(height: ProductSpacing.x2),
-                      Text('Sign in again with your new password.',
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium),
-                    ],
-                  )
-                : Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text('Create your password',
-                          style: theme.textTheme.headlineSmall
-                              ?.copyWith(fontSize: 26, letterSpacing: -0.8)),
-                      const SizedBox(height: ProductSpacing.x2),
-                      Text(
-                        'Your temporary password must be replaced before attendance services can be used.',
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                      const SizedBox(height: ProductSpacing.x4),
-                      TextField(
-                        controller: newPassword,
-                        obscureText: obscure,
-                        enabled: !saving,
-                        maxLines: 1,
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const [AutofillHints.newPassword],
-                        scrollPadding: EdgeInsets.only(bottom: inset + 24),
-                        onChanged: (_) => setState(() {}),
-                        decoration: _fieldDecoration(
-                          labelText: 'New password',
-                          suffixIcon: IconButton(
-                            tooltip:
-                                obscure ? 'Show passwords' : 'Hide passwords',
-                            onPressed: () => setState(() => obscure = !obscure),
-                            icon: Icon(obscure
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined),
+            child: AnimatedSwitcher(
+              duration: silkMotion(context),
+              child: done
+                  ? Column(
+                      key: const ValueKey('done'),
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SilkIconBadge(
+                            icon: Icons.check_rounded, size: 88),
+                        const SizedBox(height: ProductSpacing.x5),
+                        Semantics(
+                          liveRegion: true,
+                          child: Text('Password updated',
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.titleLarge
+                                  ?.copyWith(fontSize: 22)),
+                        ),
+                        const SizedBox(height: ProductSpacing.x2),
+                        Text('Sign in again with your new password.',
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodyMedium),
+                      ],
+                    )
+                  : Column(
+                      key: const ValueKey('form'),
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child:
+                              SilkIconChip(icon: Icons.key_rounded, size: 48),
+                        ),
+                        const SizedBox(height: ProductSpacing.x4),
+                        Semantics(
+                          header: true,
+                          child: Text('Create your password',
+                              style: theme.textTheme.headlineSmall?.copyWith(
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -0.6)),
+                        ),
+                        const SizedBox(height: ProductSpacing.x2),
+                        Text(
+                          'Your temporary password must be replaced before attendance services can be used.',
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                        const SizedBox(height: ProductSpacing.x5),
+                        TextField(
+                          controller: newPassword,
+                          obscureText: obscure,
+                          enabled: !saving,
+                          maxLines: 1,
+                          style: fieldStyle,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.newPassword],
+                          scrollPadding: EdgeInsets.only(bottom: inset + 24),
+                          onChanged: (_) => setState(() {}),
+                          decoration: silkInputDecoration(
+                            labelText: 'New password',
+                            suffixIcon: IconButton(
+                              tooltip:
+                                  obscure ? 'Show passwords' : 'Hide passwords',
+                              constraints: const BoxConstraints(
+                                  minWidth: 48, minHeight: 48),
+                              onPressed: () =>
+                                  setState(() => obscure = !obscure),
+                              icon: Icon(obscure
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined),
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: ProductSpacing.x3),
-                      PasswordStrengthMeter(
-                          strength: passwordStrength(newPassword.text,
-                              minLength: _minLength)),
-                      const SizedBox(height: ProductSpacing.x3),
-                      TextField(
-                        controller: confirmPassword,
-                        obscureText: obscure,
-                        enabled: !saving,
-                        maxLines: 1,
-                        textInputAction: TextInputAction.done,
-                        autofillHints: const [AutofillHints.newPassword],
-                        scrollPadding: EdgeInsets.only(bottom: inset + 24),
-                        onChanged: (_) => setState(() {}),
-                        onSubmitted: (_) => saving ? null : _submit(),
-                        decoration: _fieldDecoration(
-                          labelText: 'Confirm new password',
-                          errorText: showMismatch
-                              ? 'The passwords do not match.'
-                              : null,
-                        ),
-                      ),
-                      const SizedBox(height: ProductSpacing.x3),
-                      _Rule(
-                          ok: _longEnough,
-                          label: 'At least $_minLength characters'),
-                      _Rule(
-                          ok: _kindsOk,
-                          label:
-                              'Three of: lowercase, uppercase, number, symbol'),
-                      _Rule(ok: _matches, label: 'Both passwords match'),
-                      if (sheetError != null) ...[
                         const SizedBox(height: ProductSpacing.x3),
-                        ProductNoticeBanner(
-                          title: 'Could not set password',
-                          message: sheetError!,
-                          tone: StatusTone.error,
+                        SilkStrengthMeter(
+                            strength: passwordStrength(newPassword.text,
+                                minLength: _minLength)),
+                        const SizedBox(height: ProductSpacing.x4),
+                        TextField(
+                          controller: confirmPassword,
+                          obscureText: obscure,
+                          enabled: !saving,
+                          maxLines: 1,
+                          style: fieldStyle,
+                          textInputAction: TextInputAction.done,
+                          autofillHints: const [AutofillHints.newPassword],
+                          scrollPadding: EdgeInsets.only(bottom: inset + 24),
+                          onChanged: (_) => setState(() {}),
+                          onSubmitted: (_) => saving ? null : _submit(),
+                          decoration: silkInputDecoration(
+                            labelText: 'Confirm new password',
+                            errorText: showMismatch
+                                ? 'The passwords do not match.'
+                                : null,
+                          ),
+                        ),
+                        const SizedBox(height: ProductSpacing.x3),
+                        SatinCard(
+                          radius: 18,
+                          padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              SilkCheckRule(
+                                  ok: _longEnough,
+                                  label: 'At least $_minLength characters'),
+                              SilkCheckRule(
+                                  ok: _kindsOk,
+                                  label:
+                                      'Three of: lowercase, uppercase, number, symbol'),
+                              SilkCheckRule(
+                                  ok: _matches, label: 'Both passwords match'),
+                            ],
+                          ),
+                        ),
+                        if (sheetError != null) ...[
+                          const SizedBox(height: ProductSpacing.x3),
+                          SilkNotice(
+                            title: 'Could not set password',
+                            message: sheetError!,
+                          ),
+                        ],
+                        const SizedBox(height: ProductSpacing.x5),
+                        JadeButton(
+                          onPressed: saving ? null : _submit,
+                          busy: saving,
+                          icon: Icons.check_rounded,
+                          label: saving ? 'Saving' : 'Set password',
                         ),
                       ],
-                      const SizedBox(height: ProductSpacing.x4),
-                      _NeonButton(
-                        onPressed: saving ? null : _submit,
-                        loading: saving,
-                        icon: Icons.check_rounded,
-                        label: saving ? 'Saving' : 'Set password',
-                      ),
-                    ],
-                  ),
+                    ),
+            ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Rule extends StatelessWidget {
-  const _Rule({required this.ok, required this.label});
-
-  final bool ok;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: ProductSpacing.x1),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            ok ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
-            size: 18,
-            color: ok ? ProductColors.success : ProductColors.textMuted,
-          ),
-          const SizedBox(width: ProductSpacing.x2),
-          Expanded(
-            child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-InputDecoration _fieldDecoration({
-  required String labelText,
-  String? hintText,
-  String? errorText,
-  Widget? prefixIcon,
-  Widget? suffixIcon,
-}) {
-  OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: BorderSide(color: c, width: w),
-      );
-  return InputDecoration(
-    labelText: labelText,
-    hintText: hintText,
-    errorText: errorText,
-    errorMaxLines: 3,
-    prefixIcon: prefixIcon,
-    suffixIcon: suffixIcon,
-    fillColor: Colors.black.withValues(alpha: 0.35),
-    border: border(Colors.white.withValues(alpha: 0.10)),
-    enabledBorder: border(Colors.white.withValues(alpha: 0.10)),
-    focusedBorder: border(ProductColors.brandPrimary, 1.6),
-    errorBorder: border(ProductColors.error),
-    focusedErrorBorder: border(ProductColors.error, 1.6),
-    disabledBorder: border(Colors.white.withValues(alpha: 0.05)),
-  );
-}
-
-class _NeonButton extends StatelessWidget {
-  const _NeonButton({
-    required this.onPressed,
-    required this.label,
-    this.icon,
-    this.loading = false,
-  });
-
-  final VoidCallback? onPressed;
-  final String label;
-  final IconData? icon;
-  final bool loading;
-
-  @override
-  Widget build(BuildContext context) {
-    final enabled = onPressed != null;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: enabled
-            ? [
-                BoxShadow(
-                    color: ProductColors.brandPrimary.withValues(alpha: 0.4),
-                    blurRadius: 24,
-                    spreadRadius: -6,
-                    offset: const Offset(0, 8)),
-              ]
-            : null,
-      ),
-      child: SizedBox(
-        width: double.infinity,
-        child: FilledButton.icon(
-          style: FilledButton.styleFrom(
-            minimumSize: const Size(48, 56),
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            textStyle:
-                const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
-          ),
-          onPressed: onPressed,
-          icon: loading
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : Icon(icon),
-          label: Text(label, textAlign: TextAlign.center),
         ),
       ),
     );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'dark_kit.dart';
 import 'product_theme.dart';
+import 'silk/silk.dart';
 
 /// The one place that defines how every non-happy-path looks:
 /// loading (skeleton), empty, error (with retry), offline / stale.
@@ -55,7 +56,8 @@ class StateView extends StatelessWidget {
   const StateView.offline({
     Key? key,
     this.title = 'You are offline',
-    this.message = 'Showing what is saved on this phone. It will update when you reconnect.',
+    this.message =
+        'Showing what is saved on this phone. It will update when you reconnect.',
     this.actionLabel,
     this.onAction,
     this.compact = false,
@@ -84,27 +86,53 @@ class StateView extends StatelessWidget {
       container: true,
       liveRegion: kind == ViewKind.error,
       child: GlassCard(
-        padding: EdgeInsets.all(compact ? ProductSpacing.x4 : ProductSpacing.x6),
+        glow: tone,
+        padding:
+            EdgeInsets.all(compact ? ProductSpacing.x4 : ProductSpacing.x6),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            DecoratedBox(
-              decoration: BoxDecoration(shape: BoxShape.circle, color: tone.withValues(alpha: 0.14)),
-              child: Padding(
-                padding: EdgeInsets.all(compact ? 10 : 16),
-                child: Icon(icon, size: compact ? 24 : 32, color: tone),
+            ExcludeSemantics(
+              child: Container(
+                width: compact ? 48 : 72,
+                height: compact ? 48 : 72,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    center: const Alignment(-0.3, -0.4),
+                    colors: [Colors.white, SilkPalette.tint(tone, 0.16)],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                        color: tone.withValues(alpha: 0.07),
+                        spreadRadius: compact ? 5 : 8),
+                    BoxShadow(
+                        color: tone.withValues(alpha: 0.18),
+                        blurRadius: compact ? 24 : 40,
+                        offset: Offset(0, compact ? 4 : 8),
+                        spreadRadius: -8),
+                  ],
+                ),
+                child: Icon(icon,
+                    size: compact ? 22 : 32,
+                    color: SilkPalette.inkOn(tone,
+                        background: SilkPalette.tint(tone, 0.16),
+                        minContrast: 3.2)),
               ),
             ),
             SizedBox(height: compact ? ProductSpacing.x2 : ProductSpacing.x4),
             if (title != null)
-              Text(title!, style: t.titleLarge, textAlign: TextAlign.center),
+              Text(title!,
+                  style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                  textAlign: TextAlign.center),
             if (message != null) ...[
               const SizedBox(height: ProductSpacing.x1),
               Text(message!, style: t.bodyMedium, textAlign: TextAlign.center),
             ],
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: ProductSpacing.x4),
-              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+              JadeButton(
+                  label: actionLabel!, onPressed: onAction, expand: false),
             ],
           ],
         ),
@@ -115,7 +143,11 @@ class StateView extends StatelessWidget {
 
 /// Slim inline banner (not a full card) for "stale data" / "offline" strips.
 class StatusStrip extends StatelessWidget {
-  const StatusStrip({super.key, required this.message, this.icon = Icons.cloud_off_outlined, this.color});
+  const StatusStrip(
+      {super.key,
+      required this.message,
+      this.icon = Icons.cloud_off_outlined,
+      this.color});
 
   final String message;
   final IconData icon;
@@ -128,18 +160,30 @@ class StatusStrip extends StatelessWidget {
       container: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: c.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(ProductRadius.medium),
-          border: Border.all(color: c.withValues(alpha: 0.3)),
+          borderRadius: BorderRadius.circular(16),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Colors.white, SilkPalette.tint(c, 0.08)],
+          ),
+          border: Border.all(color: c.withValues(alpha: 0.16)),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: ProductSpacing.x3, vertical: ProductSpacing.x2),
+          padding: const EdgeInsets.symmetric(
+              horizontal: ProductSpacing.x3, vertical: ProductSpacing.x2),
           child: Row(
             children: [
-              Icon(icon, size: 18, color: c),
+              Icon(icon,
+                  size: 18,
+                  color: SilkPalette.inkOn(c,
+                      background: SilkPalette.tint(c, 0.08), minContrast: 3.2)),
               const SizedBox(width: ProductSpacing.x2),
               Expanded(
-                child: Text(message, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: ProductColors.textPrimary)),
+                child: Text(message,
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodyMedium
+                        ?.copyWith(color: ProductColors.textPrimary)),
               ),
             ],
           ),
@@ -151,7 +195,8 @@ class StatusStrip extends StatelessWidget {
 
 /// Shimmering placeholder block. Static when animations are disabled.
 class SkeletonBox extends StatefulWidget {
-  const SkeletonBox({super.key, this.height = 16, this.width, this.radius = 10});
+  const SkeletonBox(
+      {super.key, this.height = 16, this.width, this.radius = 10});
 
   final double height;
   final double? width;
@@ -161,8 +206,10 @@ class SkeletonBox extends StatefulWidget {
   State<SkeletonBox> createState() => _SkeletonBoxState();
 }
 
-class _SkeletonBoxState extends State<SkeletonBox> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
+class _SkeletonBoxState extends State<SkeletonBox>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 1400));
 
   @override
   void didChangeDependencies() {
@@ -189,7 +236,9 @@ class _SkeletonBoxState extends State<SkeletonBox> with SingleTickerProviderStat
         height: widget.height,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(widget.radius),
-          color: Color.lerp(const Color(0xFF16201B), const Color(0xFF1F2C26), _c.value),
+          // Pale grey shimmer on white.
+          color: Color.lerp(
+              const Color(0xFFEDF2EE), const Color(0xFFE0E8E3), _c.value),
         ),
       ),
     );
@@ -225,7 +274,10 @@ class SkeletonList extends StatelessWidget {
                           const SkeletonBox(height: 12, width: 80),
                           const SizedBox(height: 8),
                           const SkeletonBox(height: 16),
-                          if (!compact) ...[const SizedBox(height: 8), const SkeletonBox(height: 12, width: 140)],
+                          if (!compact) ...[
+                            const SizedBox(height: 8),
+                            const SkeletonBox(height: 12, width: 140)
+                          ],
                         ],
                       ),
                     ),

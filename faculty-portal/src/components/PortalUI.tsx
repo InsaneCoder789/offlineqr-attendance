@@ -36,7 +36,6 @@ export function StatusBadge({
 }
 
 export function PageIntro({
-  eyebrow,
   title,
   description,
   actions,
@@ -47,13 +46,12 @@ export function PageIntro({
   actions?: React.ReactNode;
 }) {
   return (
-    <header className="silk-heading enter grid gap-4 sm:gap-5 sm:py-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-      <div className="min-w-0">
-        {eyebrow ? <p className="eyebrow mb-2 !text-primary">{eyebrow}</p> : null}
-        <h2 className="text-balance text-fluid-3xl font-bold leading-[1.05] tracking-tight">{title}</h2>
-        {description ? <p className="mt-2 max-w-3xl text-pretty text-sm leading-6 text-muted-foreground md:text-base">{description}</p> : null}
+    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+      <div className="min-w-0 flex-[1_1_20rem]">
+        <h2 className="text-balance text-[clamp(1.625rem,2.6vw,2.25rem)] font-extrabold leading-[1.1] tracking-tight [overflow-wrap:anywhere]">{title}</h2>
+        {description ? <p className="mt-2 max-w-3xl text-pretty text-[0.9375rem] leading-6 text-[#4a5c52] [overflow-wrap:anywhere]">{description}</p> : null}
       </div>
-      {actions ? <div className="flex flex-wrap items-center gap-2 [&>*]:max-sm:flex-1">{actions}</div> : null}
+      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
   );
 }
@@ -69,8 +67,8 @@ export function SectionHeading({
 }) {
   return (
     <div className="flex flex-col gap-3 border-b border-b-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h3 className="text-lg font-bold tracking-tight">{title}</h3>
+      <div className="min-w-0">
+        <h3 className="text-lg font-bold tracking-tight [overflow-wrap:anywhere]">{title}</h3>
         {description ? <p className="mt-1 text-sm leading-5 text-muted-foreground">{description}</p> : null}
       </div>
       {action}
@@ -101,7 +99,7 @@ export function MetricStrip({
   );
 }
 
-/** Glowing circular progress. `value` is 0-100. Pure CSS conic-gradient, no chart library. */
+/** Thin static circular progress. `value` is 0-100. Pure CSS conic-gradient, no chart library. */
 export function ProgressRing({
   value,
   size = "4.5rem",
@@ -163,7 +161,7 @@ export function Sparkline({
         </linearGradient>
       </defs>
       <path d={area} fill={`url(#${id})`} />
-      <path d={line} fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" style={{ filter: `drop-shadow(0 0 4px ${color})` }} />
+      <path d={line} fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
@@ -298,7 +296,7 @@ export function LoadingPanel({ rows = 4, label = "Loading", className }: { rows?
 /** Shared inline error with optional retry. */
 export function ErrorPanel({ title = "Could not load this view", message, onRetry, className }: { title?: string; message: string; onRetry?: () => void; className?: string }) {
   return (
-    <div role="alert" className={cn("m-5 flex flex-col items-start gap-3 rounded-2xl border border-destructive/35 bg-danger-soft p-4 sm:flex-row sm:items-center sm:justify-between", className)}>
+    <div role="alert" className={cn("m-5 flex flex-col items-start gap-3 rounded-2xl border border-[#efc9c1] bg-[#fbe9e5] p-4 sm:flex-row sm:items-center sm:justify-between", className)}>
       <div className="flex min-w-0 items-start gap-3">
         <AlertTriangle className="mt-0.5 size-5 shrink-0 text-destructive" aria-hidden="true" />
         <div className="min-w-0"><strong className="block text-sm font-semibold">{title}</strong><p className="mt-1 break-words text-sm text-muted-foreground">{message}</p></div>

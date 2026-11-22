@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'dark_kit.dart';
 import 'dark_kit_extra_b.dart';
 import 'product_theme.dart';
+import 'silk/silk.dart';
+import 'silk/system_screens.dart';
 import 'state_views.dart';
 
 const productLogoAsset = 'assets/branding/offlineqr_logo.png';
@@ -33,8 +35,12 @@ class _LogoFallback extends StatelessWidget {
       width: 96,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: ProductColors.brandPrimary,
-        borderRadius: BorderRadius.circular(ProductRadius.small),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF5CF0A0), Color(0xFF2FCB78), Color(0xFF22A963)],
+        ),
+        borderRadius: BorderRadius.circular(ProductRadius.medium),
       ),
       child: const Text(
         'OfflineQR',
@@ -77,14 +83,20 @@ class ProductCard extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: color ?? ProductColors.surface,
-        border: Border.all(color: borderColor ?? Colors.white.withValues(alpha: 0.07)),
+        border: Border.all(color: borderColor ?? SilkPalette.hairline),
         borderRadius: BorderRadius.circular(22),
         boxShadow: shadow
             ? [
                 BoxShadow(
-                  color: ProductColors.brandPrimary.withValues(alpha: 0.16),
+                  color: ProductColors.brandPrimary.withValues(alpha: 0.10),
                   blurRadius: 32,
-                  spreadRadius: -6,
+                  offset: const Offset(0, 12),
+                  spreadRadius: -10,
+                ),
+                const BoxShadow(
+                  color: Color(0x0A143A28),
+                  blurRadius: 3,
+                  offset: Offset(0, 1),
                 ),
               ]
             : null,
@@ -161,11 +173,23 @@ class ProductNoticeBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = switch (tone) {
-      StatusTone.success => (ProductColors.success, ProductColors.success.withValues(alpha: 0.12)),
-      StatusTone.warning => (ProductColors.warning, ProductColors.warning.withValues(alpha: 0.12)),
-      StatusTone.error => (ProductColors.error, ProductColors.error.withValues(alpha: 0.12)),
-      StatusTone.info => (ProductColors.info, ProductColors.info.withValues(alpha: 0.12)),
-      StatusTone.neutral => (ProductColors.textSecondary, Colors.white.withValues(alpha: 0.06)),
+      StatusTone.success => (
+          ProductColors.success,
+          SilkPalette.tint(ProductColors.success, 0.08)
+        ),
+      StatusTone.warning => (
+          ProductColors.warning,
+          SilkPalette.tint(ProductColors.warning, 0.08)
+        ),
+      StatusTone.error => (
+          ProductColors.error,
+          SilkPalette.tint(ProductColors.error, 0.08)
+        ),
+      StatusTone.info => (
+          ProductColors.info,
+          SilkPalette.tint(ProductColors.info, 0.08)
+        ),
+      StatusTone.neutral => (ProductColors.textSecondary, SilkPalette.mist),
     };
     final icon = switch (tone) {
       StatusTone.success => Icons.check_circle_outline_rounded,
@@ -181,9 +205,21 @@ class ProductNoticeBanner extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(ProductSpacing.x4),
         decoration: BoxDecoration(
-          color: palette.$2,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: palette.$1.withValues(alpha: 0.32)),
+          borderRadius: BorderRadius.circular(20),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Colors.white, Colors.white, palette.$2],
+            stops: const [0, 0.45, 1],
+          ),
+          border: Border.all(color: palette.$1.withValues(alpha: 0.16)),
+          boxShadow: const [
+            BoxShadow(
+                color: Color(0x10143A28),
+                blurRadius: 28,
+                offset: Offset(0, 12),
+                spreadRadius: -12),
+          ],
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,7 +235,8 @@ class ProductNoticeBanner extends StatelessWidget {
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: palette.$1,
+                          color: SilkPalette.inkOn(palette.$1,
+                              background: palette.$2),
                         ),
                   ),
                   const SizedBox(height: ProductSpacing.x1),
@@ -317,7 +354,7 @@ class ProductSectionLabel extends StatelessWidget {
       padding: const EdgeInsets.only(
           left: ProductSpacing.x1, bottom: ProductSpacing.x2),
       child: Text(
-        text.toUpperCase(),
+        text,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
@@ -415,9 +452,17 @@ class ProductSoftPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: ProductColors.brandPrimarySubtle,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: ProductColors.brandPrimary.withValues(alpha: 0.14)),
+        gradient: const RadialGradient(
+          center: Alignment.topLeft,
+          radius: 1.4,
+          colors: [
+            ProductColors.brandPrimarySoft,
+            Colors.white,
+          ],
+        ),
+        border: Border.all(color: SilkPalette.hairline.withValues(alpha: 0.7)),
+        boxShadow: SilkPalette.floatShadow,
       ),
       child: Padding(padding: padding, child: child),
     );
@@ -439,11 +484,23 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = switch (tone) {
-      StatusTone.success => (ProductColors.success, ProductColors.success.withValues(alpha: 0.12)),
-      StatusTone.warning => (ProductColors.warning, ProductColors.warning.withValues(alpha: 0.12)),
-      StatusTone.error => (ProductColors.error, ProductColors.error.withValues(alpha: 0.12)),
-      StatusTone.info => (ProductColors.info, ProductColors.info.withValues(alpha: 0.12)),
-      StatusTone.neutral => (ProductColors.textSecondary, Colors.white.withValues(alpha: 0.06)),
+      StatusTone.success => (
+          ProductColors.success,
+          SilkPalette.tint(ProductColors.success, 0.08)
+        ),
+      StatusTone.warning => (
+          ProductColors.warning,
+          SilkPalette.tint(ProductColors.warning, 0.08)
+        ),
+      StatusTone.error => (
+          ProductColors.error,
+          SilkPalette.tint(ProductColors.error, 0.08)
+        ),
+      StatusTone.info => (
+          ProductColors.info,
+          SilkPalette.tint(ProductColors.info, 0.08)
+        ),
+      StatusTone.neutral => (ProductColors.textSecondary, SilkPalette.mist),
     };
     return Semantics(
       label: label,
@@ -453,15 +510,19 @@ class StatusChip extends StatelessWidget {
           vertical: ProductSpacing.x2,
         ),
         decoration: BoxDecoration(
-          color: colors.$2,
+          color: colors.$1 == ProductColors.textSecondary
+              ? SilkPalette.mist
+              : SilkPalette.tint(colors.$1, 0.12),
           borderRadius: BorderRadius.circular(99),
-          border: Border.all(color: colors.$1.withValues(alpha: 0.35)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 15, color: colors.$1),
+              Icon(icon,
+                  size: 15,
+                  color: SilkPalette.inkOn(colors.$1,
+                      background: SilkPalette.tint(colors.$1, 0.12))),
               const SizedBox(width: ProductSpacing.x2),
             ],
             Flexible(
@@ -470,9 +531,10 @@ class StatusChip extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: colors.$1,
+                  color: SilkPalette.inkOn(colors.$1,
+                      background: SilkPalette.tint(colors.$1, 0.12)),
                   fontSize: 12,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -567,14 +629,14 @@ class ClassesOverSticker extends StatelessWidget {
                 width: size * 0.68,
                 height: size * 0.24,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1E3A5F),
+                  color: const Color(0xFFE7F0FB),
                   borderRadius: BorderRadius.circular(ProductRadius.small),
-                  border: Border.all(color: const Color(0xFF4C86D6)),
-                  boxShadow: [
+                  border: Border.all(color: const Color(0xFF8DB4E4)),
+                  boxShadow: const [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.4),
+                      color: Color(0x1A143A28),
                       blurRadius: 10,
-                      offset: const Offset(0, 6),
+                      offset: Offset(0, 6),
                     ),
                   ],
                 ),
@@ -589,9 +651,9 @@ class ClassesOverSticker extends StatelessWidget {
                 width: size * 0.72,
                 height: size * 0.24,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1F3B22),
+                  color: const Color(0xFFE6F4EC),
                   borderRadius: BorderRadius.circular(ProductRadius.small),
-                  border: Border.all(color: const Color(0xFF3F8A4D)),
+                  border: Border.all(color: const Color(0xFF8CC5A4)),
                 ),
               ),
             ),
@@ -602,9 +664,10 @@ class ClassesOverSticker extends StatelessWidget {
               width: size * 0.58,
               height: size * 0.58,
               decoration: BoxDecoration(
-                color: const Color(0xFF2A2412),
+                color: const Color(0xFFFFF7E8),
                 borderRadius: BorderRadius.circular(ProductRadius.medium),
-                border: Border.all(color: const Color(0xFFF5B84A), width: 1.4),
+                border: Border.all(color: const Color(0xFFE5A23A), width: 1.4),
+                boxShadow: SilkPalette.floatShadow,
               ),
               child: CustomPaint(painter: _CalendarFacePainter()),
             ),
@@ -628,7 +691,7 @@ class ClassesOverSticker extends StatelessWidget {
                     'Classes\nare over',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: ProductColors.brandPrimary,
+                      color: ProductColors.brandPrimaryStrong,
                       fontSize: compact ? 8 : 10,
                       height: 1.05,
                       fontWeight: FontWeight.w900,
@@ -648,7 +711,7 @@ class _CalendarFacePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final binding = Paint()
-      ..color = const Color(0xFFF5B84A)
+      ..color = const Color(0xFFC98A1E)
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round;
     final face = Paint()
@@ -698,35 +761,35 @@ class CuteEmptyState extends StatelessWidget {
         final showSticker =
             !constraints.hasBoundedHeight || constraints.maxHeight >= 250;
         final body = Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (showSticker) ...[
-                const ClassesOverSticker(),
-                const SizedBox(height: ProductSpacing.x4),
-              ],
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.3,
-                    ),
-              ),
-              const SizedBox(height: ProductSpacing.x2),
-              Text(
-                message,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: ProductColors.textSecondary,
-                      fontWeight: FontWeight.w600,
-                    ),
-              ),
-              if (action != null) ...[
-                const SizedBox(height: ProductSpacing.x4),
-                action!,
-              ],
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (showSticker) ...[
+              const ClassesOverSticker(),
+              const SizedBox(height: ProductSpacing.x4),
             ],
-          );
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                  ),
+            ),
+            const SizedBox(height: ProductSpacing.x2),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: ProductColors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+            if (action != null) ...[
+              const SizedBox(height: ProductSpacing.x4),
+              action!,
+            ],
+          ],
+        );
         return ProductSoftPanel(
           padding: const EdgeInsets.all(ProductSpacing.x5),
           child: constraints.hasBoundedHeight
@@ -738,30 +801,18 @@ class CuteEmptyState extends StatelessWidget {
   }
 }
 
+/// Kept for compatibility; renders the Midnight Silk [NotFoundScreen].
 class ProductNotFoundPage extends StatelessWidget {
-  const ProductNotFoundPage({super.key});
+  const ProductNotFoundPage(
+      {super.key, this.onBackToToday, this.onOpenScanner});
+
+  final VoidCallback? onBackToToday;
+  final VoidCallback? onOpenScanner;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(ProductSpacing.x5),
-            child: CuteEmptyState(
-              title: 'Page not found',
-              message:
-                  'This screen is not available offline. Return to your timetable and continue from there.',
-              action: FilledButton.icon(
-                onPressed: () => Navigator.of(context).maybePop(),
-                icon: const Icon(Icons.calendar_today_outlined),
-                label: const Text('Back to app'),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
+    return NotFoundScreen(
+        onBackToToday: onBackToToday, onOpenScanner: onOpenScanner);
   }
 }
 
@@ -789,7 +840,7 @@ class AttendanceProgress extends StatelessWidget {
         minHeight: height,
         value: value,
         color: color,
-        backgroundColor: Colors.white.withValues(alpha: 0.08),
+        backgroundColor: SilkPalette.track,
       ),
     );
   }

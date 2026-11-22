@@ -9,12 +9,15 @@ import '../../core/attendance/attendance_qr_protocol.dart';
 import '../../core/database/local_database.dart';
 import '../../core/security/device_crypto.dart';
 import '../../core/sync/background_sync.dart';
-import '../../ui/dark_kit.dart';
+import '../../core/sync/upload_queue.dart';
 import '../../ui/dark_kit_extra_a.dart';
-import '../../ui/dark_kit_extra_b.dart';
 import '../../ui/product_theme.dart';
 import '../../ui/responsive.dart';
+import '../../ui/silk/network_skeleton.dart';
+import '../../ui/silk/silk.dart';
+import '../../ui/silk/silk_extra_a.dart';
 import '../../ui/state_views.dart';
+import 'upload_queue_page.dart';
 
 const String _reviewAdvice =
     'What to do: scan the live QR again, or ask your faculty to mark you present. Your other scans are not affected.';
@@ -35,13 +38,24 @@ class StudentScanPage extends StatefulWidget {
   const StudentScanPage({
     super.key,
     required this.database,
+    this.refreshToken = 0,
     required this.keyStore,
     this.onAttendanceRecorded,
+    this.onViewAttendance,
+    this.onSync,
   });
 
+  /// Runs a full sync (used by the Upload queue's "Sync now").
+  final Future<void> Function()? onSync;
+
+  final int refreshToken;
   final LocalAttendanceDatabase database;
   final DeviceKeyStore keyStore;
   final Future<bool> Function()? onAttendanceRecorded;
+
+  /// Offered as "View attendance" on the scan result (the shell switches to
+  /// the Attendance tab). Hidden when null.
+  final VoidCallback? onViewAttendance;
 
   @override
   State<StudentScanPage> createState() => _StudentScanPageState();
@@ -61,7 +75,10 @@ class _StudentScanPageState extends State<StudentScanPage> {
   @override
   void didUpdateWidget(covariant StudentScanPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.database != widget.database) _load();
+    if (oldWidget.database != widget.database ||
+        oldWidget.refreshToken != widget.refreshToken) {
+      _load();
+    }
   }
 
   void _load() {
@@ -83,85 +100,120 @@ class _StudentScanPageState extends State<StudentScanPage> {
     final pending =
         entries.where((e) => !e.isServerAccepted && !e.hasDiscrepancy).length;
     final text = Theme.of(context).textTheme;
-    return Scaffold(
+    return SilkScaffold(
+      intensity: 0.85,
       body: SafeArea(
-        child: AdaptivePage(
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: ProductSpacing.x4),
-              child: Text('Scan',
-                  style: text.displaySmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -1.2,
-                      height: 1.05)),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              student == null
-                  ? 'Sync your account before scanning a classroom QR.'
-                  : 'Your proof is saved on this phone first, then sent automatically.',
-              style:
-                  text.bodyLarge?.copyWith(color: ProductColors.textSecondary),
-            ),
-            const SizedBox(height: ProductSpacing.x5),
-            _ScanHero(enabled: student != null, onTap: _openScanner),
-            const SizedBox(height: ProductSpacing.x4),
-            if (student != null && failed > 0) ...[
-              _ReviewNote(count: failed),
-              const SizedBox(height: ProductSpacing.x4),
-            ],
-            if (student != null && pending > 0) ...[
-              _SyncNote(count: pending),
-              const SizedBox(height: ProductSpacing.x4),
-            ],
-            Row(
-              children: [
-                Expanded(
-                  child: Text('Recent scans',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800, letterSpacing: -0.6)),
-                ),
-                TextButton(
-                    onPressed: _openLogger, child: const Text('See all')),
-              ],
-            ),
-            const SizedBox(height: ProductSpacing.x2),
-            if (_error != null)
-              StateView.error(
-                compact: true,
-                title: 'Could not read your scans',
-                message: 'Your saved scans are safe on this phone.',
-                onAction: () => setState(_load),
-              )
-            else if (recent.isEmpty)
-              const StateView.empty(
-                compact: true,
-                icon: Icons.qr_code_2_rounded,
-                title: 'No scans yet',
-                message:
-                    'No scans yet. Your scans will appear here with their sync status.',
-              )
-            else
-              GlassCard(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    for (var index = 0; index < recent.length; index++) ...[
-                      Reveal(
-                          index: index,
-                          child: _RecentScanRow(
-                              entry: recent[index], onTap: _openLogger)),
-                      if (index < recent.length - 1)
-                        Divider(
-                            height: 1,
-                            color: Colors.white.withValues(alpha: 0.06)),
-                    ],
-                  ],
+        child: ConnectionBoundary(
+          updatedAt: widget.database.lastSuccessfulSyncAt(),
+          child: AdaptivePage(
+            children: [
+              const SizedBox(height: ProductSpacing.x2),
+              Semantics(
+                header: true,
+                child: Text('Scan',
+                    style: text.headlineMedium?.copyWith(
+                        fontSize: 30,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.6,
+                        height: 1.15)),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  student == null
+                      ? 'Sync your account before scanning a classroom QR.'
+                      : 'Your proof is saved on this phone first, then sent automatically.',
+                  style: text.bodyMedium
+                      ?.copyWith(color: ProductColors.textSecondary),
                 ),
               ),
-          ],
+              const SizedBox(height: ProductSpacing.x5),
+              _ScanHero(enabled: student != null, onTap: _openScanner),
+              const SizedBox(height: ProductSpacing.x5),
+              if (ConnectionScope.maybeOf(context)?.clockSkewWarning ??
+                  false) ...[
+                const _Note(
+                  color: SilkPalette.amber,
+                  icon: Icons.access_time_rounded,
+                  title: 'Your phone clock looks wrong',
+                  body:
+                      'It differs from the server by more than 5 minutes. Scans can be rejected. Turn on automatic date and time in Settings.',
+                ),
+                const SizedBox(height: ProductSpacing.x4),
+              ],
+              if (student != null && failed > 0) ...[
+                _ReviewNote(count: failed),
+                const SizedBox(height: ProductSpacing.x4),
+              ],
+              if (student != null && pending > 0) ...[
+                _SyncNote(count: pending),
+                const SizedBox(height: ProductSpacing.x4),
+              ],
+              if (student != null)
+                _QueueEntryCard(
+                  waiting: pending,
+                  review: failed,
+                  lastSynced: widget.database.lastSuccessfulSyncAt(),
+                  onTap: _openQueue,
+                ),
+              if (student != null) const SizedBox(height: ProductSpacing.x4),
+              // Wrap, not Row: at huge text scales on narrow screens the action
+              // drops under the title instead of overflowing.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text('Recent scans',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w600, letterSpacing: -0.3)),
+                  ),
+                  SilkTextAction(label: 'See all', onPressed: _openLogger),
+                ],
+              ),
+              const SizedBox(height: ProductSpacing.x2),
+              if (_error != null)
+                StateView.error(
+                  compact: true,
+                  title: 'Could not read your scans',
+                  message: 'Your saved scans are safe on this phone.',
+                  onAction: () => setState(_load),
+                )
+              else if (recent.isEmpty)
+                const StateView.empty(
+                  compact: true,
+                  icon: Icons.qr_code_2_rounded,
+                  title: 'No scans yet',
+                  message:
+                      'No scans yet. Your scans will appear here with their sync status.',
+                )
+              else
+                NetworkSkeleton(
+                    radius: 22,
+                    child: SatinCard(
+                      radius: 22,
+                      padding: EdgeInsets.zero,
+                      child: Column(
+                        children: [
+                          for (var index = 0;
+                              index < recent.length;
+                              index++) ...[
+                            Reveal(
+                                index: index,
+                                child: _RecentScanRow(
+                                    entry: recent[index], onTap: _openLogger)),
+                            if (index < recent.length - 1)
+                              const Divider(
+                                  height: 1, color: ProductColors.divider),
+                          ],
+                        ],
+                      ),
+                    )),
+            ],
+          ),
         ),
       ),
     );
@@ -186,15 +238,62 @@ class _StudentScanPageState extends State<StudentScanPage> {
         : result.synced
             ? ScanResultKind.success
             : ScanResultKind.savedOffline;
+    final at = institutionNow();
+    final time =
+        '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}';
+    final view = widget.onViewAttendance;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
-      backgroundColor: ProductColors.surface,
-      builder: (_) =>
-          ScanResultSheet(kind: kind, courseName: result.courseName),
+      backgroundColor: ProductColors.surfaceElevated,
+      barrierColor: const Color(0x52143A28),
+      constraints: const BoxConstraints(maxWidth: 520),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (sheetContext) => ScanResultSheet(
+        kind: kind,
+        courseName: result.courseName,
+        detail: kind == ScanResultKind.alreadyScanned ? null : time,
+        pendingCount: kind == ScanResultKind.savedOffline
+            ? widget.database
+                .getUploadQueue()
+                .where((e) => e.syncState != 'SERVER_REJECTED')
+                .length
+            : 0,
+        onOpenQueue: kind == ScanResultKind.savedOffline
+            ? () {
+                Navigator.of(sheetContext).pop();
+                _openQueue();
+              }
+            : null,
+        onViewAttendance: view == null
+            ? null
+            : () {
+                Navigator.of(sheetContext).pop();
+                view();
+              },
+      ),
     );
+  }
+
+  void _openQueue() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (routeContext) {
+          final page = UploadQueuePage(
+              database: widget.database, onSyncNow: widget.onSync);
+          final monitor = ConnectionScope.maybeOf(context);
+          return monitor == null
+              ? page
+              : ConnectionScope(monitor: monitor, child: page);
+        },
+      ),
+    ).then((_) {
+      if (mounted) setState(_load);
+    });
   }
 
   void _openLogger() {
@@ -258,7 +357,9 @@ class _ScanHeroState extends State<_ScanHero>
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: enabled ? widget.onTap : null,
-          child: NeonHero(
+          child: SatinCard(
+            radius: 28,
+            glow: enabled ? ProductColors.brandPrimary : null,
             padding:
                 EdgeInsets.all(short ? ProductSpacing.x4 : ProductSpacing.x6),
             child: LayoutBuilder(builder: (context, c) {
@@ -279,8 +380,8 @@ class _ScanHeroState extends State<_ScanHero>
                       textAlign:
                           horizontal ? TextAlign.start : TextAlign.center,
                       style: text.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.6,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.4,
                           color: enabled
                               ? ProductColors.textPrimary
                               : ProductColors.textSecondary)),
@@ -296,17 +397,31 @@ class _ScanHeroState extends State<_ScanHero>
                   const SizedBox(height: ProductSpacing.x4),
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      color: enabled
-                          ? ProductColors.brandPrimary
-                          : ProductColors.border,
-                      borderRadius: BorderRadius.circular(99),
+                      gradient: enabled
+                          ? const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                SilkPalette.jadeLight,
+                                SilkPalette.jade,
+                                SilkPalette.jadeDeep
+                              ],
+                              stops: [0, 0.55, 1],
+                            )
+                          : null,
+                      color: enabled ? null : SilkPalette.mist,
+                      borderRadius: BorderRadius.circular(18),
+                      border: enabled
+                          ? null
+                          : Border.all(color: SilkPalette.hairline),
                       boxShadow: [
                         if (enabled)
                           BoxShadow(
                               color: ProductColors.brandPrimary
-                                  .withValues(alpha: 0.4),
-                              blurRadius: 24,
-                              spreadRadius: -4),
+                                  .withValues(alpha: 0.30),
+                              blurRadius: 28,
+                              offset: const Offset(0, 12),
+                              spreadRadius: -10),
                       ],
                     ),
                     child: Padding(
@@ -332,7 +447,7 @@ class _ScanHeroState extends State<_ScanHero>
                                 overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.center,
                                 style: text.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w700,
                                     color: enabled
                                         ? ProductColors.onBrand
                                         : ProductColors.textMuted)),
@@ -382,14 +497,18 @@ class _ScanHeroState extends State<_ScanHero>
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: tone.withValues(alpha: 0.14),
+                  gradient: RadialGradient(
+                    center: const Alignment(-0.3, -0.4),
+                    colors: [Colors.white, SilkPalette.tint(tone, 0.14)],
+                  ),
                   border:
-                      Border.all(color: tone.withValues(alpha: 0.7), width: 2),
+                      Border.all(color: tone.withValues(alpha: 0.55), width: 2),
                   boxShadow: [
                     BoxShadow(
                       color: tone.withValues(
-                          alpha: enabled ? 0.25 + 0.3 * glow : 0.0),
+                          alpha: enabled ? 0.10 + 0.12 * glow : 0.0),
                       blurRadius: 28 + 14 * glow,
+                      offset: const Offset(0, 8),
                       spreadRadius: 2,
                     ),
                   ],
@@ -402,7 +521,9 @@ class _ScanHeroState extends State<_ScanHero>
                           ? Icons.qr_code_scanner_rounded
                           : Icons.lock_outline_rounded,
                       size: inner * 0.53,
-                      color: tone),
+                      color: SilkPalette.inkOn(tone,
+                          background: SilkPalette.tint(tone, 0.14),
+                          minContrast: 3.2)),
                 ),
               ),
             ),
@@ -431,7 +552,7 @@ class _PulseRingPainter extends CustomPainter {
     final base = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5
-      ..color = color.withValues(alpha: 0.22);
+      ..color = color.withValues(alpha: 0.18);
     canvas.drawCircle(c, size.width / 2 - 2, base);
     if (!enabled) return;
     for (final phase in [0.0, 0.5]) {
@@ -443,7 +564,7 @@ class _PulseRingPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2
-          ..color = color.withValues(alpha: 0.45 * (1 - p)),
+          ..color = color.withValues(alpha: 0.32 * (1 - p)),
       );
     }
   }
@@ -469,37 +590,67 @@ class _Note extends StatelessWidget {
   final String body;
 
   @override
+  Widget build(BuildContext context) =>
+      SilkNote(color: color, icon: icon, title: title, body: body);
+}
+
+/// Always-visible entry to the Upload queue from the Scan tab.
+class _QueueEntryCard extends StatelessWidget {
+  const _QueueEntryCard(
+      {required this.waiting,
+      required this.review,
+      required this.lastSynced,
+      required this.onTap});
+
+  final int waiting;
+  final int review;
+  final DateTime? lastSynced;
+  final VoidCallback onTap;
+
+  @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Semantics(
-      container: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(ProductRadius.medium),
-          border: Border.all(color: color.withValues(alpha: 0.35)),
-        ),
+    final parts = <String>[
+      if (waiting > 0) '$waiting waiting',
+      if (review > 0) '$review need review',
+      if (waiting == 0 && review == 0) 'All caught up',
+      lastSynced == null
+          ? 'not synced yet'
+          : 'synced ${timeAgo(lastSynced!, DateTime.now())}',
+    ];
+    return SatinCard(
+      radius: 22,
+      padding: EdgeInsets.zero,
+      onTap: onTap,
+      semanticLabel: 'Upload queue. ${parts.join(', ')}',
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
-          padding: const EdgeInsets.all(ProductSpacing.x3),
+          padding: const EdgeInsets.symmetric(
+              horizontal: ProductSpacing.x4, vertical: ProductSpacing.x3),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, size: 20, color: color),
+              const Icon(Icons.cloud_upload_outlined,
+                  color: ProductColors.brandPrimaryStrong),
               const SizedBox(width: ProductSpacing.x3),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (title != null)
-                      Text(title!,
-                          style: text.titleSmall?.copyWith(
-                              color: color, fontWeight: FontWeight.w800)),
-                    Text(body,
-                        style: text.bodyMedium
-                            ?.copyWith(color: ProductColors.textPrimary)),
+                    Text('Upload queue',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w600)),
+                    Text(parts.join(' · '),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodySmall),
                   ],
                 ),
               ),
+              const Icon(Icons.chevron_right_rounded,
+                  color: ProductColors.textSecondary),
             ],
           ),
         ),
@@ -516,7 +667,7 @@ class _SyncNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _Note(
-      color: ProductColors.warning,
+      color: SilkPalette.amber,
       icon: Icons.cloud_upload_outlined,
       title: null,
       body:
@@ -533,7 +684,7 @@ class _ReviewNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _Note(
-      color: ProductColors.error,
+      color: SilkPalette.coral,
       icon: Icons.error_outline_rounded,
       title: '$count ${count == 1 ? 'scan needs' : 'scans need'} review',
       body:
@@ -554,10 +705,11 @@ class _RecentScanRow extends StatelessWidget {
     final accepted = entry.isServerAccepted;
     final failed = entry.hasDiscrepancy;
     final color = failed
-        ? ProductColors.error
+        ? SilkPalette.coral
         : accepted
             ? ProductColors.success
-            : ProductColors.warning;
+            : SilkPalette.amber;
+    final fg = SilkPalette.inkOn(color, background: Colors.white);
     final label = failed
         ? 'Needs review'
         : accepted
@@ -566,7 +718,8 @@ class _RecentScanRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.all(ProductSpacing.x4),
+        padding: const EdgeInsets.symmetric(
+            horizontal: ProductSpacing.x4, vertical: 14),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -574,8 +727,8 @@ class _RecentScanRow extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(ProductRadius.medium),
+                color: SilkPalette.tint(color, 0.14),
+                borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(
                 failed
@@ -583,7 +736,7 @@ class _RecentScanRow extends StatelessWidget {
                     : accepted
                         ? Icons.check_rounded
                         : Icons.schedule_rounded,
-                color: color,
+                color: fg,
                 size: 20,
               ),
             ),
@@ -596,16 +749,16 @@ class _RecentScanRow extends StatelessWidget {
                     '${entry.courseCode} · ${entry.sectionCode}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style:
-                        text.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                    style: text.titleMedium
+                        ?.copyWith(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: text.bodyMedium
-                        ?.copyWith(color: color, fontWeight: FontWeight.w700),
+                    style: text.bodyMedium?.copyWith(
+                        fontSize: 13, color: fg, fontWeight: FontWeight.w600),
                   ),
                   Text(_formatDateTime(entry.recordedAt),
                       maxLines: 1,
@@ -646,57 +799,91 @@ class _RecentScanRow extends StatelessWidget {
 
 enum ScanResultKind { success, alreadyScanned, savedOffline, rejected }
 
-/// Bottom sheet shown after a scan: success, already scanned, saved offline
-/// (will sync later) or rejected with a reason and what to do next.
+/// Result shown after a scan: success, already scanned, saved offline
+/// (amber, syncs later) or rejected (coral, with the reason and what to do).
 class ScanResultSheet extends StatelessWidget {
-  const ScanResultSheet(
-      {super.key, required this.kind, this.courseName, this.reason});
+  const ScanResultSheet({
+    super.key,
+    required this.kind,
+    this.courseName,
+    this.reason,
+    this.detail,
+    this.onViewAttendance,
+    this.pendingCount = 0,
+    this.onOpenQueue,
+  });
+
+  /// Scans waiting to upload (including this one) for the offline variant.
+  final int pendingCount;
+
+  /// Shows an "Upload queue" action on the offline variant when set.
+  final VoidCallback? onOpenQueue;
 
   final ScanResultKind kind;
   final String? courseName;
   final String? reason;
 
+  /// Second line under the course, e.g. the time it was marked.
+  final String? detail;
+
+  /// Shows a "View attendance" text action when set.
+  final VoidCallback? onViewAttendance;
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final course = (courseName == null || courseName!.trim().isEmpty)
-        ? 'this class'
-        : courseName!;
-    final (Color tone, IconData icon, String title, String body, String? hint) =
-        switch (kind) {
+    final hasCourse = courseName != null && courseName!.trim().isNotEmpty;
+    final course = hasCourse ? courseName! : 'this class';
+    final (
+      Color tone,
+      IconData icon,
+      String title,
+      String body,
+      String? hint,
+      List<(String, bool)> chips
+    ) = switch (kind) {
       ScanResultKind.success => (
-          ProductColors.success,
-          Icons.check_circle_rounded,
-          'Attendance marked',
-          'You are marked present for $course and it is already updated.',
+          ProductColors.brandPrimary,
+          Icons.check_rounded,
+          'You\'re marked present',
+          hasCourse ? course : 'Your attendance is recorded.',
           null,
+          const [('Verified by server', true), ('Saved on this phone', false)],
         ),
       ScanResultKind.alreadyScanned => (
-          ProductColors.info,
-          Icons.task_alt_rounded,
-          'Already scanned',
+          ProductColors.brandPrimary,
+          Icons.done_all_rounded,
+          'Already marked present',
           'Your attendance for $course was already recorded. Nothing more to do.',
           null,
+          const [('Recorded earlier', true)],
         ),
       ScanResultKind.savedOffline => (
-          ProductColors.warning,
+          SilkPalette.amber,
           Icons.cloud_upload_outlined,
           'Saved on this phone',
           'Attendance for $course is saved securely. It will upload automatically when you are online.',
           'You do not need to scan again.',
+          const [('Saved on this phone', true), ('Syncs automatically', false)],
         ),
       ScanResultKind.rejected => (
-          ProductColors.error,
-          Icons.error_outline_rounded,
+          SilkPalette.coral,
+          Icons.close_rounded,
           'Code not accepted',
           reason ?? 'This QR code could not be used for attendance.',
           'What to do: hold steady on the live code on the classroom screen and scan again. If it keeps failing, tell your faculty.',
+          const <(String, bool)>[],
         ),
     };
+    final second = detail == null
+        ? null
+        : (kind == ScanResultKind.success && hasCourse
+            ? detail
+            : 'Marked at $detail');
     return SafeArea(
+      top: false,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-            ProductSpacing.x5, 0, ProductSpacing.x5, ProductSpacing.x5),
+        padding: const EdgeInsets.fromLTRB(22, ProductSpacing.x1, 22, 22),
         child: Semantics(
           liveRegion: true,
           container: true,
@@ -704,29 +891,88 @@ class ScanResultSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(child: IconChip(icon: icon, color: tone, size: 64)),
-              const SizedBox(height: ProductSpacing.x4),
-              Text(title,
-                  textAlign: TextAlign.center,
-                  style: text.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+              const SizedBox(height: ProductSpacing.x3),
+              Center(
+                child: SilkFadeSlide(
+                  offset: 8,
+                  child: SilkResultBadge(icon: icon, color: tone, size: 96),
+                ),
+              ),
+              const SizedBox(height: 22),
+              Semantics(
+                header: true,
+                child: Text(title,
+                    textAlign: TextAlign.center,
+                    style: text.headlineSmall?.copyWith(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.4)),
+              ),
               const SizedBox(height: ProductSpacing.x2),
               Text(body,
                   textAlign: TextAlign.center,
-                  style: text.bodyLarge
-                      ?.copyWith(color: ProductColors.textSecondary)),
-              if (hint != null) ...[
+                  maxLines: kind == ScanResultKind.rejected ? 6 : 4,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.bodyLarge?.copyWith(
+                      fontSize: 15,
+                      height: 1.5,
+                      color: ProductColors.textSecondary)),
+              if (second != null)
+                Text(second,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodyLarge?.copyWith(
+                        fontSize: 15,
+                        color: ProductColors.textSecondary,
+                        fontFeatures: silkTabular)),
+              if (chips.isNotEmpty) ...[
+                const SizedBox(height: ProductSpacing.x4),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: ProductSpacing.x2,
+                  runSpacing: ProductSpacing.x2,
+                  children: [
+                    for (final (label, strong) in chips)
+                      SilkPill(label: label, color: tone, subtle: !strong),
+                  ],
+                ),
+              ],
+              if (kind == ScanResultKind.savedOffline && pendingCount > 0) ...[
                 const SizedBox(height: ProductSpacing.x3),
-                _Note(
+                Text(
+                  pendingCount == 1
+                      ? '1 scan waiting to upload'
+                      : '$pendingCount scans waiting to upload',
+                  textAlign: TextAlign.center,
+                  style: text.bodyMedium?.copyWith(
+                      color: SilkPalette.amberText,
+                      fontWeight: FontWeight.w600),
+                ),
+              ],
+              if (hint != null) ...[
+                const SizedBox(height: ProductSpacing.x4),
+                SilkNote(
                     color: tone,
-                    icon: Icons.lightbulb_outline_rounded,
-                    title: null,
+                    icon: kind == ScanResultKind.rejected
+                        ? Icons.help_outline_rounded
+                        : Icons.lightbulb_outline_rounded,
                     body: hint),
               ],
-              const SizedBox(height: ProductSpacing.x5),
-              FilledButton(
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  child: const Text('Done')),
+              const SizedBox(height: 22),
+              JadeButton(
+                  label: 'Done',
+                  onPressed: () => Navigator.of(context).maybePop()),
+              if (onOpenQueue != null &&
+                  kind == ScanResultKind.savedOffline) ...[
+                const SizedBox(height: ProductSpacing.x2),
+                SilkTextAction(label: 'Upload queue', onPressed: onOpenQueue),
+              ],
+              if (onViewAttendance != null) ...[
+                const SizedBox(height: ProductSpacing.x2),
+                SilkTextAction(
+                    label: 'View attendance', onPressed: onViewAttendance),
+              ],
             ],
           ),
         ),
@@ -769,6 +1015,7 @@ class _AttendanceScannerRoute extends StatefulWidget {
 
 class _AttendanceScannerRouteState extends State<_AttendanceScannerRoute> {
   final controller = MobileScannerController(
+    autoStart: false,
     detectionSpeed: DetectionSpeed.noDuplicates,
     formats: const [BarcodeFormat.qrCode],
     cameraResolution: const Size(1280, 720),
@@ -776,15 +1023,17 @@ class _AttendanceScannerRouteState extends State<_AttendanceScannerRoute> {
   Timer? zoomTimer;
   bool processing = false;
   String? lastAttemptedRaw;
-  String statusText = 'Scan the live classroom QR.';
+  String statusText =
+      'The code changes every 5 seconds. Your proof is saved on this phone first, even without internet.';
   String? rejection;
   double zoomScale = 0;
-  bool torchOn = false;
-  bool torchFailed = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _retryCamera();
+    });
     zoomTimer = Timer.periodic(const Duration(seconds: 3), (_) => _stepZoom());
   }
 
@@ -796,7 +1045,7 @@ class _AttendanceScannerRouteState extends State<_AttendanceScannerRoute> {
   }
 
   Future<void> _stepZoom() async {
-    if (!mounted || processing) return;
+    if (!mounted || processing || !controller.value.isRunning) return;
     if (zoomScale >= 0.54) {
       zoomTimer?.cancel();
       return;
@@ -813,7 +1062,10 @@ class _AttendanceScannerRouteState extends State<_AttendanceScannerRoute> {
   }
 
   Future<void> _process(String raw) async {
-    if (raw.trim().isEmpty || raw.length > 16384 || processing) return;
+    if (!mounted || processing || ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    if (raw.trim().isEmpty || raw.length > 16384) return;
     if (lastAttemptedRaw == raw) return;
     lastAttemptedRaw = raw;
     setState(() {
@@ -823,6 +1075,7 @@ class _AttendanceScannerRouteState extends State<_AttendanceScannerRoute> {
     });
     try {
       await controller.stop();
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
       final created = await AttendanceClaimService(
         database: widget.database,
         keyStore: widget.keyStore,
@@ -832,7 +1085,7 @@ class _AttendanceScannerRouteState extends State<_AttendanceScannerRoute> {
       final synced = created.alreadyScanned
           ? true
           : await widget.onAttendanceRecorded?.call() ?? false;
-      if (!mounted) return;
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
       Navigator.of(context).pop(
         _ScanCompletion(
           courseName: created.courseName,
@@ -853,7 +1106,7 @@ class _AttendanceScannerRouteState extends State<_AttendanceScannerRoute> {
           rejection = exception.message;
           statusText = exception.message;
         });
-        await controller.start();
+        await _retryCamera();
       }
     } catch (_) {
       HapticFeedback.heavyImpact();
@@ -864,7 +1117,7 @@ class _AttendanceScannerRouteState extends State<_AttendanceScannerRoute> {
           rejection = 'Invalid QR code. Please scan the classroom QR.';
           statusText = 'Invalid QR code. Please scan the classroom QR.';
         });
-        await controller.start();
+        await _retryCamera();
       }
     }
   }
@@ -872,19 +1125,17 @@ class _AttendanceScannerRouteState extends State<_AttendanceScannerRoute> {
   Future<void> _toggleTorch() async {
     try {
       await controller.toggleTorch();
-      if (mounted) setState(() => torchOn = !torchOn);
     } catch (_) {
       if (mounted) {
         setState(() {
-          torchFailed = true;
-          torchOn = false;
-          statusText = 'Torch is unavailable on this camera.';
+          statusText = 'Could not switch the torch. Try again.';
         });
       }
     }
   }
 
   Future<void> _retryCamera() async {
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
     try {
       await controller.start();
     } catch (_) {
@@ -895,15 +1146,15 @@ class _AttendanceScannerRouteState extends State<_AttendanceScannerRoute> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ProductColors.background,
+      // Live camera viewfinder stays black.
+      backgroundColor: Colors.black,
       body: SafeArea(
         child: ValueListenableBuilder<MobileScannerState>(
           valueListenable: controller,
           builder: (context, state, _) {
             final cameraProblem = state.error != null;
-            final torchUnavailable = torchFailed ||
-                (state.isInitialized &&
-                    state.torchState == TorchState.unavailable);
+            final torchOn = state.torchState == TorchState.on;
+            final torchUnavailable = state.torchState == TorchState.unavailable;
             return Stack(
               fit: StackFit.expand,
               children: [
@@ -913,11 +1164,17 @@ class _AttendanceScannerRouteState extends State<_AttendanceScannerRoute> {
                   placeholderBuilder: (context) => const ScannerCameraOverlay(
                       kind: ScannerCameraProblem.starting),
                   errorBuilder: (context, error) {
+                    final kind = state.isStarting
+                        ? ScannerCameraProblem.starting
+                        : ScannerCameraOverlay.kindForCode(
+                            error.errorCode.name);
                     return ScannerCameraOverlay(
-                      kind: ScannerCameraOverlay.kindForCode(
-                          error.errorCode.name),
+                      kind: kind,
                       detail: error.errorCode.name,
-                      onRetry: _retryCamera,
+                      onRetry: state.isStarting ||
+                              kind == ScannerCameraProblem.unsupported
+                          ? null
+                          : _retryCamera,
                     );
                   },
                   onDetect: (capture) {
@@ -932,53 +1189,56 @@ class _AttendanceScannerRouteState extends State<_AttendanceScannerRoute> {
                 if (!cameraProblem) ...[
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.38),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          const Color(0xFF030806).withValues(alpha: 0.55),
+                          const Color(0xFF030806).withValues(alpha: 0.25),
+                          const Color(0xFF030806).withValues(alpha: 0.7),
+                        ],
+                        stops: const [0, 0.45, 1],
+                      ),
                     ),
                   ),
-                  _FullScreenScannerFrame(rejected: rejection != null),
+                  _FullScreenScannerFrame(
+                      rejected: rejection != null, busy: processing),
                 ],
-                Positioned(
+                PositionedDirectional(
                   top: ProductSpacing.x4,
-                  left: ProductSpacing.x3,
-                  right: ProductSpacing.x3,
-                  child: Row(
-                    children: [
-                      IconButton(
-                        tooltip: 'Close scanner',
-                        onPressed: () => Navigator.of(context).pop(),
-                        icon: const Icon(Icons.close_rounded),
-                        color: ProductColors.textPrimary,
-                        style: IconButton.styleFrom(
-                            backgroundColor: ProductColors.background
-                                .withValues(alpha: 0.6)),
-                        iconSize: 30,
-                      ),
-                      const Spacer(),
-                      if (!cameraProblem)
-                        IconButton(
-                          tooltip: torchUnavailable
-                              ? 'Torch unavailable on this camera'
-                              : 'Torch',
-                          onPressed: torchUnavailable ? null : _toggleTorch,
-                          icon: Icon(torchOn
-                              ? Icons.flashlight_on_rounded
-                              : torchUnavailable
-                                  ? Icons.flash_off_rounded
-                                  : Icons.flashlight_off_outlined),
-                          color: torchOn
-                              ? ProductColors.onBrand
-                              : ProductColors.textPrimary,
-                          disabledColor: ProductColors.textMuted,
-                          style: IconButton.styleFrom(
-                            backgroundColor: torchOn
-                                ? ProductColors.brandPrimary
-                                : ProductColors.background
-                                    .withValues(alpha: 0.6),
+                  start: ProductSpacing.x4,
+                  end: ProductSpacing.x4,
+                  child: SilkOnMedia(
+                      enabled: !cameraProblem,
+                      child: Row(
+                        children: [
+                          SilkRoundButton(
+                            tooltip: 'Close scanner',
+                            icon: Icons.close_rounded,
+                            onPressed: () => Navigator.of(context).pop(),
                           ),
-                          iconSize: 28,
-                        ),
-                    ],
-                  ),
+                          const Spacer(),
+                          if (!cameraProblem)
+                            SilkRoundButton(
+                              tooltip: torchUnavailable
+                                  ? 'Torch unavailable on this camera'
+                                  : torchOn
+                                      ? 'Turn torch off'
+                                      : 'Turn torch on',
+                              icon: torchOn
+                                  ? Icons.flashlight_on_rounded
+                                  : torchUnavailable
+                                      ? Icons.flash_off_rounded
+                                      : Icons.flashlight_off_outlined,
+                              active: torchOn,
+                              onPressed: state.isRunning &&
+                                      !processing &&
+                                      !torchUnavailable
+                                  ? _toggleTorch
+                                  : null,
+                            ),
+                        ],
+                      )),
                 ),
                 if (!cameraProblem)
                   Positioned(
@@ -1008,17 +1268,75 @@ class _AttendanceScannerRouteState extends State<_AttendanceScannerRoute> {
   }
 }
 
-class _FullScreenScannerFrame extends StatelessWidget {
-  const _FullScreenScannerFrame({this.rejected = false});
+/// Viewfinder rectangle shared by the frame and the sweep line.
+Rect _viewfinderRect(Size size) {
+  final side = (size.shortestSide * 0.68).clamp(180.0, 340.0);
+  final landscape = size.width > size.height;
+  return Rect.fromCenter(
+    center: Offset(
+        size.width / 2, landscape ? size.height * 0.44 : size.height * 0.38),
+    width: side,
+    height: landscape ? (size.height * 0.58).clamp(140.0, side) : side,
+  );
+}
+
+/// Glowing jade corner brackets with a soft sweep line. The sweep runs a few
+/// passes and settles; it is static when animations are disabled.
+class _FullScreenScannerFrame extends StatefulWidget {
+  const _FullScreenScannerFrame({this.rejected = false, this.busy = false});
 
   final bool rejected;
+  final bool busy;
+
+  @override
+  State<_FullScreenScannerFrame> createState() =>
+      _FullScreenScannerFrameState();
+}
+
+class _FullScreenScannerFrameState extends State<_FullScreenScannerFrame>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _sweep = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 2200));
+  bool? _running;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final run = !MediaQuery.disableAnimationsOf(context);
+    if (run == _running) return;
+    _running = run;
+    if (run) {
+      _sweep.repeat(reverse: true);
+    } else {
+      _sweep.stop();
+      _sweep.value = 0.46;
+    }
+  }
+
+  @override
+  void dispose() {
+    _sweep.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    // Bright jade reads over the live (dark) camera feed.
+    final color = widget.rejected
+        ? SilkPalette.coral
+        : SilkPalette.accentFor(SilkMood.calm);
     return IgnorePointer(
-      child: CustomPaint(
-        painter: _FullScreenScannerFramePainter(
-          color: rejected ? ProductColors.error : ProductColors.brandPrimary,
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _sweep,
+          builder: (context, _) => CustomPaint(
+            painter: _FullScreenScannerFramePainter(
+              color: color,
+              sweep: widget.busy || widget.rejected
+                  ? null
+                  : Curves.easeInOutSine.transform(_sweep.value),
+            ),
+          ),
         ),
       ),
     );
@@ -1026,101 +1344,66 @@ class _FullScreenScannerFrame extends StatelessWidget {
 }
 
 class _FullScreenScannerFramePainter extends CustomPainter {
-  _FullScreenScannerFramePainter({required this.color});
+  _FullScreenScannerFramePainter({required this.color, this.sweep});
 
   final Color color;
 
+  /// 0..1 position of the sweep line, or null to hide it.
+  final double? sweep;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final side = (size.shortestSide * 0.72).clamp(200.0, 380.0);
-    final landscape = size.width > size.height;
-    final rect = Rect.fromCenter(
-      center: Offset(
-          size.width / 2, landscape ? size.height * 0.46 : size.height * 0.40),
-      width: side,
-      height: landscape ? (size.height * 0.62).clamp(160.0, side) : side,
-    );
-    final ghost = Paint()
-      ..color = color.withValues(alpha: 0.30)
-      ..strokeWidth = 1.6
-      ..style = PaintingStyle.stroke;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(rect, const Radius.circular(26)),
-      ghost,
-    );
-
-    final glowPaint = Paint()
-      ..color = color.withValues(alpha: 0.35)
-      ..strokeWidth = 10
-      ..style = PaintingStyle.stroke
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
-    canvas.drawRRect(
-        RRect.fromRectAndRadius(rect, const Radius.circular(26)), glowPaint);
-
-    final segments = [
-      (color, rect.topLeft, true, true),
-      (color, rect.topRight, false, true),
-      (color, rect.bottomLeft, true, false),
-      (color, rect.bottomRight, false, false),
-    ];
-    for (final segment in segments) {
-      _drawCorner(
-        canvas,
-        color: segment.$1,
-        anchor: segment.$2,
-        left: segment.$3,
-        top: segment.$4,
-      );
-    }
-  }
-
-  void _drawCorner(
-    Canvas canvas, {
-    required Color color,
-    required Offset anchor,
-    required bool left,
-    required bool top,
-  }) {
-    final paint = Paint()
-      ..color = color
-      ..strokeWidth = 7
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
-    const radius = 28.0;
-    const straight = 64.0;
+    final rect = _viewfinderRect(size);
+    const radius = 22.0;
+    final arm = (rect.shortestSide * 0.22).clamp(36.0, 64.0);
     final glow = Paint()
-      ..color = color.withValues(alpha: 0.55)
-      ..strokeWidth = 12
+      ..color = color.withValues(alpha: 0.6)
+      ..strokeWidth = 8
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
-    final horizontalStart = anchor + Offset(left ? radius : -radius, 0);
-    final horizontalEnd = anchor + Offset(left ? straight : -straight, 0);
-    final verticalStart = anchor + Offset(0, top ? radius : -radius);
-    final verticalEnd = anchor + Offset(0, top ? straight : -straight);
-    final cornerRect = Rect.fromCircle(
-      center: anchor + Offset(left ? radius : -radius, top ? radius : -radius),
-      radius: radius,
-    );
-    for (final p in [glow, paint]) {
-      canvas.drawLine(horizontalStart, horizontalEnd, p);
-      canvas.drawLine(verticalStart, verticalEnd, p);
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9);
+    final line = Paint()
+      ..color = color
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    for (final (corner, dx, dy) in [
+      (rect.topLeft, 1.0, 1.0),
+      (rect.topRight, -1.0, 1.0),
+      (rect.bottomLeft, 1.0, -1.0),
+      (rect.bottomRight, -1.0, -1.0),
+    ]) {
+      final path = Path()
+        ..moveTo(corner.dx, corner.dy + dy * arm)
+        ..lineTo(corner.dx, corner.dy + dy * radius)
+        ..arcToPoint(Offset(corner.dx + dx * radius, corner.dy),
+            radius: const Radius.circular(radius), clockwise: dx * dy > 0)
+        ..lineTo(corner.dx + dx * arm, corner.dy);
+      canvas.drawPath(path, glow);
+      canvas.drawPath(path, line);
     }
-    final startAngle = left && top
-        ? 3.14
-        : !left && top
-            ? 4.71
-            : left && !top
-                ? 1.57
-                : 0.0;
-    for (final p in [glow, paint]) {
-      canvas.drawArc(cornerRect, startAngle, 1.57, false, p);
-    }
+    final t = sweep;
+    if (t == null) return;
+    final y = rect.top + rect.height * (0.08 + 0.84 * t);
+    final band =
+        Rect.fromLTRB(rect.left + 14, y - 1.5, rect.right - 14, y + 1.5);
+    final shader = LinearGradient(colors: [
+      color.withValues(alpha: 0),
+      color.withValues(alpha: 0.9),
+      color.withValues(alpha: 0),
+    ]).createShader(band);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(band.inflate(4), const Radius.circular(8)),
+        Paint()
+          ..shader = shader
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8));
+    canvas.drawRRect(RRect.fromRectAndRadius(band, const Radius.circular(2)),
+        Paint()..shader = shader);
   }
 
   @override
   bool shouldRepaint(covariant _FullScreenScannerFramePainter old) =>
-      old.color != color;
+      old.color != color || old.sweep != sweep;
 }
 
 class _ScannerBottomInstruction extends StatelessWidget {
@@ -1142,114 +1425,122 @@ class _ScannerBottomInstruction extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final height = MediaQuery.of(context).size.height;
-    final tone = rejected ? ProductColors.error : ProductColors.brandPrimary;
+    final tone = rejected ? SilkPalette.coral : SilkPalette.jadeLight;
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    final title = processing
+        ? 'Marking attendance'
+        : rejected
+            ? 'Code not accepted'
+            : 'Point at the classroom QR';
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: math.max(120.0, height * 0.5)),
-      child: GlassCard(
-        radius: ProductRadius.hero + 4,
-        glow: tone,
-        tint: ProductColors.surfaceElevated,
-        padding: const EdgeInsets.fromLTRB(ProductSpacing.x5, ProductSpacing.x3,
-            ProductSpacing.x5, ProductSpacing.x4),
-        child: SingleChildScrollView(
-          child: Semantics(
-            liveRegion: true,
-            container: true,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 52,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                ),
-                const SizedBox(height: ProductSpacing.x3),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(28),
+        ),
+        child: SatinCard(
+          radius: 28,
+          glow: rejected ? SilkPalette.coral : null,
+          padding: const EdgeInsets.all(ProductSpacing.x5),
+          child: SingleChildScrollView(
+            child: Semantics(
+              liveRegion: true,
+              container: true,
+              child: AnimatedSwitcher(
+                duration:
+                    reduce ? Duration.zero : const Duration(milliseconds: 220),
+                child: Column(
+                  key: ValueKey(title),
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (processing)
-                      const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                              ProductColors.brandPrimary),
+                    Row(
+                      children: [
+                        if (processing)
+                          SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: tone),
+                          )
+                        else
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: tone,
+                              boxShadow: [
+                                BoxShadow(
+                                    color: tone.withValues(alpha: 0.35),
+                                    blurRadius: 8,
+                                    spreadRadius: 1)
+                              ],
+                            ),
+                          ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.titleLarge?.copyWith(
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: -0.2,
+                                color: rejected
+                                    ? SilkPalette.coralText
+                                    : ProductColors.textPrimary),
+                          ),
                         ),
-                      )
-                    else
-                      Icon(
-                          rejected
-                              ? Icons.error_outline_rounded
-                              : Icons.qr_code_scanner_rounded,
-                          color: tone,
-                          size: 22),
-                    const SizedBox(width: ProductSpacing.x2),
-                    Flexible(
-                      child: Text(
-                        processing
-                            ? 'Marking attendance'
-                            : rejected
-                                ? 'Code not accepted'
-                                : 'Scan Attendance QR',
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.titleLarge?.copyWith(
-                          color: tone,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.4,
-                        ),
-                      ),
+                      ],
                     ),
+                    const SizedBox(height: ProductSpacing.x2),
+                    Text(
+                      statusText,
+                      maxLines: 4,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodyMedium?.copyWith(
+                          height: 1.5, color: ProductColors.textSecondary),
+                    ),
+                    if (rejected) ...[
+                      const SizedBox(height: ProductSpacing.x1),
+                      Text(
+                        'What to do: hold steady on the live code on the classroom screen and try again.',
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodySmall
+                            ?.copyWith(color: ProductColors.textPrimary),
+                      ),
+                    ],
+                    if (height > 520) ...[
+                      const SizedBox(height: 14),
+                      Wrap(
+                        spacing: ProductSpacing.x2,
+                        runSpacing: ProductSpacing.x2,
+                        children: [
+                          SilkPill(
+                            label:
+                                'Hold steady · ${(1 + zoomScale * 3).toStringAsFixed(1)}× zoom',
+                            icon: Icons.zoom_in_rounded,
+                          ),
+                          if (torchUnavailable)
+                            const SilkPill(
+                              label: 'Torch unavailable',
+                              icon: Icons.flash_off_rounded,
+                              color: SilkPalette.amber,
+                            )
+                          else
+                            const SilkPill(
+                                label: 'Works offline',
+                                icon: Icons.offline_bolt_outlined,
+                                subtle: true),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
-                const SizedBox(height: ProductSpacing.x2),
-                Text(
-                  statusText,
-                  textAlign: TextAlign.center,
-                  maxLines: 4,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.bodyLarge?.copyWith(
-                      color: ProductColors.textSecondary,
-                      fontWeight: FontWeight.w600),
-                ),
-                if (rejected) ...[
-                  const SizedBox(height: ProductSpacing.x1),
-                  Text(
-                    'What to do: hold steady on the live code on the classroom screen and try again.',
-                    textAlign: TextAlign.center,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.bodySmall
-                        ?.copyWith(color: ProductColors.textMuted),
-                  ),
-                ],
-                if (height > 520) ...[
-                  const SizedBox(height: ProductSpacing.x2),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: ProductSpacing.x2,
-                    runSpacing: ProductSpacing.x1,
-                    children: [
-                      NeonPill(
-                        label:
-                            'Auto zoom ${(1 + zoomScale * 3).toStringAsFixed(1)}x',
-                        icon: Icons.zoom_in_rounded,
-                      ),
-                      if (torchUnavailable)
-                        const NeonPill(
-                          label: 'Torch unavailable',
-                          icon: Icons.flash_off_rounded,
-                          color: ProductColors.warning,
-                        ),
-                    ],
-                  ),
-                ],
-              ],
+              ),
             ),
           ),
         ),
@@ -1293,7 +1584,7 @@ class ScannerCameraOverlay extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     if (kind == ScannerCameraProblem.starting) {
       return ColoredBox(
-        color: ProductColors.background,
+        color: Colors.black,
         child: Center(
           child: Semantics(
             label: 'Starting camera',
@@ -1308,7 +1599,8 @@ class ScannerCameraOverlay extends StatelessWidget {
                 ),
                 const SizedBox(height: ProductSpacing.x3),
                 Text('Starting camera...',
-                    style: text.bodyMedium, textAlign: TextAlign.center),
+                    style: text.bodyMedium?.copyWith(color: Colors.white),
+                    textAlign: TextAlign.center),
               ],
             ),
           ),
@@ -1347,8 +1639,11 @@ class ScannerCameraOverlay extends StatelessWidget {
           ],
         ),
     };
-    return ColoredBox(
-      color: ProductColors.background,
+    return SilkBackground(
+      mood: kind == ScannerCameraProblem.permissionDenied
+          ? SilkMood.warning
+          : SilkMood.danger,
+      intensity: 0.8,
       child: LayoutBuilder(builder: (context, c) {
         return SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
@@ -1366,20 +1661,27 @@ class ScannerCameraOverlay extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Center(child: IconChip(icon: icon, size: 64)),
-                      const SizedBox(height: ProductSpacing.x4),
+                      Center(
+                          child: SilkIconBadge(
+                              icon: icon,
+                              size: 96,
+                              mood:
+                                  kind == ScannerCameraProblem.permissionDenied
+                                      ? SilkMood.warning
+                                      : SilkMood.danger)),
+                      const SizedBox(height: ProductSpacing.x6),
                       Text(title,
                           textAlign: TextAlign.center,
-                          style: text.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
+                          style: text.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.w600,
                               letterSpacing: -0.4)),
                       const SizedBox(height: ProductSpacing.x2),
                       Text(message,
                           textAlign: TextAlign.center, style: text.bodyMedium),
                       const SizedBox(height: ProductSpacing.x4),
-                      GlassCard(
+                      SatinCard(
                         padding: const EdgeInsets.all(ProductSpacing.x4),
-                        radius: ProductRadius.large,
+                        radius: 22,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -1396,8 +1698,10 @@ class ScannerCameraOverlay extends StatelessWidget {
                                       width: 24,
                                       child: Text('${i + 1}.',
                                           style: text.bodyMedium?.copyWith(
-                                              color: ProductColors.brandPrimary,
-                                              fontWeight: FontWeight.w800)),
+                                              color: ProductColors
+                                                  .brandPrimaryStrong,
+                                              fontWeight: FontWeight.w700,
+                                              fontFeatures: silkTabular)),
                                     ),
                                     Expanded(
                                       child: Text(steps[i],
@@ -1413,8 +1717,7 @@ class ScannerCameraOverlay extends StatelessWidget {
                       ),
                       if (onRetry != null) ...[
                         const SizedBox(height: ProductSpacing.x4),
-                        FilledButton(
-                            onPressed: onRetry, child: const Text('Try again')),
+                        JadeButton(label: 'Try again', onPressed: onRetry),
                       ],
                       if (detail != null) ...[
                         const SizedBox(height: ProductSpacing.x3),
@@ -1476,8 +1779,11 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
     final review = entries.where((e) => e.hasDiscrepancy).length;
     final waiting = entries.length - accepted - review;
     final text = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Scan history')),
+    return SilkScaffold(
+      intensity: 0.7,
+      appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          title: const Text('Scan history')),
       body: SafeArea(
         child: LayoutBuilder(builder: (context, c) {
           final base = c.maxWidth >= Breakpoints.medium
@@ -1510,19 +1816,19 @@ class _ScanHistoryPageState extends State<ScanHistoryPage> {
                         spacing: ProductSpacing.x2,
                         runSpacing: ProductSpacing.x2,
                         children: [
-                          NeonPill(
+                          SilkPill(
                               label: '$accepted synced',
                               color: ProductColors.success,
                               icon: Icons.check_rounded),
                           if (waiting > 0)
-                            NeonPill(
+                            SilkPill(
                                 label: '$waiting waiting',
-                                color: ProductColors.warning,
+                                color: SilkPalette.amber,
                                 icon: Icons.schedule_rounded),
                           if (review > 0)
-                            NeonPill(
+                            SilkPill(
                                 label: '$review need review',
-                                color: ProductColors.error,
+                                color: SilkPalette.coral,
                                 icon: Icons.error_outline_rounded),
                         ],
                       ),
@@ -1576,12 +1882,10 @@ class _LoggerDetailCard extends StatelessWidget {
     final display = _displayState(entry);
     final text = Theme.of(context).textTheme;
     final failed = entry.hasDiscrepancy;
-    return GlassCard(
+    return SatinCard(
       radius: 22,
       padding: const EdgeInsets.all(ProductSpacing.x4),
-      tint: failed
-          ? Color.lerp(ProductColors.surfaceElevated, ProductColors.error, 0.12)
-          : null,
+      glow: failed ? SilkPalette.coral : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1591,10 +1895,10 @@ class _LoggerDetailCard extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(entry.courseCode,
-                  style: text.titleLarge,
+                  style: text.titleLarge?.copyWith(fontWeight: FontWeight.w600),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis),
-              NeonPill(label: display.$1, color: display.$2, icon: display.$4),
+              SilkPill(label: display.$1, color: display.$2, icon: display.$4),
             ],
           ),
           const SizedBox(height: ProductSpacing.x1),
@@ -1610,7 +1914,7 @@ class _LoggerDetailCard extends StatelessWidget {
           if (failed) ...[
             const SizedBox(height: ProductSpacing.x2),
             const _Note(
-                color: ProductColors.error,
+                color: SilkPalette.coral,
                 icon: Icons.help_outline_rounded,
                 title: null,
                 body: _reviewAdvice),
@@ -1652,7 +1956,7 @@ class _LoggerDetailCard extends StatelessWidget {
         entry.syncState == 'CONFLICT_REVIEW') {
       return (
         'Needs review',
-        ProductColors.error,
+        SilkPalette.coral,
         entry.syncState,
         Icons.error_outline_rounded
       );
@@ -1663,14 +1967,14 @@ class _LoggerDetailCard extends StatelessWidget {
     if (entry.syncState == 'RETRY_PENDING') {
       return (
         'Sync pending',
-        ProductColors.warning,
+        SilkPalette.amber,
         'RETRY_PENDING',
         Icons.schedule_rounded
       );
     }
     return (
       'Stored locally',
-      ProductColors.warning,
+      SilkPalette.amber,
       entry.syncState,
       Icons.schedule_rounded
     );

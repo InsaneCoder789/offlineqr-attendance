@@ -99,6 +99,7 @@ from .admin_service import (
     admin_devices,
     admin_pending_replacements,
 )
+from .admin_overview_service import admin_faculty, admin_student_detail, admin_students, admin_system_overview
 from .errors import ApiError, api_error_handler
 from .repositories import (
     bootstrap_student_sync,
@@ -125,6 +126,10 @@ from .schemas import (
     OidcTokenIn,
     StudentPasswordChangeIn,
     StudentPasswordResetOut,
+    AdminFacultyOut,
+    AdminStudentDetailOut,
+    AdminStudentListOut,
+    AdminSystemOut,
 )
 
 @asynccontextmanager
@@ -708,3 +713,35 @@ def admin_student_password_reset(roll_number: str, request: Request) -> dict:
     _, profile = _ict_admin_from_request(request)
     temporary_password = reset_student_password_by_roll(roll_number, profile["institutional_email"])
     return {"temporary_password": temporary_password}
+
+
+@app.get("/api/v1/admin/system", response_model=AdminSystemOut)
+def admin_system(request: Request) -> dict:
+    _ict_admin_from_request(request)
+    return admin_system_overview(app.version)
+
+
+@app.get("/api/v1/admin/students", response_model=AdminStudentListOut)
+def admin_student_list(
+    request: Request,
+    q: str | None = None,
+    section: str | None = None,
+    device_status: str | None = None,
+    sort: str = "roll",
+    limit: int = 50,
+    offset: int = 0,
+) -> dict:
+    _ict_admin_from_request(request)
+    return admin_students(q=q, section=section, device_status=device_status, sort=sort, limit=limit, offset=offset)
+
+
+@app.get("/api/v1/admin/students/{roll_number}", response_model=AdminStudentDetailOut)
+def admin_student_get(roll_number: str, request: Request) -> dict:
+    _ict_admin_from_request(request)
+    return admin_student_detail(roll_number)
+
+
+@app.get("/api/v1/admin/faculty", response_model=list[AdminFacultyOut])
+def admin_faculty_list(request: Request) -> list[dict]:
+    _ict_admin_from_request(request)
+    return admin_faculty()

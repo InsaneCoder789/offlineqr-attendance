@@ -2,16 +2,24 @@ import 'package:flutter/material.dart';
 
 import '../../core/database/local_database.dart';
 import '../attendance/attendance_math.dart';
-import '../../ui/dark_kit.dart';
 import '../../ui/dark_kit_extra_a.dart';
 import '../../ui/product_theme.dart';
 import '../../ui/responsive.dart';
+import '../../ui/silk/network_skeleton.dart';
+import '../../ui/silk/silk.dart';
+import '../../ui/silk/silk_extra_a.dart';
 import '../../ui/state_views.dart';
 
 const double _threshold = 75.0;
 
 Color _toneFor(double pct) =>
-    pct >= _threshold ? ProductColors.present : ProductColors.absent;
+    pct >= _threshold ? ProductColors.present : SilkPalette.coral;
+
+/// Classes in a row needed to get back to 75% (0 when already there).
+int _streakNeeded(int present, int total) {
+  if (total == 0 || present * 4 >= total * 3) return 0;
+  return 3 * total - 4 * present;
+}
 
 double _textScale(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(14) / 14;
@@ -23,8 +31,12 @@ double _textScale(BuildContext context) =>
 /// synced, no courses, database error with retry and an optional stale strip.
 class StudentAttendancePage extends StatefulWidget {
   const StudentAttendancePage(
-      {super.key, required this.database, this.staleNotice});
+      {super.key,
+      required this.database,
+      this.staleNotice,
+      this.refreshToken = 0});
 
+  final int refreshToken;
   final LocalAttendanceDatabase database;
 
   /// When non-null a slim warning strip is shown above the content, for
@@ -63,7 +75,10 @@ class _StudentAttendancePageState extends State<StudentAttendancePage> {
   @override
   void didUpdateWidget(covariant StudentAttendancePage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.database != widget.database) _load();
+    if (oldWidget.database != widget.database ||
+        oldWidget.refreshToken != widget.refreshToken) {
+      _load();
+    }
   }
 
   void _load() {
@@ -129,7 +144,13 @@ class _StudentAttendancePageState extends State<StudentAttendancePage> {
     } else {
       body = _content(context, data, data.student!);
     }
-    return Scaffold(body: SafeArea(child: body));
+    return SilkScaffold(
+      intensity: 0.85,
+      body: SafeArea(
+        child: ConnectionBoundary(
+            updatedAt: widget.database.lastSuccessfulSyncAt(), child: body),
+      ),
+    );
   }
 
   List<Widget> _stale() => [
@@ -159,8 +180,9 @@ class _StudentAttendancePageState extends State<StudentAttendancePage> {
       onRefresh: _refresh,
       children: [
         if (widget.staleNotice != null) ..._stale(),
+        FreshnessLabel(updatedAt: widget.database.lastSuccessfulSyncAt()),
         _Identity(student: student),
-        const SizedBox(height: ProductSpacing.x4),
+        const SizedBox(height: ProductSpacing.x5),
         _OverallCard(
           percentage: overall,
           present: present,
@@ -168,7 +190,7 @@ class _StudentAttendancePageState extends State<StudentAttendancePage> {
           forecast: data.forecastText,
           hasData: total > 0,
         ),
-        const SizedBox(height: ProductSpacing.x5),
+        const SizedBox(height: ProductSpacing.x6),
         Wrap(
           spacing: ProductSpacing.x3,
           runSpacing: ProductSpacing.x2,
@@ -179,10 +201,15 @@ class _StudentAttendancePageState extends State<StudentAttendancePage> {
               spacing: ProductSpacing.x2,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text('Courses',
-                    style: text.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800, letterSpacing: -0.6)),
-                Text('${summaries.length}', style: text.bodyMedium),
+                Semantics(
+                  header: true,
+                  child: Text('Courses',
+                      style: text.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w600, letterSpacing: -0.3)),
+                ),
+                Text('${summaries.length}',
+                    style: text.bodyMedium
+                        ?.copyWith(color: ProductColors.textMuted)),
               ],
             ),
             if (summaries.length > 1)
@@ -199,12 +226,12 @@ class _StudentAttendancePageState extends State<StudentAttendancePage> {
                 'Course attendance appears here once your first sync completes.',
           )
         else
-          LayoutBuilder(builder: (context, c) {
+          NetworkSkeleton(child: LayoutBuilder(builder: (context, c) {
             final cols = c.maxWidth >= 560 ? 2 : 1;
-            final w = (c.maxWidth - (cols - 1) * ProductSpacing.x3) / cols;
+            final w = (c.maxWidth - (cols - 1) * 10) / cols;
             return Wrap(
-              spacing: ProductSpacing.x3,
-              runSpacing: ProductSpacing.x3,
+              spacing: 10,
+              runSpacing: 10,
               children: [
                 for (var i = 0; i < summaries.length; i++)
                   SizedBox(
@@ -216,7 +243,7 @@ class _StudentAttendancePageState extends State<StudentAttendancePage> {
                   ),
               ],
             );
-          }),
+          })),
       ],
     );
   }
@@ -280,7 +307,7 @@ class AttendanceLoadingView extends StatelessWidget {
               ],
             ),
             SizedBox(height: ProductSpacing.x4),
-            GlassCard(
+            SatinCard(
               radius: 28,
               child: Row(
                 children: [
@@ -320,86 +347,13 @@ class _SortToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(3),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: _SortOption(
-                label: 'Lowest first',
-                selected: value == _Sort.lowestFirst,
-                onTap: () => onChanged(_Sort.lowestFirst),
-              ),
-            ),
-            Flexible(
-              child: _SortOption(
-                label: 'A to Z',
-                selected: value == _Sort.alphabetical,
-                onTap: () => onChanged(_Sort.alphabetical),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SortOption extends StatelessWidget {
-  const _SortOption(
-      {required this.label, required this.selected, required this.onTap});
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: 'Sort $label',
-      child: ExcludeSemantics(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 36),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color:
-                    selected ? ProductColors.brandPrimary : Colors.transparent,
-                borderRadius: BorderRadius.circular(99),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: ProductSpacing.x3, vertical: 8),
-                child: Center(
-                  widthFactor: 1,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: selected
-                              ? ProductColors.onBrand
-                              : ProductColors.textSecondary,
-                        ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+    return SilkSegmented<_Sort>(
+      value: value,
+      onChanged: onChanged,
+      options: const [
+        (_Sort.lowestFirst, 'At risk first'),
+        (_Sort.alphabetical, 'A–Z'),
+      ],
     );
   }
 }
@@ -412,58 +366,36 @@ class _Identity extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final name = student.displayName.trim();
     return Padding(
-      padding: const EdgeInsets.only(top: ProductSpacing.x3),
-      child: Row(
+      padding: const EdgeInsets.only(top: ProductSpacing.x2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: ProductColors.brandPrimary.withValues(alpha: 0.14),
-              border: Border.all(
-                  color: ProductColors.brandPrimary.withValues(alpha: 0.5)),
-            ),
-            child: SizedBox(
-              width: 44,
-              height: 44,
-              child: Center(
-                child: Text(
-                  name.isNotEmpty ? name.characters.first.toUpperCase() : 'S',
-                  style: const TextStyle(
-                      color: ProductColors.brandPrimary,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 20),
-                ),
-              ),
-            ),
+          Semantics(
+            header: true,
+            child: Text('Attendance',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: text.headlineMedium?.copyWith(
+                    fontSize: 30,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.6,
+                    height: 1.15)),
           ),
-          const SizedBox(width: ProductSpacing.x3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(student.displayName,
-                    style: text.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800, letterSpacing: -0.3),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis),
-                Text('${student.rollNumber} · Section ${student.sectionCode}',
-                    style: text.bodySmall,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis),
-              ],
-            ),
-          ),
+          const SizedBox(height: 4),
+          Text('${student.rollNumber} · Section ${student.sectionCode}',
+              style:
+                  text.bodyMedium?.copyWith(color: ProductColors.textSecondary),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis),
         ],
       ),
     );
   }
 }
 
-/// Compact overall hero: ring + big % + "x of y classes" + status pill, then
-/// a slim forecast line. Side by side when there is room, tightly stacked
-/// otherwise. Sized so a course card is visible on a 360x640 phone.
+/// Overall hero: glowing ring with the big %, status pill, "x of y classes"
+/// and the forecast sentence. Side by side when there is room.
 class _OverallCard extends StatelessWidget {
   const _OverallCard({
     required this.percentage,
@@ -485,112 +417,104 @@ class _OverallCard extends StatelessWidget {
     final ok = percentage >= _threshold;
     final tone = hasData ? _toneFor(percentage) : ProductColors.textMuted;
     final scale = _textScale(context);
-    return NeonHero(
-      padding: const EdgeInsets.all(ProductSpacing.x4),
-      child: LayoutBuilder(builder: (context, c) {
-        final inner = c.maxWidth;
-        final sideBySide = inner >= 270 && scale <= 1.45;
-        final ringSize = sideBySide ? (inner >= 380 ? 136.0 : 120.0) : 112.0;
-        final ring = GlowRing(
-          value: percentage,
-          size: ringSize,
-          stroke: 11,
-          color: tone,
-          child: Text('${percentage.toStringAsFixed(0)}%',
-              style: text.displaySmall?.copyWith(
-                  fontSize: 34,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -1.2,
-                  height: 1.0,
-                  color: ProductColors.textPrimary,
-                  fontFeatures: tabularFigures)),
-        );
-        final facts = Column(
-          crossAxisAlignment:
-              sideBySide ? CrossAxisAlignment.start : CrossAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('OVERALL ATTENDANCE',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: sideBySide ? TextAlign.start : TextAlign.center,
-                style: text.labelSmall?.copyWith(
-                    letterSpacing: 1.4,
-                    fontWeight: FontWeight.w800,
-                    color: ProductColors.textSecondary)),
-            const SizedBox(height: ProductSpacing.x1),
-            Text('$present of $total classes',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: sideBySide ? TextAlign.start : TextAlign.center,
-                style: text.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800, fontFeatures: tabularFigures)),
-            const SizedBox(height: ProductSpacing.x2),
-            if (hasData)
-              NeonPill(
-                  label: ok ? 'On track' : 'Below 75%',
-                  color: tone,
-                  icon: ok
-                      ? Icons.check_circle_rounded
-                      : Icons.warning_amber_rounded)
-            else
-              const NeonPill(
-                  label: 'No classes yet',
-                  color: ProductColors.textMuted,
-                  icon: Icons.hourglass_empty_rounded),
-          ],
-        );
-        final forecastLine = DecoratedBox(
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.28),
-            borderRadius: BorderRadius.circular(ProductRadius.medium),
-            border: Border.all(color: tone.withValues(alpha: 0.3)),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-                horizontal: ProductSpacing.x3, vertical: ProductSpacing.x2),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return Semantics(
+      container: true,
+      label: hasData
+          ? 'Overall attendance ${percentage.toStringAsFixed(0)} percent, '
+              '${ok ? 'on track' : 'below 75 percent'}, $present of $total classes. $forecast'
+          : 'No classes recorded yet. $forecast',
+      excludeSemantics: true,
+      child: SatinCard(
+        radius: 28,
+        glow: hasData ? tone : null,
+        padding: const EdgeInsets.all(ProductSpacing.x5),
+        child: LayoutBuilder(builder: (context, c) {
+          final inner = c.maxWidth;
+          final sideBySide = inner >= 260 && scale <= 1.45;
+          final ringSize = sideBySide ? (inner >= 380 ? 136.0 : 124.0) : 120.0;
+          final ring = SilkRing(
+            value: hasData ? percentage : 0,
+            size: ringSize,
+            stroke: 10,
+            color: tone,
+            glow: hasData,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 1),
-                  child: Icon(Icons.insights_rounded, size: 18, color: tone),
-                ),
-                const SizedBox(width: ProductSpacing.x2),
-                Expanded(
-                  child: Text(forecast,
-                      maxLines: 4,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodySmall?.copyWith(
-                          color: ProductColors.textPrimary,
-                          fontWeight: FontWeight.w600)),
-                ),
+                Text(hasData ? '${percentage.toStringAsFixed(0)}%' : '–',
+                    style: text.displaySmall?.copyWith(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: -0.8,
+                        height: 1.0,
+                        color: ProductColors.textPrimary,
+                        fontFeatures: silkTabular)),
+                const SizedBox(height: 2),
+                Text('overall',
+                    style: text.labelMedium?.copyWith(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        color: ProductColors.textSecondary)),
               ],
             ),
-          ),
-        );
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (sideBySide)
-              Row(
-                children: [
-                  ring,
-                  const SizedBox(width: ProductSpacing.x4),
-                  Expanded(child: facts),
-                ],
-              )
-            else ...[
+          );
+          final align =
+              sideBySide ? CrossAxisAlignment.start : CrossAxisAlignment.center;
+          final ta = sideBySide ? TextAlign.start : TextAlign.center;
+          final facts = Column(
+            crossAxisAlignment: align,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (hasData)
+                SilkPill(
+                    label: ok ? 'On track' : 'Below 75%',
+                    color: tone,
+                    icon: ok
+                        ? Icons.check_circle_rounded
+                        : Icons.warning_amber_rounded)
+              else
+                const SilkPill(
+                    label: 'No classes yet',
+                    subtle: true,
+                    icon: Icons.hourglass_empty_rounded),
+              const SizedBox(height: 10),
+              Text('$present of $total classes',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: ta,
+                  style: text.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w600, fontFeatures: silkTabular)),
+              const SizedBox(height: 6),
+              Text(forecast,
+                  maxLines: 5,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: ta,
+                  style: text.bodyMedium?.copyWith(
+                      fontSize: 13,
+                      height: 1.45,
+                      color: ProductColors.textSecondary)),
+            ],
+          );
+          if (sideBySide) {
+            return Row(
+              children: [
+                ring,
+                const SizedBox(width: 18),
+                Expanded(child: facts),
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
               Center(child: ring),
-              const SizedBox(height: ProductSpacing.x3),
+              const SizedBox(height: ProductSpacing.x4),
               facts,
             ],
-            const SizedBox(height: ProductSpacing.x3),
-            forecastLine,
-          ],
-        );
-      }),
+          );
+        }),
+      ),
     );
   }
 }
@@ -605,105 +529,101 @@ class _CourseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final tone = _toneFor(summary.percentage);
-    final accent = courseAccent(summary.courseCode);
     final low = summary.percentage < _threshold;
+    final held = summary.present + summary.absent;
+    final needed = _streakNeeded(summary.present, held);
+    final codeColor =
+        low ? SilkPalette.coralText : ProductColors.brandPrimaryStrong;
+    final advice = needed > 0
+        ? 'Attend the next ${needed == 1 ? 'class' : '$needed'} in a row'
+        : null;
     return Semantics(
       container: true,
       button: true,
       label: '${summary.courseCode} ${summary.courseName}, '
           '${summary.percentage.toStringAsFixed(0)} percent, '
-          '${summary.present} present, ${summary.absent} absent',
+          '${summary.present} present, ${summary.absent} absent'
+          '${advice != null ? '. Below 75 percent. $advice' : ''}',
       child: ExcludeSemantics(
-        child: GlassCard(
-          padding: EdgeInsets.zero,
-          radius: ProductRadius.large + 2,
+        child: SatinCard(
+          radius: 22,
           onTap: onTap,
+          padding: const EdgeInsets.all(14),
           child: LayoutBuilder(builder: (context, c) {
-            final compact = c.maxWidth < 260;
-            return ClipRRect(
-              borderRadius: BorderRadius.circular(ProductRadius.large + 2),
-              child: Stack(
-                children: [
-                  PositionedDirectional(
-                    start: 0,
-                    top: 0,
-                    bottom: 0,
-                    width: 5,
-                    child: ColoredBox(color: accent),
+            final compact = c.maxWidth < 240;
+            return Row(
+              children: [
+                SilkRing(
+                  value: summary.percentage,
+                  size: compact ? 48 : 54,
+                  stroke: 5,
+                  color: tone,
+                  glow: false,
+                  child: Text('${summary.percentage.toStringAsFixed(0)}%',
+                      style: text.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: low
+                              ? SilkPalette.coralText
+                              : ProductColors.textPrimary,
+                          fontFeatures: silkTabular)),
+                ),
+                SizedBox(width: compact ? ProductSpacing.x3 : 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Wrap(
+                        spacing: 4,
+                        children: [
+                          Text(summary.courseCode,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.labelMedium?.copyWith(
+                                  fontSize: 11,
+                                  color: codeColor,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.6)),
+                          if (low)
+                            Text('· BELOW 75%',
+                                maxLines: 1,
+                                style: text.labelMedium?.copyWith(
+                                    fontSize: 11,
+                                    color: codeColor,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.6)),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(summary.courseName,
+                          style: text.titleMedium?.copyWith(
+                              fontSize: 15, fontWeight: FontWeight.w600),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis),
+                      const SizedBox(height: 2),
+                      Text(
+                          '${summary.present} present · ${summary.absent} absent',
+                          style: text.bodyMedium?.copyWith(fontSize: 13),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis),
+                      if (advice != null)
+                        Text(advice,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodyMedium?.copyWith(
+                                fontSize: 13,
+                                color: SilkPalette.coralText,
+                                fontWeight: FontWeight.w600)),
+                    ],
                   ),
-                  Padding(
-                    padding: EdgeInsetsDirectional.fromSTEB(
-                      5 + (compact ? ProductSpacing.x3 : ProductSpacing.x4),
-                      compact ? ProductSpacing.x3 : ProductSpacing.x4,
-                      compact ? ProductSpacing.x3 : ProductSpacing.x4,
-                      compact ? ProductSpacing.x3 : ProductSpacing.x4,
-                    ),
-                    child: Row(
-                      children: [
-                        GlowRing(
-                          value: summary.percentage,
-                          size: compact ? 52 : 64,
-                          stroke: 6,
-                          color: tone,
-                          child: Text(
-                              '${summary.percentage.toStringAsFixed(0)}%',
-                              style: text.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.5,
-                                  color: ProductColors.textPrimary,
-                                  fontFeatures: tabularFigures)),
-                        ),
-                        SizedBox(
-                            width: compact
-                                ? ProductSpacing.x3
-                                : ProductSpacing.x4),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(summary.courseCode,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: text.labelMedium?.copyWith(
-                                      color: accent,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 0.8)),
-                              Text(summary.courseName,
-                                  style: text.titleMedium
-                                      ?.copyWith(fontWeight: FontWeight.w800),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis),
-                              const SizedBox(height: 2),
-                              Text(
-                                  '${summary.present} present · ${summary.absent} absent',
-                                  style: text.bodyMedium,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis),
-                              if (low) ...[
-                                const SizedBox(height: ProductSpacing.x1),
-                                Text('Below 75%',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: text.labelMedium?.copyWith(
-                                        color: ProductColors.absent,
-                                        fontWeight: FontWeight.w800)),
-                              ],
-                            ],
-                          ),
-                        ),
-                        if (!compact)
-                          const Padding(
-                            padding: EdgeInsetsDirectional.only(
-                                start: ProductSpacing.x1),
-                            child: Icon(Icons.chevron_right_rounded,
-                                color: ProductColors.textMuted),
-                          ),
-                      ],
-                    ),
+                ),
+                if (!compact)
+                  const Padding(
+                    padding: EdgeInsetsDirectional.only(start: 4),
+                    child: Icon(Icons.chevron_right_rounded,
+                        color: ProductColors.textMuted),
                   ),
-                ],
-              ),
+              ],
             );
           }),
         ),
@@ -810,6 +730,16 @@ class _SubjectAttendanceDetailPageState
     _load();
   }
 
+  @override
+  void didUpdateWidget(covariant SubjectAttendanceDetailPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.database != widget.database ||
+        oldWidget.courseCode != widget.courseCode) {
+      _filter = _LogFilter.all;
+      _load();
+    }
+  }
+
   void _load() {
     try {
       _detail = widget.database.getCourseAttendanceDetail(widget.courseCode);
@@ -820,8 +750,10 @@ class _SubjectAttendanceDetailPageState
   }
 
   Widget _stateScaffold(String? title, Widget state) {
-    return Scaffold(
+    return SilkScaffold(
+      intensity: 0.7,
       appBar: AppBar(
+          backgroundColor: Colors.transparent,
           title: title == null
               ? null
               : Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
@@ -870,8 +802,10 @@ class _SubjectAttendanceDetailPageState
     };
     final items = _groupByMonth(filtered);
 
-    return Scaffold(
+    return SilkScaffold(
+      intensity: 0.7,
       appBar: AppBar(
+          backgroundColor: Colors.transparent,
           title: Text(detail.courseCode,
               maxLines: 1, overflow: TextOverflow.ellipsis)),
       body: SafeArea(
@@ -892,15 +826,37 @@ class _SubjectAttendanceDetailPageState
                         maxLines: 4,
                         overflow: TextOverflow.ellipsis,
                         style: text.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.6,
-                            color: accent)),
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.4,
+                            height: 1.2)),
+                    const SizedBox(height: 6),
+                    Row(children: [
+                      Container(
+                          width: 18,
+                          height: 4,
+                          decoration: BoxDecoration(
+                              color: accent,
+                              borderRadius: BorderRadius.circular(4))),
+                      const SizedBox(width: ProductSpacing.x2),
+                      Flexible(
+                        child: Text(detail.courseCode,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.labelMedium?.copyWith(
+                                letterSpacing: 0.6,
+                                color: ProductColors.textSecondary)),
+                      ),
+                    ]),
                     const SizedBox(height: ProductSpacing.x3),
                     _DetailHero(detail: detail, tone: tone),
                     const SizedBox(height: ProductSpacing.x5),
-                    Text('Attendance log',
-                        style: text.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w800, letterSpacing: -0.4)),
+                    Semantics(
+                      header: true,
+                      child: Text('Attendance log',
+                          style: text.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.3)),
+                    ),
                     const SizedBox(height: ProductSpacing.x2),
                     if (detail.history.isNotEmpty) ...[
                       _FilterRow(
@@ -963,23 +919,29 @@ class _DetailHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scale = _textScale(context);
-    return NeonHero(
-      padding: const EdgeInsets.all(ProductSpacing.x4),
+    final held = detail.present + detail.absent;
+    final ok = detail.percentage >= _threshold;
+    final needed = _streakNeeded(detail.present, held);
+    return SatinCard(
+      radius: 28,
+      glow: held > 0 ? tone : null,
+      padding: const EdgeInsets.all(ProductSpacing.x5),
       child: LayoutBuilder(builder: (context, c) {
         final sideBySide = c.maxWidth >= 300 && scale <= 1.45;
-        final ring = GlowRing(
+        final ring = SilkRing(
           value: detail.percentage,
           size: sideBySide ? 128 : 116,
-          stroke: 11,
+          stroke: 10,
           color: tone,
+          glow: held > 0,
           child: Text('${detail.percentage.toStringAsFixed(0)}%',
               style: text.displaySmall?.copyWith(
-                  fontSize: 34,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -1.2,
+                  fontSize: 32,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -0.8,
                   height: 1.0,
                   color: ProductColors.textPrimary,
-                  fontFeatures: tabularFigures)),
+                  fontFeatures: silkTabular)),
         );
         final metrics = Wrap(
           alignment: sideBySide ? WrapAlignment.start : WrapAlignment.center,
@@ -989,30 +951,52 @@ class _DetailHero extends StatelessWidget {
             _Metric(
                 label: 'Present',
                 value: detail.present,
-                color: ProductColors.success,
+                color: ProductColors.brandPrimaryStrong,
                 icon: Icons.check_rounded),
             _Metric(
                 label: 'Absent',
                 value: detail.absent,
-                color: ProductColors.error,
+                color: SilkPalette.coralText,
                 icon: Icons.close_rounded),
             _Metric(
                 label: 'Held',
-                value: detail.present + detail.absent,
+                value: held,
                 color: ProductColors.textPrimary,
                 icon: Icons.event_note_rounded),
+          ],
+        );
+        final status = held == 0
+            ? null
+            : SilkPill(
+                label: ok
+                    ? 'On track'
+                    : 'Attend the next ${needed == 1 ? 'class' : '$needed'} in a row',
+                color: tone,
+                icon: ok
+                    ? Icons.check_circle_rounded
+                    : Icons.warning_amber_rounded);
+        final side = Column(
+          crossAxisAlignment:
+              sideBySide ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            metrics,
+            if (status != null) ...[
+              const SizedBox(height: ProductSpacing.x3),
+              status,
+            ],
           ],
         );
         if (sideBySide) {
           return Row(children: [
             ring,
             const SizedBox(width: ProductSpacing.x5),
-            Expanded(child: metrics)
+            Expanded(child: side)
           ]);
         }
         return Column(
           mainAxisSize: MainAxisSize.min,
-          children: [ring, const SizedBox(height: ProductSpacing.x4), metrics],
+          children: [ring, const SizedBox(height: ProductSpacing.x4), side],
         );
       }),
     );
@@ -1027,51 +1011,12 @@ class _FilterRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget chip(String label, _LogFilter f) {
-      final selected = value == f;
-      return Semantics(
-        button: true,
-        selected: selected,
-        label: 'Show $label',
-        child: ExcludeSemantics(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => onChanged(f),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 40),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: selected
-                      ? ProductColors.brandPrimary.withValues(alpha: 0.16)
-                      : Colors.white.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(99),
-                  border: Border.all(
-                      color: selected
-                          ? ProductColors.brandPrimary.withValues(alpha: 0.6)
-                          : Colors.white.withValues(alpha: 0.08)),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: ProductSpacing.x4, vertical: 8),
-                  child: Center(
-                    widthFactor: 1,
-                    child: Text(label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: selected
-                                ? ProductColors.brandPrimary
-                                : ProductColors.textSecondary)),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
+    Widget chip(String label, _LogFilter f) => SilkChoiceChip(
+          label: label,
+          selected: value == f,
+          semanticLabel: 'Show $label',
+          onTap: () => onChanged(f),
+        );
     return Wrap(
       spacing: ProductSpacing.x2,
       runSpacing: ProductSpacing.x2,
@@ -1108,11 +1053,14 @@ class _MonthHeader extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: text.labelMedium?.copyWith(
-                  letterSpacing: 1.4,
-                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w700,
                   color: ProductColors.textSecondary)),
           Text('$present present · $absent absent',
-              style: text.labelSmall,
+              style: text.labelMedium?.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: ProductColors.textMuted,
+                  fontFeatures: silkTabular),
               maxLines: 1,
               overflow: TextOverflow.ellipsis),
         ],
@@ -1146,10 +1094,10 @@ class _Metric extends StatelessWidget {
             child: Text('$value',
                 style: text.headlineMedium?.copyWith(
                     color: color,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w600,
                     height: 1.0,
-                    letterSpacing: -1,
-                    fontFeatures: tabularFigures)),
+                    letterSpacing: -0.6,
+                    fontFeatures: silkTabular)),
           ),
           const SizedBox(height: 4),
           Row(
@@ -1179,17 +1127,17 @@ class _LogRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final present = item.status == 'PRESENT';
-    final tone = present ? ProductColors.success : ProductColors.error;
+    final tone = present ? ProductColors.success : SilkPalette.coral;
     return Padding(
       padding: const EdgeInsets.only(bottom: ProductSpacing.x2),
-      child: GlassCard(
-        radius: ProductRadius.large,
+      child: SatinCard(
+        radius: 18,
         padding: const EdgeInsets.symmetric(
             horizontal: ProductSpacing.x3, vertical: ProductSpacing.x3),
         child: LayoutBuilder(builder: (context, c) {
           // Pill moves under the text when the row is narrow or text is large.
           final stacked = c.maxWidth < 330 || _textScale(context) > 1.4;
-          final pill = NeonPill(
+          final pill = SilkPill(
               label: present ? 'Present' : 'Absent',
               color: tone,
               icon: present ? Icons.check_rounded : Icons.close_rounded);
@@ -1199,15 +1147,16 @@ class _LogRow extends StatelessWidget {
             children: [
               DecoratedBox(
                 decoration: BoxDecoration(
-                  color: tone.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(ProductRadius.medium),
+                  color: SilkPalette.tint(tone, 0.14),
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: SizedBox(
                   width: 40,
                   height: 40,
                   child: Icon(
                       present ? Icons.check_rounded : Icons.close_rounded,
-                      color: tone,
+                      color: SilkPalette.inkOn(tone,
+                          background: SilkPalette.tint(tone, 0.14)),
                       size: 22),
                 ),
               ),
@@ -1218,12 +1167,13 @@ class _LogRow extends StatelessWidget {
                   children: [
                     Text(_date(item.scheduledStart),
                         style: text.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            fontFeatures: tabularFigures),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            fontFeatures: silkTabular),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis),
                     Text(_subtitle(item),
-                        style: text.bodyMedium,
+                        style: text.bodyMedium?.copyWith(fontSize: 13),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis),
                     if (stacked) ...[

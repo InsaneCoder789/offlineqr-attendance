@@ -3,10 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'product_theme.dart';
+import 'silk/silk.dart';
 
-/// Shared primitives of the bold dark visual language.
-/// Ink-black canvas, neon green accent, big numerals, glowing rings,
-/// glass-like cards. Everything is overflow-safe (no fixed heights on text).
+/// Shared primitives, reskinned to Midnight Silk: satin cards, jade glow
+/// hero, soft pills, big numerals, glowing rings. Everything is overflow-safe (no fixed heights on text).
 
 /// Card with a faint top-lit gradient, hairline border and optional glow.
 class GlassCard extends StatelessWidget {
@@ -29,41 +29,88 @@ class GlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final shape = BorderRadius.circular(radius);
+    final accent = tint == null
+        ? ProductColors.brandPrimary
+        : Color.lerp(tint, ProductColors.brandPrimary, 0.5)!;
+    // Pearl Silk satin surface: white satin, hairline, layered soft shadow.
     final box = DecoratedBox(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: shape,
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            (tint ?? ProductColors.surfaceElevated),
-            ProductColors.surface,
+            Colors.white,
+            const Color(0xFFFCFDFC),
+            SilkPalette.tint(accent, 0.04),
           ],
+          stops: const [0, 0.45, 1],
         ),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+        border: Border.all(color: SilkPalette.hairline.withValues(alpha: 0.7)),
         boxShadow: [
+          const BoxShadow(
+              color: Color(0x12143A28),
+              blurRadius: 36,
+              offset: Offset(0, 16),
+              spreadRadius: -12),
+          const BoxShadow(
+              color: Color(0x0A143A28),
+              blurRadius: 10,
+              offset: Offset(0, 3),
+              spreadRadius: -3),
           if (glow != null)
-            BoxShadow(color: glow!.withValues(alpha: 0.18), blurRadius: 36, spreadRadius: -6),
+            BoxShadow(
+                color: glow!.withValues(alpha: 0.10),
+                blurRadius: 36,
+                offset: const Offset(0, 12),
+                spreadRadius: -10),
         ],
       ),
-      child: Padding(padding: padding, child: child),
+      child: Stack(
+        children: [
+          if (glow != null)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: shape,
+                    gradient: RadialGradient(
+                      center: Alignment.topLeft,
+                      radius: 1.2,
+                      colors: [
+                        glow!.withValues(alpha: 0.08),
+                        glow!.withValues(alpha: 0)
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          Padding(padding: padding, child: child),
+        ],
+      ),
     );
     if (onTap == null) return box;
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: shape,
         onTap: onTap,
+        splashColor: ProductColors.brandPrimary.withValues(alpha: 0.10),
         child: box,
       ),
     );
   }
 }
 
-/// Neon accent hero: green radial glow on black, for the single most
+/// Accent hero: white satin with a soft jade bloom, for the single most
 /// important card on a screen.
 class NeonHero extends StatelessWidget {
-  const NeonHero({super.key, required this.child, this.padding = const EdgeInsets.all(ProductSpacing.x6)});
+  const NeonHero(
+      {super.key,
+      required this.child,
+      this.padding = const EdgeInsets.all(ProductSpacing.x6)});
 
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -73,15 +120,25 @@ class NeonHero extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
+        // Silk hero: satin base with a jade glow from the top-left corner.
         gradient: const RadialGradient(
-          center: Alignment(-0.7, -0.9),
-          radius: 1.6,
-          colors: [Color(0xFF1C6B3F), Color(0xFF0C2418), Color(0xFF08110D)],
-          stops: [0.0, 0.55, 1.0],
+          center: Alignment(-1, -1),
+          radius: 1.5,
+          colors: [
+            Color(0xFFE6F4EC),
+            Color(0xFFFAFCFA),
+            Colors.white,
+          ],
+          stops: [0.0, 0.6, 1.0],
         ),
-        border: Border.all(color: ProductColors.brandPrimary.withValues(alpha: 0.28)),
+        border: Border.all(color: SilkPalette.hairline.withValues(alpha: 0.7)),
         boxShadow: [
-          BoxShadow(color: ProductColors.brandPrimary.withValues(alpha: 0.16), blurRadius: 40, spreadRadius: -8),
+          ...SilkPalette.floatShadow,
+          BoxShadow(
+              color: ProductColors.brandPrimary.withValues(alpha: 0.08),
+              blurRadius: 40,
+              offset: const Offset(0, 14),
+              spreadRadius: -12),
         ],
       ),
       child: Padding(padding: padding, child: child),
@@ -109,7 +166,8 @@ class GlowRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = color ?? (value >= 75 ? ProductColors.brandPrimary : ProductColors.absent);
+    final c = color ??
+        (value >= 75 ? ProductColors.brandPrimary : ProductColors.absent);
     return SizedBox(
       width: size,
       height: size,
@@ -118,7 +176,8 @@ class GlowRing extends StatelessWidget {
         children: [
           CustomPaint(
             size: Size.square(size),
-            painter: _RingPainter(value: (value / 100).clamp(0.0, 1.0), stroke: stroke, color: c),
+            painter: _RingPainter(
+                value: (value / 100).clamp(0.0, 1.0), stroke: stroke, color: c),
           ),
           if (child != null)
             Padding(
@@ -132,7 +191,8 @@ class GlowRing extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter({required this.value, required this.stroke, required this.color});
+  _RingPainter(
+      {required this.value, required this.stroke, required this.color});
 
   final double value;
   final double stroke;
@@ -140,11 +200,12 @@ class _RingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Rect.fromLTWH(stroke / 2, stroke / 2, size.width - stroke, size.height - stroke);
+    final rect = Rect.fromLTWH(
+        stroke / 2, stroke / 2, size.width - stroke, size.height - stroke);
     final track = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
-      ..color = Colors.white.withValues(alpha: 0.07);
+      ..color = SilkPalette.track;
     canvas.drawArc(rect, 0, math.pi * 2, false, track);
     if (value <= 0) return;
     // A (near) full ring is painted as a solid circle: the sweep gradient's
@@ -154,7 +215,7 @@ class _RingPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke + 6
       ..strokeCap = full ? StrokeCap.butt : StrokeCap.round
-      ..color = color.withValues(alpha: 0.35)
+      ..color = color.withValues(alpha: 0.16)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
     final arc = Paint()
       ..style = PaintingStyle.stroke
@@ -177,12 +238,18 @@ class _RingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _RingPainter old) => old.value != value || old.color != color || old.stroke != stroke;
+  bool shouldRepaint(covariant _RingPainter old) =>
+      old.value != value || old.color != color || old.stroke != stroke;
 }
 
-/// Small rounded label. [filled] = neon fill with dark text.
+/// Small rounded label. [filled] = solid accent fill with a readable label.
 class NeonPill extends StatelessWidget {
-  const NeonPill({super.key, required this.label, this.icon, this.color, this.filled = false});
+  const NeonPill(
+      {super.key,
+      required this.label,
+      this.icon,
+      this.color,
+      this.filled = false});
 
   final String label;
   final IconData? icon;
@@ -192,25 +259,34 @@ class NeonPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = color ?? ProductColors.brandPrimary;
-    final fg = filled ? ProductColors.onBrand : c;
+    // SilkPill look: soft accent wash, lifted label colour, no hard border.
+    final bg = filled ? c : SilkPalette.tint(c, 0.12);
+    final fg =
+        filled ? SilkPalette.labelOn(c) : SilkPalette.inkOn(c, background: bg);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: filled ? c : c.withValues(alpha: 0.12),
+        color: bg,
         borderRadius: BorderRadius.circular(99),
-        border: filled ? null : Border.all(color: c.withValues(alpha: 0.35)),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: ProductSpacing.x3, vertical: 5),
+        padding: const EdgeInsets.symmetric(
+            horizontal: ProductSpacing.x3, vertical: 6),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (icon != null) ...[Icon(icon, size: 14, color: fg), const SizedBox(width: 4)],
+            if (icon != null) ...[
+              Icon(icon, size: 14, color: fg),
+              const SizedBox(width: 4)
+            ],
             Flexible(
               child: Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(color: fg, fontWeight: FontWeight.w800),
+                style: Theme.of(context)
+                    .textTheme
+                    .labelMedium
+                    ?.copyWith(color: fg, fontWeight: FontWeight.w800),
               ),
             ),
           ],
@@ -222,7 +298,8 @@ class NeonPill extends StatelessWidget {
 
 /// Oversized numeral with a small caption underneath.
 class BigStat extends StatelessWidget {
-  const BigStat({super.key, required this.value, required this.label, this.color});
+  const BigStat(
+      {super.key, required this.value, required this.label, this.color});
 
   final String value;
   final String label;
@@ -238,10 +315,17 @@ class BigStat extends StatelessWidget {
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text(value, style: t.displaySmall?.copyWith(color: color ?? ProductColors.textPrimary, fontWeight: FontWeight.w800, height: 1.0)),
+          child: Text(value,
+              style: t.displaySmall?.copyWith(
+                  color: color ?? ProductColors.textPrimary,
+                  fontWeight: FontWeight.w800,
+                  height: 1.0)),
         ),
         const SizedBox(height: 4),
-        Text(label, style: t.labelMedium?.copyWith(color: ProductColors.textMuted), maxLines: 2, overflow: TextOverflow.ellipsis),
+        Text(label,
+            style: t.labelMedium?.copyWith(color: ProductColors.textMuted),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis),
       ],
     );
   }

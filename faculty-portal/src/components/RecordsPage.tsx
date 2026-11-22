@@ -1,16 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, CalendarRange, Download, Gauge, RefreshCw, Search, Users } from "lucide-react";
+import { CalendarRange, Download, RefreshCw, Search } from "lucide-react";
 import { dateLabel, titleCase } from "@/lib/format";
-import { usePortalData } from "./FacultyPortalProvider";
+import { useRefreshing, usePortalData } from "./FacultyPortalProvider";
 import { defaultThresholdPercent, usePortalUiActions, useRegisterFilters } from "./PortalUiState";
 import { downloadBelowThresholdCsv, isBelowThreshold, normalizeThreshold, studentsBelowThreshold } from "@/lib/register-export";
-import { ErrorPanel, PageIntro } from "./PortalUI";
-import { initials, ProgressRing, useChunked } from "./LiveWidgets";
-import { StatePanel } from "./StatePanel";
-import styles from "./ops.module.css";
-import { Button } from "./ui/button";
+import { initials, useChunked } from "./LiveWidgets";
+import { Drawer } from "./faculty/Drawer";
+import { Banner, Card, Count, ErrorState, OfflineState, PageHead, Pill, silk as styles, SkeletonRows, StateBlock } from "./faculty/FacultyKit";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 
 const CHUNK = 50;
@@ -21,12 +19,7 @@ function toneFor(percentage: number, low: boolean): "ok" | "warn" | "bad" {
 }
 
 function RecordsSkeleton() {
-  return (
-    <div role="status" aria-busy="true" style={{ display: "grid", gap: "0.6rem", padding: "1rem" }}>
-      <span className="sr-only">Loading register</span>
-      {Array.from({ length: 7 }, (_, index) => <div key={index} className={styles.skel} style={{ height: "3.2rem" }} />)}
-    </div>
-  );
+  return <SkeletonRows rows={7} height="3.25rem" label="Loading register" />;
 }
 
 export function RecordsPage() {
@@ -39,7 +32,7 @@ export function RecordsPage() {
   const visibleRegister = selected === register?.course_offering_id ? register : null;
   const courseOptions = facultyCourses.map((course) => ({
     value: course.course_offering_id,
-    label: `${course.course_code} · ${course.section_code}`,
+    label: `${course.course_code}, section ${course.section_code}`,
   }));
   const sessionOptions = [
     { value: "all", label: "All sessions" },
@@ -62,84 +55,73 @@ export function RecordsPage() {
   };
 
   return (
-    <div className={`${styles.scope} ${styles.recordsScope}`}>
-      <PageIntro
-        eyebrow="Academic records"
-        title={visibleRegister ? `${visibleRegister.course_code} · ${visibleRegister.section_code}` : "Attendance records"}
-        description={visibleRegister ? visibleRegister.course_name : "Select an assigned course to inspect its attendance register."}
-        actions={
-          <button type="button" className={styles.ctaBtn} disabled={!canExport} onClick={runExport}>
-            <Download aria-hidden="true" />Export CSV
-          </button>
-        }
+    <>
+      <PageHead
+        title={visibleRegister ? visibleRegister.course_name : "Records"}
+        lede={visibleRegister ? `${visibleRegister.course_code}, section ${visibleRegister.section_code}. Attendance register, risk and session history.` : "Choose an assigned course to inspect its attendance register."}
+        actions={<button type="button" className={styles.btnPrimary} disabled={!canExport} onClick={runExport}><Download aria-hidden="true" />Export CSV</button>}
       />
 
-      {exportError ? <p role="alert" className="text-sm text-destructive">Could not export this register. Try again.</p> : null}
+      {exportError ? <Banner tone="bad" title="Export failed">Could not export this register. Try again.</Banner> : null}
 
-      <div className={styles.filterBar} role="search" aria-label="Register filters">
-        <div className={styles.field}>
-          <label className={styles.fieldLabel} id="reg-course-label" htmlFor="reg-course">Course</label>
-          <Select items={courseOptions} value={selected || null} disabled={loading || courseOptions.length === 0} onValueChange={(value) => {
-            if (!value || value === selected) return;
-            setRegisterDateFilter("all");
-            void refreshRegister(value);
-          }}>
-            <SelectTrigger id="reg-course" aria-labelledby="reg-course-label" className={styles.filterControl}>
-              <SelectValue placeholder="No courses" />
-            </SelectTrigger>
-            <SelectContent align="start" alignItemWithTrigger={false}>
-              <SelectGroup>
-                {courseOptions.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </div>
-        <div className={styles.field}>
-          <label className={styles.fieldLabel} id="reg-session-label" htmlFor="reg-session">Session</label>
-          <Select items={sessionOptions} value={sessionFilter} disabled={loading || sessionOptions.length === 1} onValueChange={(value) => {
-            if (value) setRegisterDateFilter(value);
-          }}>
-            <SelectTrigger id="reg-session" aria-labelledby="reg-session-label" className={styles.filterControl}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent align="start" alignItemWithTrigger={false}>
-              <SelectGroup>
-                {sessionOptions.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        </div>
-        <div className={`${styles.field} ${styles.studentFilter}`}>
-          <label className={styles.fieldLabel} htmlFor="reg-search">Student</label>
-          <div className={styles.search}>
-            <Search aria-hidden="true" />
-            <input id="reg-search" type="search" className={styles.searchInput} value={registerQuery} placeholder="Roll number or name" onChange={(event) => setRegisterQuery(event.target.value)} />
+      <section className={styles.card} aria-label="Register filters">
+        <div className={styles.toolbar} role="search">
+          <div className={styles.field}>
+            <label className={styles.label} id="reg-course-label" htmlFor="reg-course">Course</label>
+            <Select items={courseOptions} value={selected || null} disabled={loading || courseOptions.length === 0} onValueChange={(value) => {
+              if (!value || value === selected) return;
+              setRegisterDateFilter("all");
+              void refreshRegister(value);
+            }}>
+              <SelectTrigger id="reg-course" aria-labelledby="reg-course-label" className={`${styles.select} h-11! w-full`}>
+                <SelectValue placeholder="No courses" />
+              </SelectTrigger>
+              <SelectContent align="start" alignItemWithTrigger={false}>
+                <SelectGroup>
+                  {courseOptions.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
           </div>
+          <div className={styles.field}>
+            <label className={styles.label} id="reg-session-label" htmlFor="reg-session">Session</label>
+            <Select items={sessionOptions} value={sessionFilter} disabled={loading || sessionOptions.length === 1} onValueChange={(value) => {
+              if (value) setRegisterDateFilter(value);
+            }}>
+              <SelectTrigger id="reg-session" aria-labelledby="reg-session-label" className={`${styles.select} h-11! w-full`}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent align="start" alignItemWithTrigger={false}>
+                <SelectGroup>
+                  {sessionOptions.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="reg-search">Student</label>
+            <div className={styles.searchBox}>
+              <Search aria-hidden="true" />
+              <input id="reg-search" type="search" className={styles.input} value={registerQuery} placeholder="Roll number or name" onChange={(event) => setRegisterQuery(event.target.value)} />
+            </div>
+          </div>
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="attendance-threshold">Threshold (%)</label>
+            <input id="attendance-threshold" className={styles.input} type="number" inputMode="decimal" min={0} max={100} step={1} value={thresholdPercent} onChange={(event) => setThresholdPercent(normalizeThreshold(Number(event.target.value), defaultThresholdPercent))} />
+          </div>
+          <button type="button" className={styles.btn} disabled={!selected || loading || !online} onClick={() => selected && void refreshRegister(selected)}>
+            <RefreshCw className={loading ? styles.spin : undefined} aria-hidden="true" />Refresh
+          </button>
         </div>
-        <div className={styles.field}>
-          <label className={styles.fieldLabel} htmlFor="attendance-threshold">Threshold %</label>
-          <input id="attendance-threshold" className={styles.numInput} type="number" inputMode="decimal" min={0} max={100} step={1} value={thresholdPercent} onChange={(event) => setThresholdPercent(normalizeThreshold(Number(event.target.value), defaultThresholdPercent))} />
-        </div>
-        <Button variant="outline" className={styles.refreshFilter} disabled={!selected || loading || !online} onClick={() => selected && void refreshRegister(selected)}>
-          <RefreshCw className={loading ? styles.spin : undefined} aria-hidden="true" />Refresh
-        </Button>
-      </div>
+      </section>
 
-      {!online ? <ErrorPanel className="m-0" title="You are offline" message="Showing the last synchronized register. Refresh needs a connection." /> : error ? <ErrorPanel className="m-0" message={error} onRetry={selected && !loading ? () => void refreshRegister(selected) : undefined} /> : null}
+      {online && error && visibleRegister ? <Banner tone="bad" title="The last refresh failed" action={selected && !loading ? <button type="button" className={styles.btn} onClick={() => void refreshRegister(selected)}>Try again</button> : undefined}>{error}</Banner> : null}
 
-      <section className={`${styles.tiles} ${styles.recordTiles}`} aria-label="Register summary">
-        {[
-          { label: "Enrolled", value: visibleRegister?.students.length ?? 0, icon: Users, detail: visibleRegister?.section_code ?? "No register selected" },
-          { label: "Sessions", value: visibleRegister?.sessions.length ?? 0, icon: CalendarRange, detail: "Closed and synced" },
-          { label: "Average", value: `${average}%`, icon: Gauge, detail: "Across students with sessions" },
-          { label: `Below ${thresholdPercent}%`, value: belowThreshold.length, icon: AlertTriangle, detail: "Needs faculty review" },
-        ].map(({ label, value, icon: Icon, detail }) => (
-          <article key={label} className={`${styles.glass} ${styles.tile}`}>
-            <span className={styles.tileLabel}><Icon aria-hidden="true" />{label}</span>
-            <strong className={`${styles.figure} ${styles.tileValue}`}>{value}</strong>
-            <span className={styles.tileDetail}>{detail}</span>
-          </article>
-        ))}
+      <section className={styles.counts} aria-label="Register summary">
+        <Count label="Enrolled" value={visibleRegister?.students.length ?? 0} detail={visibleRegister ? `Section ${visibleRegister.section_code}` : "No register selected"} />
+        <Count label="Sessions" value={visibleRegister?.sessions.length ?? 0} detail="Closed and synchronized" />
+        <Count label="Average attendance" value={`${average}%`} detail="Students with recorded sessions" />
+        <Count label={`Below ${thresholdPercent}%`} value={belowThreshold.length} detail="Needs your review" hot={belowThreshold.length > 0} />
       </section>
 
       {visibleRegister ? (
@@ -147,13 +129,16 @@ export function RecordsPage() {
           <RiskList />
           <RegisterGrid sessionFilter={sessionFilter} />
         </>
-      ) : loading ? (
-        <section className={styles.glass}><RecordsSkeleton /></section>
       ) : (
-        <StatePanel icon={CalendarRange} title="No register loaded" text="Select an assigned course to load its synchronized attendance records." />
+        <section className={styles.card}>
+          {loading ? <RecordsSkeleton />
+            : !online ? <OfflineState text="This register is not saved on this device. Reconnect to load it." />
+              : error ? <ErrorState message={error} onRetry={selected ? () => void refreshRegister(selected) : undefined} />
+                : <StateBlock icon={CalendarRange} title="No register loaded" text={courseOptions.length ? "Choose a course above to load its synchronized attendance records." : "You have no assigned courses yet."} />}
+        </section>
       )}
       <SessionLedger />
-    </div>
+    </>
   );
 }
 
@@ -163,42 +148,42 @@ function RiskList() {
   if (!register) return null;
   const students = studentsBelowThreshold(register, thresholdPercent);
   return (
-    <section className={styles.glass} aria-label="Attendance risk">
-      <div className={styles.sectionHead}>
-        <div>
-          <h3 className={styles.sectionTitle}>Attendance risk</h3>
-          <p className={styles.sectionSub}>Students below {thresholdPercent}%. Students with no recorded sessions are not counted.</p>
-        </div>
-        <button type="button" className={styles.ctaBtn} data-variant="ghost" disabled={students.length === 0} onClick={() => downloadBelowThresholdCsv(register, thresholdPercent)}>
-          <Download aria-hidden="true" />Below-threshold CSV
-        </button>
-      </div>
+    <Card
+      title="Attendance risk"
+      note={`Students below ${thresholdPercent}%. Students with no recorded sessions are not counted.`}
+      action={<button type="button" className={styles.btn} disabled={students.length === 0} onClick={() => downloadBelowThresholdCsv(register, thresholdPercent)}><Download aria-hidden="true" />Download list</button>}
+    >
       {students.length === 0 ? (
-        <p className={styles.hint}>No students below threshold. Everyone with recorded attendance is at or above {thresholdPercent}%.</p>
+        <StateBlock title="No students below the threshold" text={`Everyone with recorded attendance is at or above ${thresholdPercent}%.`} />
       ) : (
-        <>
-          <ul className={styles.risk}>
+        <div className={styles.cardBody}>
+          <ul className={styles.courses} style={{ listStyle: "none", margin: 0, padding: 0, gap: "0.75rem" }}>
             {students.slice(0, 12).map((student) => (
-              <li key={student.student_id} className={styles.riskItem}>
-                <ProgressRing value={student.percentage} max={100} size={52} stroke={12} tone={toneFor(student.percentage, true)} label={`${student.percentage.toFixed(0)} percent`}>
-                  <span className={styles.barNum} style={{ fontSize: "0.7rem" }}>{student.percentage.toFixed(0)}</span>
-                </ProgressRing>
-                <div className={styles.riskBody}>
-                  <strong className={styles.nameCol}>{student.display_name}</strong>
-                  <span className={styles.mono} style={{ color: "var(--muted-foreground)" }}>{student.roll_number} · P {student.present} / A {student.absent}</span>
+              <li key={student.student_id} className={styles.itemCard}>
+                <div className={styles.itemTop}>
+                  <div className={styles.person}>
+                    <span className={styles.avatar} aria-hidden="true">{initials(student.display_name)}</span>
+                    <div><span className={styles.personName}>{student.display_name}</span><span className={`${styles.mono} ${styles.muted}`}>{student.roll_number}</span></div>
+                  </div>
+                  <Pill tone={toneFor(student.percentage, true) === "bad" ? "bad" : "warn"}>{student.percentage.toFixed(0)}%</Pill>
+                </div>
+                <div className={styles.barCell}>
+                  <div className={styles.bar} aria-hidden="true"><div className={styles.barFill} data-tone={toneFor(student.percentage, true)} style={{ width: `${Math.max(0, Math.min(100, student.percentage))}%` }} /></div>
+                  <span className={`${styles.muted} ${styles.num}`} style={{ fontSize: "0.8125rem", whiteSpace: "nowrap" }}>{student.present} present, {student.absent} absent</span>
                 </div>
               </li>
             ))}
           </ul>
-          {students.length > 12 ? <p className={styles.hint}>Showing the first 12 of {students.length}. The CSV includes every student below the threshold.</p> : null}
-        </>
+          {students.length > 12 ? <p className={styles.hint} style={{ marginTop: "1rem" }}>Showing the first 12 of {students.length}. The downloaded list includes every student below the threshold.</p> : null}
+        </div>
       )}
-    </section>
+    </Card>
   );
 }
 
 function RegisterGrid({ sessionFilter }: { sessionFilter: string }) {
   const { register } = usePortalData();
+  const [detailId, setDetailId] = useState<string | null>(null);
   const { registerQuery, thresholdPercent } = useRegisterFilters();
   const normalizedQuery = registerQuery.trim().toLowerCase();
   const matching = register ? register.students.filter((student) => !normalizedQuery || student.roll_number.toLowerCase().includes(normalizedQuery) || student.display_name.toLowerCase().includes(normalizedQuery)) : [];
@@ -209,32 +194,26 @@ function RegisterGrid({ sessionFilter }: { sessionFilter: string }) {
   const label = `${register.course_code} ${register.section_code} attendance register`;
 
   return (
-    <section className={styles.glass} aria-label={label}>
-      <div className={styles.sectionHead}>
-        <div>
-          <h3 className={styles.sectionTitle}>Attendance register</h3>
-          <p className={styles.sectionSub}>{matching.length} of {register.students.length} students · {sessions.length} {sessions.length === 1 ? "session" : "sessions"}</p>
-        </div>
-      </div>
+    <Card busy={useRefreshing()} title="Attendance register" note={`${matching.length} of ${register.students.length} students, ${sessions.length} ${sessions.length === 1 ? "session" : "sessions"}.`} label={label}>
       {register.sessions.length === 0 ? (
-        <div style={{ padding: "0 1rem 1rem" }}><StatePanel icon={CalendarRange} title="No sessions conducted" text="The register populates after a session is closed and synchronized." /></div>
+        <StateBlock icon={CalendarRange} title="No sessions conducted" text="The register fills in after a session is closed and synchronized." />
       ) : shown.length === 0 ? (
-        <div style={{ padding: "0 1rem 1rem" }}><StatePanel icon={Search} title="No matching students" text="Clear the search or change the session filter." /></div>
+        <StateBlock icon={Search} title="No matching students" text="Clear the search or change the session filter." />
       ) : (
         <>
           <div className={styles.legend} aria-hidden="true">
-            <span><i style={{ background: "var(--o-ok)" }} />Present</span>
-            <span><i style={{ background: "var(--o-bad)" }} />Absent</span>
-            <span><i style={{ background: "var(--o-hair)" }} />Not held</span>
+            <span><i style={{ background: "var(--jade)" }} />Present</span>
+            <span><i style={{ background: "#d38a7d" }} />Absent</span>
+            <span><i style={{ background: "#e3ebe5" }} />Not recorded</span>
           </div>
           <div className={styles.tableWrap} role="region" aria-label={`${label} table`} tabIndex={0}>
-            <table className={styles.grid}>
+            <table className={styles.table}>
               <thead>
                 <tr>
-                  <th scope="col" className={styles.stuCell}>Student</th>
+                  <th scope="col">Student</th>
                   <th scope="col">Attendance</th>
-                  <th scope="col">Present</th>
-                  <th scope="col">Absent</th>
+                  <th scope="col" className={styles.right}>Present</th>
+                  <th scope="col" className={styles.right}>Absent</th>
                   <th scope="col">Sessions</th>
                 </tr>
               </thead>
@@ -244,25 +223,25 @@ function RegisterGrid({ sessionFilter }: { sessionFilter: string }) {
                   const tone = toneFor(student.percentage, low);
                   return (
                     <tr key={student.student_id} data-low={low || undefined} data-below-threshold={low || undefined}>
-                      <td className={styles.stuCell}>
-                        <div className={styles.cellStudent}>
+                      <td className={styles.nameCell}>
+                        <div className={styles.person}>
                           <span className={styles.avatar} aria-hidden="true">{initials(student.display_name)}</span>
-                          <div style={{ minWidth: 0 }}><strong className={styles.mono} style={{ display: "block" }}>{student.roll_number}</strong><span className={styles.nameCol} style={{ fontSize: "0.78rem", color: "var(--muted-foreground)", fontWeight: 400 }}>{student.display_name}</span></div>
+                          <div><button type="button" className={styles.rowBtn} style={{ display: "flex", minHeight: "2.75rem" }} onClick={() => setDetailId(student.student_id)}>{student.display_name}</button><span className={`${styles.mono} ${styles.muted}`}>{student.roll_number}</span></div>
                         </div>
                       </td>
                       <td>
-                        <div className={styles.bar}>
-                          <span className={styles.barNum}>{student.percentage.toFixed(0)}%{low ? <span className="sr-only"> (below {thresholdPercent}% threshold)</span> : null}</span>
-                          <div className={styles.barTrack} aria-hidden="true"><div className={styles.barFill} data-tone={tone} style={{ width: `${Math.max(0, Math.min(100, student.percentage))}%` }} /></div>
+                        <div className={styles.barCell}>
+                          <span className={styles.num} style={{ fontWeight: 700, minWidth: "2.75rem" }}>{student.percentage.toFixed(0)}%{low ? <span className="sr-only"> (below {thresholdPercent}% threshold)</span> : null}</span>
+                          <div className={styles.bar} aria-hidden="true"><div className={styles.barFill} data-tone={tone} style={{ width: `${Math.max(0, Math.min(100, student.percentage))}%` }} /></div>
                         </div>
                       </td>
-                      <td className="tabular-nums">{student.present}</td>
-                      <td className="tabular-nums">{student.absent}</td>
+                      <td className={`${styles.right} ${styles.num}`}>{student.present}</td>
+                      <td className={`${styles.right} ${styles.num}`}>{student.absent}</td>
                       <td>
                         <div className={styles.heat} role="img" aria-label={`${student.present} present, ${student.absent} absent across ${sessions.length} sessions`}>
                           {sessions.map((item) => {
                             const status = student.statuses[item.id];
-                            return <span key={item.id} className={styles.heatCell} data-s={status ?? "NONE"} title={`${item.label} · ${dateLabel(new Date(item.scheduled_start))} · ${status ? titleCase(status) : "Not recorded"}`} />;
+                            return <span key={item.id} className={styles.heatCell} data-s={status ?? "NONE"} title={`${item.label}, ${dateLabel(new Date(item.scheduled_start))}: ${status ? titleCase(status) : "Not recorded"}`} />;
                           })}
                         </div>
                       </td>
@@ -275,44 +254,90 @@ function RegisterGrid({ sessionFilter }: { sessionFilter: string }) {
           {hasMore ? (
             <>
               <div key={count} ref={sentinelRef} className={styles.sentinel} aria-hidden="true" />
-              <button type="button" className={styles.more} onClick={more}>Show more ({matching.length - count} remaining)</button>
+              <div className={styles.more} style={{ paddingBottom: "0.75rem" }}><button type="button" className={styles.btn} onClick={more}>Show more of {matching.length - count} remaining</button></div>
             </>
           ) : null}
-          <p className={styles.listFoot}>Showing {shown.length} of {matching.length}. The CSV export includes the complete filtered register.</p>
+          {(() => {
+            const student = detailId ? register.students.find((item) => item.student_id === detailId) : undefined;
+            return (
+              <Drawer open={Boolean(student)} onClose={() => setDetailId(null)} title={student?.display_name ?? "Student"} description={student ? `Roll number ${student.roll_number}` : undefined}
+                leading={student ? <span className={styles.avatar} aria-hidden="true">{initials(student.display_name)}</span> : undefined}
+                footer={<button type="button" className={styles.btn} onClick={() => setDetailId(null)}>Close</button>}>
+                {student ? (
+                  <>
+                    <dl className={styles.facts}>
+                      <div className={styles.fact}><dt>Attendance</dt><dd>{student.percentage.toFixed(0)}%</dd></div>
+                      <div className={styles.fact}><dt>Present</dt><dd>{student.present}</dd></div>
+                      <div className={styles.fact}><dt>Absent</dt><dd>{student.absent}</dd></div>
+                      <div className={styles.fact}><dt>Below {thresholdPercent}%</dt><dd>{isBelowThreshold(student, thresholdPercent) ? "Yes" : "No"}</dd></div>
+                    </dl>
+                    <div>
+                      <h3 className={styles.cardTitle} style={{ fontSize: "0.9375rem", marginBottom: "0.5rem" }}>Sessions</h3>
+                      <ul className={styles.sessionList}>
+                        {register.sessions.map((item) => {
+                          const status = student.statuses[item.id];
+                          return <li key={item.id}><span>{item.label}<span className={styles.miniSub}>{dateLabel(new Date(item.scheduled_start))}</span></span><Pill tone={status === "PRESENT" ? "good" : status === "ABSENT" ? "bad" : "neutral"}>{status ? titleCase(status) : "Not recorded"}</Pill></li>;
+                        })}
+                      </ul>
+                    </div>
+                  </>
+                ) : null}
+              </Drawer>
+            );
+          })()}
+          <p className={styles.foot}>Showing {shown.length} of {matching.length}. The CSV export includes the complete filtered register.</p>
         </>
       )}
-    </section>
+    </Card>
   );
 }
 
 function SessionLedger() {
   const { sessionHistory } = usePortalData();
   const records = sessionHistory.slice(0, 12);
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const detail = detailId ? records.find((row) => row.id === detailId) : undefined;
   return (
-    <section className={styles.glass} aria-label="Session ledger">
-      <div className={styles.sectionHead}>
-        <div>
-          <h3 className={styles.sectionTitle}>Session ledger</h3>
-          <p className={styles.sectionSub}>Recent attendance sessions from courses assigned to you.</p>
-        </div>
-      </div>
-      {records.length === 0 ? <p className={styles.hint}>No sessions available. Completed sessions appear here after synchronization.</p> : (
-        <div className={styles.tableWrap} role="region" aria-label="Session ledger table" tabIndex={0}>
-          <table className={styles.grid}>
-            <thead><tr><th scope="col">Date</th><th scope="col">Course</th><th scope="col">State</th><th scope="col" className={styles.alignRight}>Present</th></tr></thead>
+    <Card busy={useRefreshing()} title="Session history" note="Recent attendance sessions for courses assigned to you.">
+      {records.length === 0 ? <StateBlock title="No sessions yet" text="Completed sessions appear here after synchronization." /> : (
+        <div className={styles.tableWrap} role="region" aria-label="Session history table" tabIndex={0}>
+          <table className={styles.table}>
+            <thead><tr><th scope="col">Date</th><th scope="col">Course</th><th scope="col">State</th><th scope="col" className={styles.right}>Present</th></tr></thead>
             <tbody>
               {records.map((row) => (
                 <tr key={row.id}>
-                  <td>{dateLabel(new Date(row.scheduled_start))}</td>
-                  <td className={styles.nameCol}>{row.course_code} · {row.section_code}</td>
-                  <td><span className={styles.pill} data-tone={row.state === "ACTIVE" ? "ok" : undefined}>{titleCase(row.state)}</span></td>
-                  <td className={`${styles.alignRight} tabular-nums`}>{row.present} / {row.expected}</td>
+                  <td style={{ whiteSpace: "nowrap" }}><button type="button" className={styles.rowBtn} onClick={() => setDetailId(row.id)}>{dateLabel(new Date(row.scheduled_start))}</button></td>
+                  <td className={styles.wrap}>{row.course_code}, section {row.section_code}</td>
+                  <td><Pill tone={row.state === "ACTIVE" ? "good" : "neutral"}>{titleCase(row.state)}</Pill></td>
+                  <td className={`${styles.right} ${styles.num}`} style={{ whiteSpace: "nowrap" }}>{row.present} of {row.expected}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-    </section>
+      <Drawer open={Boolean(detail)} onClose={() => setDetailId(null)} title={detail ? `${detail.course_code}, section ${detail.section_code}` : "Session"} description={detail ? dateLabel(new Date(detail.scheduled_start)) : undefined}
+        footer={<button type="button" className={styles.btn} onClick={() => setDetailId(null)}>Close</button>}>
+        {detail ? (
+          <dl className={styles.facts}>
+            <div className={styles.fact}><dt>State</dt><dd>{titleCase(detail.state)}</dd></div>
+            <div className={styles.fact}><dt>Present</dt><dd>{detail.present} of {detail.expected}</dd></div>
+            <div className={styles.fact}><dt>Absent or not recorded</dt><dd>{Math.max(0, detail.expected - detail.present)}</dd></div>
+            <div className={styles.fact}><dt>Scheduled</dt><dd>{new Date(detail.scheduled_start).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</dd></div>
+          </dl>
+        ) : null}
+      </Drawer>
+      <Drawer open={Boolean(detail)} onClose={() => setDetailId(null)} title={detail ? `${detail.course_code}, section ${detail.section_code}` : "Session"} description={detail ? dateLabel(new Date(detail.scheduled_start)) : undefined}
+        footer={<button type="button" className={styles.btn} onClick={() => setDetailId(null)}>Close</button>}>
+        {detail ? (
+          <dl className={styles.facts}>
+            <div className={styles.fact}><dt>State</dt><dd>{titleCase(detail.state)}</dd></div>
+            <div className={styles.fact}><dt>Present</dt><dd>{detail.present} of {detail.expected}</dd></div>
+            <div className={styles.fact}><dt>Absent or not recorded</dt><dd>{Math.max(0, detail.expected - detail.present)}</dd></div>
+            <div className={styles.fact}><dt>Scheduled</dt><dd>{new Date(detail.scheduled_start).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</dd></div>
+          </dl>
+        ) : null}
+      </Drawer>
+    </Card>
   );
 }

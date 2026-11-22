@@ -58,7 +58,10 @@ class AdaptivePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final inset = ShellInsets.bottomOf(context);
     final bottom = inset > 0
-        ? inset + (bottomPadding < ProductSpacing.x4 ? bottomPadding : ProductSpacing.x4)
+        ? inset +
+            (bottomPadding < ProductSpacing.x4
+                ? bottomPadding
+                : ProductSpacing.x4)
         : bottomPadding;
     final scroll = LayoutBuilder(
       builder: (context, constraints) {

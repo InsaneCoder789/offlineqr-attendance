@@ -8,26 +8,29 @@ import 'test_app.dart';
 
 void main() {
   testWidgets('student dashboard renders from local database', (tester) async {
+    // Phone width: the icon-only bottom bar (wide screens use the side rail).
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final database = LocalAttendanceDatabase.inMemory();
     addTearDown(database.close);
     database.applyBootstrap(sampleBootstrapPayload());
 
     await tester.pumpWidget(TestApp(database: database));
 
-    expect(find.text('Scan'), findsOneWidget);
-    expect(find.text('Attendance'), findsWidgets);
-    expect(find.text('Timetable'), findsWidgets);
+    for (final tab in ['Timetable', 'Attendance', 'Scan', 'Portals']) {
+      expect(find.byKey(ValueKey('nav-$tab')), findsOneWidget);
+    }
 
     // Navigate to Scan tab
-    await tester.tap(find.text('Scan'));
+    await tester.tap(find.byKey(const ValueKey('nav-Scan')));
     await tester.pumpAndSettle();
     expect(find.text('Scan attendance QR'), findsOneWidget);
 
     // Navigate to Attendance tab
-    await tester.tap(find.text('Attendance').last);
+    await tester.tap(find.byKey(const ValueKey('nav-Attendance')));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Aarav Mehta'), findsOneWidget);
+    expect(find.textContaining('DEV24155001'), findsOneWidget);
     expect(find.text('Design and Analysis of Algorithms'), findsOneWidget);
     expect(find.textContaining('2 present'), findsOneWidget);
     expect(find.text('67%'), findsWidgets);
@@ -46,7 +49,7 @@ void main() {
     await tester.pumpAndSettle();
 
     for (final destination in ['Attendance', 'Scan', 'Portals', 'Timetable']) {
-      await tester.tap(find.text(destination).last);
+      await tester.tap(find.byKey(ValueKey('nav-$destination')));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: '$destination overflowed');
     }

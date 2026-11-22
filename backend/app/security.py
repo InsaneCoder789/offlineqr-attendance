@@ -4,6 +4,9 @@ import json
 import logging
 import os
 from hashlib import sha256
+from collections import deque
+from datetime import UTC, datetime
+from threading import Lock
 from time import perf_counter
 from uuid import uuid4
 
@@ -18,13 +21,35 @@ from .redis_service import consume_rate_limit
 
 logger = logging.getLogger("offlineqr.access")
 
+_RECENT_ERRORS: deque[dict] = deque(maxlen=50)
+_RECENT_ERRORS_LOCK = Lock()
+
+
+def record_server_error(*, method: str, path: str, status: int, correlation_id: str) -> None:
+    with _RECENT_ERRORS_LOCK:
+        _RECENT_ERRORS.append(
+            {"at": datetime.now(UTC), "method": method, "path": path, "status": status, "correlation_id": correlation_id}
+        )
+
+
+def recent_server_errors() -> list[dict]:
+    """Most recent 5xx responses seen by this worker, newest first."""
+    with _RECENT_ERRORS_LOCK:
+        return list(reversed(_RECENT_ERRORS))
+
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         correlation_id = request.headers.get("x-correlation-id") or str(uuid4())
         request.state.correlation_id = correlation_id
         started = perf_counter()
-        response: Response = await call_next(request)
+        try:
+            response: Response = await call_next(request)
+        except Exception:
+            record_server_error(method=request.method, path=request.url.path, status=500, correlation_id=correlation_id)
+            raise
+        if response.status_code >= 500:
+            record_server_error(method=request.method, path=request.url.path, status=response.status_code, correlation_id=correlation_id)
         elapsed_ms = round((perf_counter() - started) * 1000, 1)
         logger.info(
             "request_completed",

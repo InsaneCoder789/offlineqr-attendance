@@ -4,12 +4,12 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../core/database/local_database.dart';
 import '../../core/security/device_registration_service.dart';
 import '../../core/security/secure_device_key_store.dart';
-import '../../ui/dark_kit.dart';
 import '../../ui/dark_kit_extra_b.dart';
-import '../../ui/product_components.dart';
 import '../../ui/product_theme.dart';
 import '../../ui/responsive.dart';
-import '../../ui/state_views.dart';
+import '../../ui/silk/silk.dart';
+import '../../ui/silk/silk_extra_a.dart' show SilkOnMedia;
+import '../../ui/silk/silk_extra_b.dart';
 
 /// Where the switch stands, derived from the local device projection.
 enum TransferStage { start, awaitingIct, blocked, complete }
@@ -40,11 +40,15 @@ class DeviceTransferPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Switch Attendance Device')),
+    final stage = transferStageFor(database.getDeviceProjection());
+    return SilkScaffold(
+      mood: stage == TransferStage.blocked ? SilkMood.danger : SilkMood.calm,
+      intensity: 0.7,
+      appBar: silkAppBar('Switch Attendance Device'),
       body: SafeArea(
+        top: false,
         child: DeviceTransferView(
-          stage: transferStageFor(database.getDeviceProjection()),
+          stage: stage,
           onScan: () async {
             final student = database.getCurrentStudent();
             if (student == null) return;
@@ -86,7 +90,7 @@ class DeviceTransferView extends StatelessWidget {
   final VoidCallback? onScan;
   final VoidCallback? onBack;
 
-  List<TimelineStep> get _steps {
+  List<SilkStep> get _steps {
     const titles = [
       'Open OfflineQR on the new phone',
       'Create a replacement request',
@@ -97,65 +101,51 @@ class DeviceTransferView extends StatelessWidget {
       'The new device creates a fresh protected key and submits its make, model, OS, and physical-device signal for review.',
       'ICT checks the device history, approves the request, then displays a five-minute activation QR. Scan it on this new phone to complete the switch.',
     ];
+    const d = SilkStepState.done;
     final states = switch (stage) {
       TransferStage.start => const [
-          StepProgress.current,
-          StepProgress.pending,
-          StepProgress.pending
+          SilkStepState.current,
+          SilkStepState.pending,
+          SilkStepState.pending
         ],
-      TransferStage.awaitingIct => const [
-          StepProgress.complete,
-          StepProgress.complete,
-          StepProgress.current
-        ],
-      TransferStage.blocked => const [
-          StepProgress.complete,
-          StepProgress.complete,
-          StepProgress.blocked
-        ],
-      TransferStage.complete => const [
-          StepProgress.complete,
-          StepProgress.complete,
-          StepProgress.complete
-        ],
+      TransferStage.awaitingIct => const [d, d, SilkStepState.current],
+      TransferStage.blocked => const [d, d, SilkStepState.blocked],
+      TransferStage.complete => const [d, d, d],
     };
     return [
       for (var i = 0; i < 3; i++)
-        TimelineStep(title: titles[i], body: bodies[i], progress: states[i]),
+        SilkStep(title: titles[i], body: bodies[i], state: states[i]),
     ];
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final shape =
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(20));
     return AdaptivePage(
       children: [
-        const SizedBox(height: ProductSpacing.x4),
+        const SizedBox(height: ProductSpacing.x2),
         FadeSlideIn(
-          child: NeonHero(
-            padding: const EdgeInsets.all(ProductSpacing.x5),
+          child: SatinCard(
+            radius: 28,
+            glow: ProductColors.brandPrimary,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const GlowMark(
-                  size: 56,
-                  child: IconChip(
-                      icon: Icons.admin_panel_settings_outlined,
-                      size: 56,
-                      filled: true),
+                const SilkIconBadge(
+                    icon: Icons.admin_panel_settings_outlined, size: 72),
+                const SizedBox(height: ProductSpacing.x5),
+                Semantics(
+                  header: true,
+                  child: Text('ICT-approved device switch',
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w700, letterSpacing: -0.5)),
                 ),
-                const SizedBox(height: ProductSpacing.x4),
-                Text('ICT-approved device switch',
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.headlineSmall
-                        ?.copyWith(letterSpacing: -0.6)),
                 const SizedBox(height: ProductSpacing.x2),
                 Text(
                   'Attendance credentials are bound to this phone and are never copied through a QR code. A new phone creates its own key, then ICT reviews the request before the old device is revoked.',
-                  style: theme.textTheme.bodyMedium,
+                  style: theme.textTheme.bodyMedium?.copyWith(fontSize: 14.5),
                 ),
               ],
             ),
@@ -163,43 +153,40 @@ class DeviceTransferView extends StatelessWidget {
         ),
         if (stage == TransferStage.blocked) ...[
           const SizedBox(height: ProductSpacing.x4),
-          const ProductNoticeBanner(
+          const SilkNotice(
             title: 'Switch blocked',
             message:
                 'This phone is revoked or blocked. Contact ICT before trying to activate it again.',
-            tone: StatusTone.error,
+            icon: Icons.block_rounded,
           ),
         ],
         if (stage == TransferStage.complete) ...[
           const SizedBox(height: ProductSpacing.x4),
-          const ProductNoticeBanner(
+          const SilkNotice(
             title: 'This phone is active',
             message: 'This phone is already your attendance device.',
-            tone: StatusTone.success,
+            mood: SilkMood.calm,
           ),
         ],
         const SizedBox(height: ProductSpacing.x5),
-        ProductCard(child: StepTimeline(steps: _steps)),
-        const SizedBox(height: ProductSpacing.x5),
-        FilledButton.icon(
-          style: FilledButton.styleFrom(
-              minimumSize: const Size(48, 56), shape: shape),
+        const SilkSectionLabel('How it works'),
+        FadeSlideIn(
+          index: 1,
+          child: SatinCard(radius: 24, child: SilkStepTimeline(steps: _steps)),
+        ),
+        const SizedBox(height: ProductSpacing.x6),
+        JadeButton(
           onPressed: onScan,
-          icon: const Icon(Icons.qr_code_scanner),
-          label:
-              const Text('Scan ICT activation QR', textAlign: TextAlign.center),
+          icon: Icons.qr_code_scanner_rounded,
+          label: 'Scan ICT activation QR',
         ),
         const SizedBox(height: ProductSpacing.x3),
-        OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(48, 56),
-            side: BorderSide(color: Colors.white.withValues(alpha: 0.14)),
-            shape: shape,
-          ),
+        SilkOutlineButton(
           onPressed: onBack,
-          icon: const Icon(Icons.arrow_back),
-          label: const Text('Back to device security',
-              textAlign: TextAlign.center),
+          icon: Directionality.of(context) == TextDirection.rtl
+              ? Icons.arrow_forward_rounded
+              : Icons.arrow_back_rounded,
+          label: 'Back to device security',
         ),
       ],
     );
@@ -247,110 +234,159 @@ class ActivationScannerView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: ProductColors.background,
-      body: Stack(
-        children: [
-          Positioned.fill(child: _blocking ? const SizedBox.shrink() : camera),
-          if (!_blocking)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: LayoutBuilder(
-                  builder: (context, c) {
-                    final side =
-                        (c.biggest.shortestSide * 0.55).clamp(120.0, 320.0);
-                    final ok = phase == ScannerPhase.success;
-                    final bad = phase == ScannerPhase.invalidQr;
-                    final color = ok
-                        ? ProductColors.success
-                        : bad
-                            ? ProductColors.error
-                            : ProductColors.brandPrimary;
-                    return Center(
-                      child: Container(
-                        width: side,
-                        height: side,
-                        decoration: BoxDecoration(
-                          border: Border.all(color: color, width: 3),
-                          borderRadius: BorderRadius.circular(28),
-                          boxShadow: [
-                            BoxShadow(
-                                color: color.withValues(alpha: 0.45),
-                                blurRadius: 28,
-                                spreadRadius: -4),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
+    final body = Stack(
+      children: [
+        Positioned.fill(
+          child: Visibility(
+            visible: !_blocking,
+            maintainState: true,
+            child: camera,
+          ),
+        ),
+        if (_blocking)
+          Positioned.fill(
+            child: SilkBackground(
+              mood: phase == ScannerPhase.unsupported
+                  ? SilkMood.warning
+                  : SilkMood.danger,
+              child: const SizedBox.expand(),
+            ),
+          ),
+        if (!_blocking)
+          // Soft vignette so the chrome stays legible over any camera image.
+          const Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    radius: 1.1,
+                    colors: [Color(0x00000000), Color(0x99000000)],
+                  ),
                 ),
               ),
             ),
-          SafeArea(
-            child: Column(
-              children: [
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Padding(
-                    padding: const EdgeInsets.all(ProductSpacing.x2),
-                    child: IconButton.filledTonal(
-                      tooltip: 'Close',
-                      constraints:
-                          const BoxConstraints(minWidth: 48, minHeight: 48),
-                      onPressed: onClose,
-                      icon: const Icon(Icons.close),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: _blocking
-                      ? Center(
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.all(ProductSpacing.x4),
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 480),
-                              child: _blockingView(),
-                            ),
-                          ),
-                        )
-                      : Align(
-                          alignment: Alignment.bottomCenter,
-                          child: _StatusPanel(phase: phase, message: message),
-                        ),
-                ),
-              ],
+          ),
+        if (!_blocking)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: LayoutBuilder(
+                builder: (context, c) {
+                  final side =
+                      (c.biggest.shortestSide * 0.62).clamp(120.0, 300.0);
+                  final color = switch (phase) {
+                    // Bright tones read over the live camera feed.
+                    ScannerPhase.success => const Color(0xFF5CD69A),
+                    ScannerPhase.invalidQr => SilkPalette.coral,
+                    _ => SilkPalette.accentFor(SilkMood.calm),
+                  };
+                  return Align(
+                    alignment: const Alignment(0, -0.35),
+                    child: SilkScanFrame(size: side, color: color),
+                  );
+                },
+              ),
             ),
           ),
+        SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                    ProductSpacing.x4, ProductSpacing.x3, ProductSpacing.x4, 0),
+                child: SilkOnMedia(
+                  enabled: !_blocking,
+                  child: Row(
+                    children: [
+                      SilkRoundButton(
+                        icon: Icons.close_rounded,
+                        tooltip: 'Close',
+                        onPressed: onClose,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Expanded(
+                child: _blocking
+                    ? Center(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.all(ProductSpacing.x5),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 440),
+                            child: _blockingView(context),
+                          ),
+                        ),
+                      )
+                    : Align(
+                        alignment: Alignment.bottomCenter,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 560),
+                          child: _StatusPanel(phase: phase, message: message),
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    return Scaffold(backgroundColor: Colors.black, body: body);
+  }
+
+  Widget _blockingView(BuildContext context) {
+    final (
+      IconData icon,
+      SilkMood mood,
+      String title,
+      String text,
+      bool retry
+    ) = switch (phase) {
+      ScannerPhase.permissionDenied => (
+          Icons.no_photography_outlined,
+          SilkMood.danger,
+          'Camera access needed',
+          'Allow camera access for OfflineQR in your phone settings, then try again.',
+          true,
+        ),
+      ScannerPhase.unsupported => (
+          Icons.videocam_off_outlined,
+          SilkMood.warning,
+          'Scanning not supported',
+          'This device has no usable camera. Ask ICT for another way to activate this phone.',
+          false,
+        ),
+      _ => (
+          Icons.error_outline_rounded,
+          SilkMood.danger,
+          'Camera problem',
+          message ?? 'The camera could not start.',
+          true,
+        ),
+    };
+    final t = Theme.of(context).textTheme;
+    return Semantics(
+      liveRegion: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SilkIconBadge(icon: icon, mood: mood, size: 104),
+          const SizedBox(height: ProductSpacing.x8),
+          Text(title,
+              textAlign: TextAlign.center,
+              style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: ProductSpacing.x3),
+          Text(text,
+              textAlign: TextAlign.center,
+              style: t.bodyMedium?.copyWith(fontSize: 15, height: 1.5)),
+          if (retry) ...[
+            const SizedBox(height: ProductSpacing.x6),
+            JadeButton(label: 'Try again', onPressed: onRetry),
+          ],
+          const SizedBox(height: ProductSpacing.x2),
+          SilkTextAction(label: 'Close', onPressed: onClose),
         ],
       ),
     );
-  }
-
-  Widget _blockingView() {
-    return switch (phase) {
-      ScannerPhase.permissionDenied => StateView(
-          kind: ViewKind.error,
-          icon: Icons.no_photography_outlined,
-          title: 'Camera access needed',
-          message:
-              'Allow camera access for OfflineQR in your phone settings, then try again.',
-          actionLabel: 'Try again',
-          onAction: onRetry,
-        ),
-      ScannerPhase.unsupported => const StateView(
-          kind: ViewKind.empty,
-          icon: Icons.videocam_off_outlined,
-          title: 'Scanning not supported',
-          message:
-              'This device has no usable camera. Ask ICT for another way to activate this phone.',
-        ),
-      _ => StateView.error(
-          title: 'Camera problem',
-          message: message ?? 'The camera could not start.',
-          actionLabel: 'Try again',
-          onAction: onRetry,
-        ),
-    };
   }
 }
 
@@ -362,66 +398,105 @@ class _StatusPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (IconData icon, Color color, String text) = switch (phase) {
+    final (SilkMood mood, String title, String text) = switch (phase) {
       ScannerPhase.starting => (
-          Icons.videocam_outlined,
-          ProductColors.textSecondary,
+          SilkMood.calm,
+          'Starting the camera',
           'Starting the camera...'
         ),
       ScannerPhase.processing => (
-          Icons.hourglass_top_rounded,
-          ProductColors.brandPrimary,
+          SilkMood.calm,
+          'Activating',
           'Activating this phone securely...'
         ),
       ScannerPhase.success => (
-          Icons.check_circle_rounded,
-          ProductColors.success,
+          SilkMood.calm,
+          'Done',
           'This phone is now your attendance device.'
         ),
       ScannerPhase.invalidQr => (
-          Icons.error_outline,
-          ProductColors.error,
+          SilkMood.danger,
+          'Try another code',
           message ?? 'That QR code is not valid. Ask ICT to show a new one.'
         ),
-      _ => (Icons.qr_code_scanner, ProductColors.brandPrimary, _scanPrompt),
+      _ => (SilkMood.calm, 'Point at the ICT QR', _scanPrompt),
     };
     final busy =
         phase == ScannerPhase.processing || phase == ScannerPhase.starting;
-    return Container(
-      width: double.infinity,
-      constraints:
-          BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.4),
-      margin: const EdgeInsets.all(ProductSpacing.x3),
+    final dot = SilkPalette.accentFor(mood);
+    final t = Theme.of(context).textTheme;
+    return Padding(
       padding: const EdgeInsets.all(ProductSpacing.x4),
-      decoration: BoxDecoration(
-        color: ProductColors.surface.withValues(alpha: 0.92),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.09)),
-      ),
-      child: Semantics(
-        liveRegion: true,
-        child: SingleChildScrollView(
-          child: Row(
-            children: [
-              if (busy)
-                const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              else
-                Icon(icon, color: color),
-              const SizedBox(width: ProductSpacing.x3),
-              Expanded(
-                child: Text(
-                  text,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(color: ProductColors.textPrimary),
+      child: ConstrainedBox(
+        constraints:
+            BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.42),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(28),
+          ),
+          child: SatinCard(
+            radius: 28,
+            child: Semantics(
+              liveRegion: true,
+              container: true,
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        if (busy)
+                          const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        else
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: dot,
+                              boxShadow: [
+                                BoxShadow(color: dot, blurRadius: 12)
+                              ],
+                            ),
+                          ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(title,
+                              style: t.titleMedium?.copyWith(fontSize: 18)),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: ProductSpacing.x2),
+                    Text(
+                      text,
+                      style: t.bodyMedium?.copyWith(
+                          fontSize: 14,
+                          height: 1.5,
+                          color: mood == SilkMood.danger
+                              ? SilkPalette.coralText
+                              : ProductColors.textSecondary),
+                    ),
+                    if (phase == ScannerPhase.ready) ...[
+                      const SizedBox(height: ProductSpacing.x3),
+                      const Wrap(
+                        spacing: ProductSpacing.x2,
+                        runSpacing: ProductSpacing.x2,
+                        children: [
+                          SilkPill(label: 'Valid for 5 minutes'),
+                          SilkPill(
+                              label: 'Key stays on this phone', subtle: true),
+                        ],
+                      ),
+                    ],
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -443,6 +518,7 @@ class _DeviceActivationScanner extends StatefulWidget {
 
 class _DeviceActivationScannerState extends State<_DeviceActivationScanner> {
   final controller = MobileScannerController(
+    autoStart: false,
     detectionSpeed: DetectionSpeed.noDuplicates,
     formats: const [BarcodeFormat.qrCode],
   );
@@ -451,18 +527,35 @@ class _DeviceActivationScannerState extends State<_DeviceActivationScanner> {
   String? failure;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _restart();
+    });
+  }
+
+  @override
   void dispose() {
     controller.dispose();
     super.dispose();
   }
 
   Future<void> _consume(String raw) async {
-    if (processing) return;
+    if (!mounted || processing || ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
     setState(() {
       processing = true;
       failure = null;
     });
-    await controller.stop();
+    try {
+      await controller.stop();
+    } catch (_) {
+      await _recover(
+          'The camera was interrupted. Point it at the ICT QR again.');
+      return;
+    }
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
     try {
       await widget.service.consumeReplacementActivation(
         studentId: widget.studentId,
@@ -471,19 +564,25 @@ class _DeviceActivationScannerState extends State<_DeviceActivationScanner> {
       if (!mounted) return;
       setState(() => succeeded = true);
       await Future<void>.delayed(const Duration(milliseconds: 700));
-      if (mounted) Navigator.of(context).pop(true);
-    } catch (error) {
-      if (mounted) {
-        setState(() {
-          processing = false;
-          failure = error.toString();
-        });
-        await controller.start();
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+        Navigator.of(context).pop(true);
       }
+    } catch (error) {
+      await _recover(error.toString());
     }
   }
 
+  Future<void> _recover(String message) async {
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    setState(() {
+      processing = false;
+      failure = message;
+    });
+    await _restart();
+  }
+
   Future<void> _restart() async {
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
     try {
       await controller.start();
     } catch (_) {}
@@ -492,6 +591,7 @@ class _DeviceActivationScannerState extends State<_DeviceActivationScanner> {
   ScannerPhase _phaseFor(MobileScannerState value) {
     if (succeeded) return ScannerPhase.success;
     if (processing) return ScannerPhase.processing;
+    if (value.isStarting) return ScannerPhase.starting;
     final err = value.error;
     if (err != null) {
       return switch (err.errorCode) {

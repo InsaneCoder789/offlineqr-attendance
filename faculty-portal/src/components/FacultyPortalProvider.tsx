@@ -3,7 +3,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { downloadRegisterCsv } from "../lib/register-export";
 import { useSessionEvents } from "../hooks/useSessionEvents";
-import { ApiRequestError } from "../api";
+import { toast } from "sonner";
+import { ApiRequestError, ATTENDANCE_API_BASE } from "../api";
+import { useConnectionPhase, type ConnectionPhase } from "../lib/connection";
+import { packageStatus, type QueueItem } from "../lib/offline-queue";
 import { classifyPortalError, type PortalError, type PortalErrorKind } from "../lib/portal-errors";
 import {
   PortalUiProvider,
@@ -19,6 +22,13 @@ import {
 } from "./PortalUiState";
 import {
   attest,
+  cachedOfflineSessions,
+  discardSyncItem,
+  flushSyncQueue,
+  lastSyncAt,
+  offlinePackageSavedAt,
+  queueOfflineAttest,
+  syncQueue,
   cachedActiveSession,
   cachedFacultyCourses,
   cachedFacultyIdentity,
@@ -39,10 +49,8 @@ import {
   facultySessionEventUrl,
   loginFaculty,
   logoutFaculty,
-  pendingSessionCloses,
   prepareOfflineSessions,
   queueOfflineSessionClose,
-  reconcileOfflineSessions,
   startSession,
   startCachedOfflineSession,
   changeFacultyPassword,
@@ -72,6 +80,18 @@ type PortalDataState = {
   errorKind: PortalErrorKind | null;
   passwordChangeRequired: boolean;
   online: boolean;
+  phase: ConnectionPhase;
+  queue: QueueItem[];
+  lastSync: number | null;
+  lastDataAt: number | null;
+  offlinePackage: FacultySession[];
+  packageSavedAt: number | null;
+  preparing: boolean;
+  syncing: boolean;
+  prepareOffline: () => Promise<void>;
+  retryQueue: () => Promise<void>;
+  discardQueueItem: (id: string) => void;
+  packageFor: (courseOfferingId: string) => { ready: boolean; validUntil: string | null };
   submitFacultyLogin: () => Promise<void>;
   switchFaculty: () => Promise<void>;
   updateProfile: (displayName: string, phoneNumber: string | null) => Promise<void>;
@@ -130,7 +150,25 @@ function FacultyPortalDataProvider({ children }: { children: React.ReactNode }) 
   useEffect(() => { loadingRef.current = loading; }, [loading]);
   const [portalError, setPortalError] = useState<PortalError | null>(null);
   const [passwordChangeFlag, setPasswordChangeFlag] = useState(false);
-  const [online, setOnline] = useState(true);
+  const { phase } = useConnectionPhase(`${ATTENDANCE_API_BASE}/api/v1/health`);
+  const online = phase !== "offline";
+  const phaseRef = useRef<ConnectionPhase>("online");
+  phaseRef.current = phase;
+  const isOnline = () => navigator.onLine && phaseRef.current !== "offline";
+  const [queue, setQueue] = useState<QueueItem[]>([]);
+  const [lastSync, setLastSync] = useState<number | null>(null);
+  const [lastDataAt, setLastDataAt] = useState<number | null>(null);
+  const [offlinePackage, setOfflinePackage] = useState<FacultySession[]>([]);
+  const [packageSavedAt, setPackageSavedAt] = useState<number | null>(null);
+  const [preparing, setPreparing] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const syncingRef = useRef(false);
+  const touchData = useCallback(() => {
+    const now = Date.now();
+    setLastDataAt(now);
+    try { localStorage.setItem("faculty.lastData", String(now)); } catch { /* Storage can be disabled. */ }
+  }, []);
+  const reloadQueue = useCallback(() => { setQueue(syncQueue()); setLastSync(lastSyncAt()); }, []);
   const error = portalError?.message ?? null;
   const errorKind = portalError?.kind ?? null;
   const setError = useCallback((message: string | null) => {
@@ -200,7 +238,10 @@ function FacultyPortalDataProvider({ children }: { children: React.ReactNode }) 
       setSessionHistory(history);
 
       const prepared = await prepareOfflineSessions();
+      setOfflinePackage(cachedOfflineSessions());
+      setPackageSavedAt(offlinePackageSavedAt());
       await Promise.all(prepared.map((item) => fetchRoster(item.id)));
+      touchData();
 
       const selected = selectedRegisterOfferingId ?? defaultRegisterOfferingId(courses, today);
       if (selected) {
@@ -236,7 +277,7 @@ function FacultyPortalDataProvider({ children }: { children: React.ReactNode }) 
     } finally {
       setLoading(false);
     }
-  }, [defaultRegisterOfferingId, reportFailure, selectedRegisterOfferingId]);
+  }, [defaultRegisterOfferingId, reportFailure, selectedRegisterOfferingId, touchData]);
 
   const submitFacultyLogin = useCallback(async () => {
     const { loginEmail, loginPassword } = ui.read();
@@ -264,8 +305,8 @@ function FacultyPortalDataProvider({ children }: { children: React.ReactNode }) 
   }, [refresh, setError, ui]);
 
   const switchFaculty = useCallback(async () => {
-    if (pendingSessionCloses().length || cachedActiveSession()?.offline_pending_activation) {
-      setError("Attendance changes are still saved on this device. Reconnect and let them reconcile before signing out.");
+    if (syncQueue().length || cachedActiveSession()?.offline_pending_activation) {
+      setError("Attendance changes are still saved on this device. Reconnect and let them send before signing out. Open the sync status at the top of the page to see them.");
       return;
     }
     try {
@@ -317,13 +358,14 @@ function FacultyPortalDataProvider({ children }: { children: React.ReactNode }) 
       }
       setSession(updatedSession);
       setRoster(await fetchRoster(updatedSession.id));
+      touchData();
     } catch (exception) {
       // Keep the active classroom view usable with the last local roster,
       // but an expired session must still send the user back to sign-in.
       const failure = classifyPortalError(exception, "", true);
       if (failure.kind === "session_expired") reportFailure(exception, "Your session has expired.");
     }
-  }, [reportFailure]);
+  }, [reportFailure, touchData]);
 
   const start = useCallback(async (courseOfferingId: string) => {
     if (startingRef.current) return false;
@@ -335,17 +377,19 @@ function FacultyPortalDataProvider({ children }: { children: React.ReactNode }) 
     try {
       let nextSession: FacultySession;
       try {
-        nextSession = navigator.onLine
+        nextSession = isOnline()
           ? await startSession(courseOfferingId)
           : startCachedOfflineSession(courseOfferingId);
+        if (nextSession.offline_pending_activation) { reloadQueue(); toast.message("Attendance started offline. It will be sent when you reconnect."); }
       } catch (exception) {
-        if (!navigator.onLine || (exception instanceof ApiRequestError && exception.status < 500)) {
+        if (!isOnline() || (exception instanceof ApiRequestError && exception.status < 500)) {
           reportFailure(exception, "Session unavailable");
           return false;
         }
         try {
           nextSession = startCachedOfflineSession(courseOfferingId);
-          setOnline(false);
+          reloadQueue();
+          toast.message("The server could not be reached. Attendance started offline and will be sent later.");
         } catch {
           reportFailure(exception, "Session unavailable");
           return false;
@@ -354,7 +398,7 @@ function FacultyPortalDataProvider({ children }: { children: React.ReactNode }) 
 
       setSession(nextSession);
       setRoster(cachedRoster(nextSession.id));
-      if (!nextSession.offline_pending_activation && navigator.onLine) {
+      if (!nextSession.offline_pending_activation && isOnline()) {
         try {
           setRoster(await fetchRoster(nextSession.id));
         } catch (exception) {
@@ -373,11 +417,19 @@ function FacultyPortalDataProvider({ children }: { children: React.ReactNode }) 
     setLoading(true);
     setError(null);
     try {
-      const queued = !navigator.onLine || session.offline_pending_activation;
+      let queued = !isOnline() || Boolean(session.offline_pending_activation);
+      if (!queued) {
+        try {
+          await closeSession(session.id);
+        } catch (exception) {
+          if (!(exception instanceof TypeError)) throw exception;
+          queued = true;
+        }
+      }
       if (queued) {
         queueOfflineSessionClose(session);
-      } else {
-        await closeSession(session.id);
+        reloadQueue();
+        toast.message("Attendance closed on this device. Queued, will send when online.");
       }
       setSession({ ...session, closed_at: new Date().toISOString(), state: "CLOSED", offline_pending_activation: queued });
       ui.setProjectorMode(false);
@@ -401,8 +453,26 @@ function FacultyPortalDataProvider({ children }: { children: React.ReactNode }) 
     setLoading(true);
     setError(null);
     try {
-      await attest(session.id, confirmStudent.student_id, attestationReason);
-      setRoster(await fetchRoster(session.id));
+      let queued = !isOnline() || Boolean(session.offline_pending_activation);
+      if (!queued) {
+        try {
+          await attest(session.id, confirmStudent.student_id, attestationReason);
+        } catch (exception) {
+          if (!(exception instanceof TypeError)) throw exception;
+          queued = true;
+        }
+      }
+      if (queued) {
+        queueOfflineAttest(session, confirmStudent, attestationReason);
+        reloadQueue();
+        const marked = roster.map((student) => student.student_id === confirmStudent.student_id
+          ? { ...student, attendance_status: "PRESENT", attendance_method: "FACULTY_ATTESTATION" } : student);
+        setRoster(marked);
+        try { localStorage.setItem(`faculty.roster.${session.id}`, JSON.stringify(marked)); } catch { /* Storage can be disabled. */ }
+        toast.message("Attestation saved on this device. Queued, will send when online.");
+      } else {
+        setRoster(await fetchRoster(session.id));
+      }
       ui.setConfirmStudent(null);
       ui.setAttestationReason(defaultAttestationReason);
     } catch (exception) {
@@ -410,7 +480,79 @@ function FacultyPortalDataProvider({ children }: { children: React.ReactNode }) 
     } finally {
       setLoading(false);
     }
-  }, [reportFailure, session, setError, ui]);
+  }, [reportFailure, roster, session, setError, ui]);
+
+  const runFlush = useCallback(async (force: boolean) => {
+    if (syncingRef.current || !cachedFacultyIdentity()) return;
+    if (!syncQueue().length) return;
+    syncingRef.current = true;
+    setSyncing(true);
+    try {
+      const { reports } = await flushSyncQueue(force);
+      for (const report of reports) {
+        if (report.ok && report.message === "Sent") toast.success(`${report.label}: sent to the server.`);
+        else if (report.ok) toast.message(`${report.label}: ${report.message}`);
+        else if (syncQueue().find((item) => item.id === report.id)?.state === "conflict") toast.error(`${report.label}: ${report.message}`, { duration: 10_000 });
+      }
+      if (reports.some((report) => report.ok)) {
+        const active = cachedActiveSession();
+        if (active) { setSession(active); } else if (session?.offline_pending_activation) { setSession((current) => current && !current.closed_at ? null : current); }
+        await refresh();
+      }
+    } catch {
+      // The next backoff tick retries.
+    } finally {
+      syncingRef.current = false;
+      setSyncing(false);
+      reloadQueue();
+    }
+  }, [refresh, reloadQueue, session?.offline_pending_activation]);
+  const runFlushRef = useRef(runFlush);
+  useEffect(() => { runFlushRef.current = runFlush; });
+
+  const retryQueue = useCallback(() => runFlush(true), [runFlush]);
+  const discardQueueItem = useCallback((id: string) => { discardSyncItem(id); reloadQueue(); }, [reloadQueue]);
+
+  const prepareOffline = useCallback(async () => {
+    if (preparing) return;
+    if (!isOnline()) { toast.error("Connect to the internet to prepare classes for offline use."); return; }
+    setPreparing(true);
+    try {
+      const prepared = await prepareOfflineSessions();
+      await Promise.all(prepared.map((item) => fetchRoster(item.id)));
+      setOfflinePackage(cachedOfflineSessions());
+      setPackageSavedAt(offlinePackageSavedAt());
+      try { setClasses(await fetchTodayClasses()); } catch { /* keep cached */ }
+      touchData();
+      toast.success(prepared.length ? `Offline package ready for ${prepared.length} ${prepared.length === 1 ? "class" : "classes"}.` : "No classes need an offline package right now.");
+    } catch (exception) {
+      reportFailure(exception, "Could not prepare offline attendance");
+    } finally {
+      setPreparing(false);
+    }
+  }, [preparing, reportFailure, touchData]);
+
+  const packageFor = useCallback((courseOfferingId: string) => packageStatus(offlinePackage, courseOfferingId, Date.now()), [offlinePackage]);
+
+  // Reconnect: flush immediately (forced), then refresh. Backoff retries run from the effect below.
+  const previousPhase = useRef<ConnectionPhase>("online");
+  useEffect(() => {
+    const before = previousPhase.current;
+    previousPhase.current = phase;
+    if (phase === "online" && before !== "online") {
+      if (before === "offline") toast.success("Back online.");
+      if (cachedFacultyIdentity()) void (async () => { await runFlushRef.current(true); if (!syncQueue().length) await refresh(); })();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "online" || !queue.length) return;
+    const due = queue.filter((item) => item.state !== "conflict").map((item) => item.nextAttemptAt);
+    if (!due.length) return;
+    const timer = window.setTimeout(() => void runFlushRef.current(false), Math.max(500, Math.min(...due) - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [phase, queue]);
 
   const exportRegisterCsv = useCallback(() => {
     const { registerQuery, registerDateFilter } = ui.read();
@@ -418,27 +560,10 @@ function FacultyPortalDataProvider({ children }: { children: React.ReactNode }) 
   }, [register, ui]);
 
   useEffect(() => {
-    setOnline(navigator.onLine);
-    const setOnlineState = () => {
-      setOnline(navigator.onLine);
-      if (navigator.onLine && cachedFacultyIdentity()) {
-        void (async () => {
-          try {
-            const reconciled = await reconcileOfflineSessions();
-            if (reconciled) {
-              setSession(reconciled);
-              setRoster(await fetchRoster(reconciled.id));
-            }
-            await refresh();
-          } catch {
-            // The next online event or manual sync retries queued operations.
-          }
-        })();
-      }
-    };
-    window.addEventListener("online", setOnlineState);
-    window.addEventListener("offline", setOnlineState);
-
+    reloadQueue();
+    setOfflinePackage(cachedOfflineSessions());
+    setPackageSavedAt(offlinePackageSavedAt());
+    setLastDataAt(Number(localStorage.getItem("faculty.lastData")) || null);
     const savedFacultyLogin = localStorage.getItem("faculty.lastLogin");
     if (savedFacultyLogin) {
       ui.setLoginEmail(savedFacultyLogin);
@@ -476,10 +601,6 @@ function FacultyPortalDataProvider({ children }: { children: React.ReactNode }) 
       }
     })();
 
-    return () => {
-      window.removeEventListener("online", setOnlineState);
-      window.removeEventListener("offline", setOnlineState);
-    };
   }, []);
 
   useSessionEvents(
@@ -493,11 +614,13 @@ function FacultyPortalDataProvider({ children }: { children: React.ReactNode }) 
     classes, facultyCourses, sessionHistory, selectedRegisterOfferingId, register, session, roster,
     facultyIdentity, authReady, loginLoading, loading, error, errorKind,
     passwordChangeRequired: passwordChangeFlag || Boolean(facultyIdentity?.must_change_password),
-    online, submitFacultyLogin, switchFaculty, updateProfile, changePassword, refresh, refreshRegister,
+    online, phase, queue, lastSync, lastDataAt, offlinePackage, packageSavedAt, preparing, syncing,
+    prepareOffline, retryQueue, discardQueueItem, packageFor, submitFacultyLogin, switchFaculty, updateProfile, changePassword, refresh, refreshRegister,
     start, endSession, confirmAttestation, exportRegisterCsv, clearError,
   }), [
     classes, facultyCourses, sessionHistory, selectedRegisterOfferingId, register, session, roster,
     facultyIdentity, authReady, loginLoading, loading, error, errorKind, passwordChangeFlag, online,
+    phase, queue, lastSync, lastDataAt, offlinePackage, packageSavedAt, preparing, syncing, prepareOffline, retryQueue, discardQueueItem, packageFor,
     submitFacultyLogin, switchFaculty, updateProfile, changePassword, refresh, refreshRegister,
     start, endSession, confirmAttestation, exportRegisterCsv, clearError,
   ]);
@@ -529,4 +652,10 @@ export function useFacultyPortal(): FacultyPortalState {
     () => ({ ...data, ...actions, ...login, ...rosterFilters, ...registerFilters, ...attestation, ...projector }),
     [data, actions, login, rosterFilters, registerFilters, attestation, projector],
   );
+}
+
+/** True while a request is in flight or the connection is being re-checked: show shimmer over data already on screen. */
+export function useRefreshing(): boolean {
+  const { loading, phase } = usePortalData();
+  return loading || phase === "checking";
 }

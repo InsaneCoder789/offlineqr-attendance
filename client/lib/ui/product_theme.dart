@@ -1,29 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class ProductColors {
   const ProductColors._();
 
-  // Bold dark identity: ink-black canvas, neon KIIT green.
-  static const brandPrimary = Color(0xFF2BD96B);
-  static const brandPrimaryStrong = Color(0xFF7CF0A5);
-  static const brandPrimarySoft = Color(0xFF123524);
-  static const brandPrimarySubtle = Color(0xFF0E2519);
+  // Pearl Silk: luminous pearl canvas, white satin surfaces, deep jade accent.
+  // 5.2:1 for white labels on it, 4.8:1 as text on the pearl ground.
+  static const brandPrimary = Color(0xFF0B7D44);
+  static const brandPrimaryStrong = Color(0xFF0A6B3A);
+  static const brandPrimarySoft = Color(0xFFE2F3E9);
+  static const brandPrimarySubtle = Color(0xFFF0F8F3);
+
   /// Text/icon colour to place on a [brandPrimary] fill.
-  static const onBrand = Color(0xFF03140A);
-  static const background = Color(0xFF070B09);
-  static const surface = Color(0xFF111915);
-  static const surfaceElevated = Color(0xFF18221D);
-  static const textPrimary = Color(0xFFF2F7F4);
-  static const textSecondary = Color(0xFFA9BBB1);
-  static const textMuted = Color(0xFF6E8277);
-  static const border = Color(0xFF22302A);
-  static const divider = Color(0xFF1A2520);
-  static const success = Color(0xFF3DDC84);
-  static const warning = Color(0xFFF5B84A);
-  static const error = Color(0xFFFF6B6B);
-  static const info = Color(0xFF6AB0FF);
-  static const present = Color(0xFF3DDC84);
-  static const absent = Color(0xFFFF6B6B);
+  static const onBrand = Color(0xFFFFFFFF);
+  static const background = Color(0xFFF4F7F3);
+  static const surface = Color(0xFFFFFFFF);
+  static const surfaceElevated = Color(0xFFFFFFFF);
+  static const textPrimary = Color(0xFF0E1A14);
+  static const textSecondary = Color(0xFF4A5C52);
+  // 4.8:1 on the mist fill, 5.3:1 on white.
+  static const textMuted = Color(0xFF5E6E65);
+  static const border = Color(0xFFDCE6E0);
+  static const divider = Color(0xFFE8EEEA);
+  static const success = Color(0xFF0B7D44);
+  static const warning = Color(0xFF9A6200);
+  static const error = Color(0xFFBF3A2B);
+  static const info = Color(0xFF1D68B8);
+  static const present = Color(0xFF0B7D44);
+  static const absent = Color(0xFFBF3A2B);
 }
 
 class ProductSpacing {
@@ -51,7 +55,7 @@ class ProductRadius {
 ThemeData buildProductTheme() {
   final scheme = ColorScheme.fromSeed(
     seedColor: ProductColors.brandPrimary,
-    brightness: Brightness.dark,
+    brightness: Brightness.light,
     primary: ProductColors.brandPrimary,
     secondary: ProductColors.brandPrimaryStrong,
     surface: ProductColors.surface,
@@ -119,6 +123,14 @@ ThemeData buildProductTheme() {
       ),
     ),
     appBarTheme: const AppBarTheme(
+      // Transparent bars over the pearl ground still need dark status icons.
+      systemOverlayStyle: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+        systemNavigationBarColor: Color(0xFFF1F5F1),
+        systemNavigationBarIconBrightness: Brightness.dark,
+      ),
       centerTitle: false,
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -217,14 +229,21 @@ ThemeData buildProductTheme() {
     dialogTheme: DialogThemeData(
       backgroundColor: ProductColors.surfaceElevated,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(ProductRadius.hero)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: ProductColors.surfaceElevated,
       surfaceTintColor: Colors.transparent,
       modalBackgroundColor: ProductColors.surfaceElevated,
+      modalBarrierColor: Color(0x52143A28),
+      dragHandleColor: Color(0xFFCFDAD3),
+      dragHandleSize: Size(40, 4),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(color: ProductColors.brandPrimary),
+    progressIndicatorTheme:
+        const ProgressIndicatorThemeData(color: ProductColors.brandPrimary),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: ProductColors.surfaceElevated,

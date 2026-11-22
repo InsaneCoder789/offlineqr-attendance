@@ -145,3 +145,146 @@ class BootstrapSyncOut(BaseModel):
     attendance_records: list[AttendanceRecordOut]
     attendance_summaries: list[AttendanceSummaryOut]
     cursor: str
+
+
+# --- ICT admin overview -------------------------------------------------------
+
+
+class AdminAppInfoOut(BaseModel):
+    version: str
+    environment: str
+    started_at: datetime
+    uptime_seconds: float
+    hostname: str
+    pid: int
+    workers: int | None = None
+
+
+class AdminDbPoolOut(BaseModel):
+    enabled: bool
+    size: int | None = None
+    available: int | None = None
+
+
+class AdminDatabaseInfoOut(BaseModel):
+    ok: bool
+    latency_ms: float | None = None
+    server_version: str | None = None
+    size_bytes: int | None = None
+    connections_active: int | None = None
+    connections_max: int | None = None
+    pool: AdminDbPoolOut | None = None
+
+
+class AdminRedisInfoOut(BaseModel):
+    ok: bool
+    required: bool
+    latency_ms: float | None = None
+    used_memory_bytes: int | None = None
+    connected_clients: int | None = None
+    version: str | None = None
+
+
+class AdminCountsOut(BaseModel):
+    students: int | None = None
+    faculty: int | None = None
+    admins: int | None = None
+    courses: int | None = None
+    sections: int | None = None
+    course_offerings: int | None = None
+    active_sessions: int | None = None
+    sessions_today: int | None = None
+    proofs_today: int | None = None
+    records_today: int | None = None
+    pending_replacements: int | None = None
+    active_devices: int | None = None
+    pending_devices: int | None = None
+    revoked_devices: int | None = None
+
+
+class AdminRecentErrorOut(BaseModel):
+    at: datetime
+    method: str
+    path: str
+    status: int
+    correlation_id: str | None = None
+
+
+class AdminSystemOut(BaseModel):
+    generated_at: datetime
+    app: AdminAppInfoOut
+    database: AdminDatabaseInfoOut
+    redis: AdminRedisInfoOut | None = None
+    counts: AdminCountsOut
+    recent_errors: list[AdminRecentErrorOut]
+
+
+class AdminStudentDeviceOut(BaseModel):
+    id: UUID
+    status: str
+    platform: str
+    display_label: str | None = None
+    key_fingerprint: str
+    registered_at: datetime | None = None
+    last_verified_at: datetime | None = None
+
+
+class AdminStudentSummaryOut(BaseModel):
+    id: UUID
+    roll_number: str
+    display_name: str
+    institutional_email: str
+    section_code: str | None = None
+    enrolled_courses: int
+    attendance_percentage: float | None = None
+    device: AdminStudentDeviceOut | None = None
+    last_seen_at: datetime | None = None
+    must_change_password: bool
+    locked_until: datetime | None = None
+
+
+class AdminStudentListOut(BaseModel):
+    total: int
+    items: list[AdminStudentSummaryOut]
+
+
+class AdminStudentEnrollmentOut(BaseModel):
+    course_code: str
+    course_name: str
+    section_code: str
+    present: int
+    absent: int
+    percentage: float | None = None
+
+
+class AdminDeviceHistoryEventOut(BaseModel):
+    at: datetime
+    event: str
+    actor: str
+    detail: dict
+
+
+class AdminRecentAttendanceOut(BaseModel):
+    session_id: UUID
+    course_code: str
+    scheduled_start: datetime
+    status: str
+    method: str | None = None
+
+
+class AdminStudentDetailOut(AdminStudentSummaryOut):
+    enrollments: list[AdminStudentEnrollmentOut]
+    device_history: list[AdminDeviceHistoryEventOut]
+    recent_attendance: list[AdminRecentAttendanceOut]
+
+
+class AdminFacultyOut(BaseModel):
+    id: UUID
+    employee_code: str | None = None
+    display_name: str
+    institutional_email: str
+    access_role: str
+    courses: int
+    active_sessions: int
+    last_login_at: datetime | None = None
+    locked_until: datetime | None = None

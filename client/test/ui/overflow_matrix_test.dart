@@ -27,6 +27,12 @@ const _sizes = <String, Size>{
 const _scales = <double>[0.85, 1.0, 1.3, 2.0];
 const _tabs = <String>['Timetable', 'Attendance', 'Scan', 'Portals'];
 
+/// Bottom-bar tab on phones (icon only, keyed); rail label on wide screens.
+Finder _tab(String label) {
+  final key = find.byKey(ValueKey('nav-$label'));
+  return key.evaluate().isNotEmpty ? key : find.text(label);
+}
+
 void main() {
   for (final entry in _sizes.entries) {
     for (final scale in _scales) {
@@ -40,24 +46,28 @@ void main() {
 
         await tester.pumpWidget(
           MediaQuery(
-            data: MediaQueryData(size: entry.value, textScaler: TextScaler.linear(scale)),
+            data: MediaQueryData(
+                size: entry.value, textScaler: TextScaler.linear(scale)),
             child: MaterialApp(
               theme: buildProductTheme(),
-              home: StudentHome(database: db, keyStore: InMemoryDeviceKeyStore()),
+              home:
+                  StudentHome(database: db, keyStore: InMemoryDeviceKeyStore()),
             ),
           ),
         );
         await tester.pump(const Duration(milliseconds: 400));
         expect(tester.takeException(), isNull, reason: 'initial tab');
         for (final tab in _tabs) {
-          final finder = find.text(tab);
+          final finder = _tab(tab);
           if (finder.evaluate().isEmpty) continue;
           await tester.tap(finder.last, warnIfMissed: false);
           await tester.pump(const Duration(milliseconds: 400));
           expect(tester.takeException(), isNull, reason: 'tab $tab');
         }
         // Scan history page.
-        await tester.tap(find.text('Scan').last, warnIfMissed: false);
+        if (_tab('Scan').evaluate().isNotEmpty) {
+          await tester.tap(_tab('Scan').last, warnIfMissed: false);
+        }
         await tester.pump(const Duration(milliseconds: 400));
         final seeAll = find.text('See all');
         if (seeAll.evaluate().isNotEmpty) {
@@ -68,7 +78,9 @@ void main() {
           await tester.pump(const Duration(milliseconds: 400));
         }
         // Drill into a course detail page from the Attendance tab.
-        await tester.tap(find.text('Attendance').last, warnIfMissed: false);
+        if (_tab('Attendance').evaluate().isNotEmpty) {
+          await tester.tap(_tab('Attendance').last, warnIfMissed: false);
+        }
         await tester.pump(const Duration(milliseconds: 400));
         final course = find.text('DAA');
         if (course.evaluate().isNotEmpty) {

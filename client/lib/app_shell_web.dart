@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'core/sync/bootstrap_models.dart';
 import 'ui/dark_kit.dart';
+import 'ui/silk/system_screens.dart';
 import 'ui/dark_kit_extra_b.dart';
 import 'ui/product_components.dart';
 import 'ui/product_theme.dart';
@@ -18,6 +19,17 @@ class AttendanceApp extends StatelessWidget {
       title: 'OfflineQR',
       debugShowCheckedModeBanner: false,
       theme: buildProductTheme(),
+      onGenerateRoute: (settings) =>
+          settings.name == null || settings.name == Navigator.defaultRouteName
+              ? null
+              : MaterialPageRoute<void>(
+                  settings: settings,
+                  builder: (_) => const NotFoundScreen(),
+                ),
+      onUnknownRoute: (settings) => MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => const NotFoundScreen(),
+      ),
       home: const WebAttendanceDashboard(),
     );
   }
@@ -82,6 +94,16 @@ class _WebAttendanceDashboardState extends State<WebAttendanceDashboard> {
   @override
   Widget build(BuildContext context) {
     final current = payload;
+    if (current == null && !loading && error != null) {
+      switch (classifySyncError(error)) {
+        case SystemIssue.offline:
+          return OfflineScreen(onTryAgain: load);
+        case SystemIssue.server:
+          return ServerErrorScreen(onTryAgain: load);
+        default:
+          break;
+      }
+    }
     return Scaffold(
       appBar: AppBar(
         title: const ProductLogo(height: 34),

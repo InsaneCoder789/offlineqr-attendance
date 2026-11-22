@@ -1,4 +1,6 @@
 import type { SessionAuthorization } from "./protocol";
+import { trackedFetch } from "./lib/connection";
+import { classifyFlushFailure, enqueue as enqueueItem, flushQueue, makeItem, type FailureOutcome, type FlushReport, type QueueItem } from "./lib/offline-queue";
 
 export const ATTENDANCE_API_BASE = process.env.NEXT_PUBLIC_ATTENDANCE_API_BASE ?? "http://127.0.0.1:8000";
 
@@ -159,6 +161,7 @@ export function clearFacultyIdentity(): void {
     if (key.startsWith("faculty.")) localStorage.removeItem(key);
   }
   clearActiveSession();
+  try { navigator.serviceWorker?.controller?.postMessage("clear-api-cache"); } catch { /* No service worker. */ }
 }
 
 export async function throwApiError(response: Response, fallback: string): Promise<never> {
@@ -191,12 +194,15 @@ function apiHeaders(mutating = false, contentType = false): HeadersInit {
 }
 
 async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
-  return fetch(`${ATTENDANCE_API_BASE}${path}`, {
+  const response = await trackedFetch(`${ATTENDANCE_API_BASE}${path}`, {
     ...init,
     credentials: "include",
     cache: "no-store",
     headers: { ...apiHeaders(Boolean(init.method && init.method !== "GET" && init.method !== "HEAD"), Boolean(init.body)), ...init.headers },
   });
+  // A service-worker cached copy means the network is down; the local cache already holds the same data.
+  if (response.headers.get("X-OQR-Stale")) throw new TypeError("Offline: served from cache");
+  return response;
 }
 
 export function facultySessionEventUrl(sessionId: string): string {
@@ -329,7 +335,13 @@ export async function prepareOfflineSessions(): Promise<FacultySession[]> {
   if (!response.ok) await throwApiError(response, "Could not prepare offline attendance sessions");
   const sessions = (await response.json()) as FacultySession[];
   localStorage.setItem("faculty.offlineSessions", JSON.stringify(sessions));
+  localStorage.setItem("faculty.offlineSessionsAt", String(Date.now()));
   return sessions;
+}
+
+export function offlinePackageSavedAt(): number | null {
+  const value = Number(readCache<number | null>("faculty.offlineSessionsAt", null));
+  return Number.isFinite(value) && value > 0 ? value : null;
 }
 
 export function cachedOfflineSessions(): FacultySession[] {
@@ -338,7 +350,7 @@ export function cachedOfflineSessions(): FacultySession[] {
 
 export function startCachedOfflineSession(courseOfferingId: string): FacultySession {
   const prepared = cachedOfflineSessions().find(
-    (item) => item.course_offering_id === courseOfferingId && new Date(item.authorization.valid_until) > new Date(),
+    (item) => item.course_offering_id === courseOfferingId && !item.closed_at && new Date(item.authorization.valid_until) > new Date(),
   );
   if (!prepared?.authorization.session_private_key) {
     throw new Error("This class was not prepared for offline attendance. Connect once before class to refresh it.");
@@ -349,6 +361,7 @@ export function startCachedOfflineSession(courseOfferingId: string): FacultySess
     offline_pending_activation: true,
   };
   saveActiveSession(JSON.stringify(session));
+  enqueueSync(makeItem({ kind: "start", courseOfferingId: session.course_offering_id, sessionId: session.id, label: `${session.course_code} section ${session.section_code}`, createdAt: Date.now() }, Date.now()));
   return session;
 }
 
@@ -357,6 +370,66 @@ export function queueOfflineSessionClose(session: FacultySession): void {
   pending.push({ sessionId: session.id, courseOfferingId: session.course_offering_id });
   localStorage.setItem("faculty.pendingSessionCloses", JSON.stringify(pending));
   clearActiveSession();
+  const now = Date.now();
+  const label = `${session.course_code} section ${session.section_code}`;
+  if (session.offline_pending_activation) {
+    enqueueSync(makeItem({ kind: "start", courseOfferingId: session.course_offering_id, sessionId: session.id, label, createdAt: now }, now));
+  }
+  enqueueSync(makeItem({ kind: "close", courseOfferingId: session.course_offering_id, sessionId: session.id, label, createdAt: now + 1 }, now));
+}
+
+/** Queues a faculty attestation made while offline. */
+export function queueOfflineAttest(session: FacultySession, student: { student_id: string; display_name: string }, reason: string): void {
+  const now = Date.now();
+  enqueueSync(makeItem({ kind: "attest", courseOfferingId: session.course_offering_id, sessionId: session.id, studentId: student.student_id, reason, label: `Attest ${student.display_name}`, createdAt: now }, now));
+}
+
+// ---- Sync queue storage (pure logic lives in lib/offline-queue.ts) ----
+const SYNC_QUEUE_KEY = "faculty.syncQueue";
+const LAST_SYNC_KEY = "faculty.lastSync";
+
+export function syncQueue(): QueueItem[] {
+  return readCache<QueueItem[]>(SYNC_QUEUE_KEY, []).map((item) => item.state === "sending" ? { ...item, state: "queued" as const } : item);
+}
+export function saveSyncQueue(queue: QueueItem[]): void {
+  try { localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(queue)); } catch { /* Storage can be disabled. */ }
+}
+export function enqueueSync(item: QueueItem): void {
+  saveSyncQueue(enqueueItem(syncQueue(), item));
+}
+export function discardSyncItem(id: string): void {
+  saveSyncQueue(syncQueue().filter((item) => item.id !== id));
+}
+export function lastSyncAt(): number | null {
+  const value = Number(readCache<number | null>(LAST_SYNC_KEY, null));
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
+export function markSynced(): void {
+  try { localStorage.setItem(LAST_SYNC_KEY, String(Date.now())); } catch { /* Storage can be disabled. */ }
+}
+
+export function failureFor(item: QueueItem, exception: unknown): FailureOutcome {
+  const status = exception instanceof ApiRequestError ? exception.status : null;
+  return classifyFlushFailure(item.kind, status, exception instanceof Error ? exception.message : "");
+}
+
+/** Sends every due queue item in order; start maps the prepared session id onto the server id for later items. */
+export async function flushSyncQueue(force = false): Promise<{ queue: QueueItem[]; reports: FlushReport[] }> {
+  const idMap = new Map<string, string>();
+  const result = await flushQueue(syncQueue(), Date.now(), async (item) => {
+    const sessionId = idMap.get(item.sessionId) ?? item.sessionId;
+    if (item.kind === "start") {
+      const activated = await startSession(item.courseOfferingId);
+      idMap.set(item.sessionId, activated.id);
+    } else if (item.kind === "close") {
+      await closeSession(sessionId);
+    } else {
+      await attest(sessionId, item.studentId ?? "", item.reason ?? "");
+    }
+  }, failureFor, force);
+  saveSyncQueue(result.queue);
+  if (result.reports.some((report) => report.ok)) markSynced();
+  return result;
 }
 
 export function pendingSessionCloses(): PendingSessionClose[] {

@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/database/local_database.dart';
-import '../../ui/dark_kit.dart';
 import '../../ui/dark_kit_extra_b.dart';
-import '../../ui/product_components.dart';
 import '../../ui/product_theme.dart';
 import '../../ui/responsive.dart';
+import '../../ui/silk/network_skeleton.dart';
+import '../../ui/silk/silk.dart';
+import '../student_scan/upload_queue_page.dart';
+import '../../ui/silk/silk_extra_b.dart';
 import '../device_security/device_screen.dart';
 
 /// Which settings row is expanded inline (only one at a time).
@@ -47,7 +49,8 @@ class ProfileDataSummary {
     } catch (_) {}
     try {
       final log = database.getRecentAttendanceLog(limit: 500);
-      pending = log.where((e) => !e.isServerAccepted && !e.hasDiscrepancy).length;
+      pending =
+          log.where((e) => !e.isServerAccepted && !e.hasDiscrepancy).length;
       review = log.where((e) => e.hasDiscrepancy).length;
       latest = log.isEmpty ? null : log.first.recordedAt;
     } catch (_) {}
@@ -65,9 +68,13 @@ class StudentProfilePage extends StatefulWidget {
   const StudentProfilePage({
     super.key,
     required this.database,
+    this.onSync,
   });
 
   final LocalAttendanceDatabase database;
+
+  /// Runs a full sync; offered as "Sync now" in the Upload queue.
+  final Future<void> Function()? onSync;
 
   /// Initials from the name's words that start with a letter ("Student
   /// 90010001" -> "S", "Aarav Mehta" -> "AM"). Falls back to the first
@@ -76,7 +83,8 @@ class StudentProfilePage extends StatefulWidget {
     final words = name
         .trim()
         .split(RegExp(r'\s+'))
-        .where((w) => w.isNotEmpty && RegExp(r'^\p{L}', unicode: true).hasMatch(w))
+        .where(
+            (w) => w.isNotEmpty && RegExp(r'^\p{L}', unicode: true).hasMatch(w))
         .toList();
     if (words.isEmpty) {
       final t = name.trim();
@@ -100,134 +108,183 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
   Widget build(BuildContext context) {
     final student = widget.database.getCurrentStudent();
     final summary = ProfileDataSummary.read(widget.database);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+    final pending = summary.pendingUploads ?? 0;
+    final review = summary.needsReview ?? 0;
+    return SilkScaffold(
+      intensity: 0.7,
+      appBar: silkAppBar('Profile'),
       body: SafeArea(
-        child: AdaptivePage(
-          children: [
-            const SizedBox(height: ProductSpacing.x4),
-            FadeSlideIn(child: _ProfileHero(student: student)),
-            const SizedBox(height: ProductSpacing.x5),
-            ProductSection(label: 'Security', children: [
-              ProductListTile(
-                icon: Icons.phone_android_outlined,
-                title: 'Attendance device',
-                subtitle: 'This phone registration and verification',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => DeviceScreen(database: widget.database),
+        top: false,
+        child: ConnectionBoundary(
+          updatedAt: widget.database.lastSuccessfulSyncAt(),
+          child: AdaptivePage(
+            children: [
+              const SizedBox(height: ProductSpacing.x2),
+              FadeSlideIn(
+                  child: FreshnessLabel(
+                      updatedAt: widget.database.lastSuccessfulSyncAt())),
+              FadeSlideIn(child: _ProfileHero(student: student)),
+              const SizedBox(height: ProductSpacing.x6),
+              FadeSlideIn(
+                index: 1,
+                child: SilkGroup(label: 'Security', children: [
+                  SilkListRow(
+                    icon: Icons.phone_android_rounded,
+                    title: 'Attendance device',
+                    subtitle: 'This phone registration and verification',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => DeviceScreen(database: widget.database),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ]),
-            const SizedBox(height: ProductSpacing.x4),
-            ProductSection(label: 'Data', children: [
-              _ExpandableRow(
-                icon: Icons.person_outline,
-                title: 'Account',
-                subtitle: 'Institutional identity and section',
-                open: _open == _Detail.account,
-                onToggle: () => _toggle(_Detail.account),
-                detail: student == null
-                    ? const _DetailNote(
-                        'No account is saved on this phone yet. Sign in and sync to see your details.')
-                    : Column(children: [
-                        _CopyRow(label: 'Name', value: student.displayName),
-                        _CopyRow(label: 'Roll number', value: student.rollNumber),
-                        _CopyRow(label: 'Section', value: student.sectionCode),
-                      ]),
-              ),
-              _ExpandableRow(
-                icon: Icons.sync_outlined,
-                title: 'Synchronization',
-                subtitle: _syncSubtitle(summary),
-                open: _open == _Detail.sync,
-                onToggle: () => _toggle(_Detail.sync),
-                detail: Column(children: [
-                  _ValueRow(
-                      label: 'Latest record',
-                      value: summary.latestRecord ?? 'None yet'),
-                  _ValueRow(
-                      label: 'Waiting to upload',
-                      value: _count(summary.pendingUploads)),
-                  _ValueRow(
-                      label: 'Needs review',
-                      value: _count(summary.needsReview)),
-                  const _DetailNote(
-                      'Pending records upload automatically when you are back online.'),
                 ]),
               ),
-              _ExpandableRow(
-                icon: Icons.storage_outlined,
-                title: 'Offline data',
-                subtitle: 'Attendance and timetable available offline',
-                open: _open == _Detail.offline,
-                onToggle: () => _toggle(_Detail.offline),
-                detail: Column(children: [
-                  _ValueRow(
-                      label: 'Timetable entries',
-                      value: _count(summary.timetableEntries)),
-                  _ValueRow(
-                      label: 'Attendance rows',
-                      value: _count(summary.attendanceRows)),
-                  const _DetailNote(
-                      'Saved on this phone, so they stay available without internet.'),
+              const SizedBox(height: ProductSpacing.x5),
+              FadeSlideIn(
+                index: 2,
+                child: SilkGroup(label: 'Data', children: [
+                  _ExpandableRow(
+                    icon: Icons.person_outline_rounded,
+                    title: 'Account',
+                    subtitle: 'Institutional identity and section',
+                    open: _open == _Detail.account,
+                    onToggle: () => _toggle(_Detail.account),
+                    detail: student == null
+                        ? const _DetailNote(
+                            'No account is saved on this phone yet. Sign in and sync to see your details.')
+                        : Column(children: [
+                            _CopyRow(label: 'Name', value: student.displayName),
+                            _CopyRow(
+                                label: 'Roll number',
+                                value: student.rollNumber),
+                            _CopyRow(
+                                label: 'Section', value: student.sectionCode),
+                          ]),
+                  ),
+                  _ExpandableRow(
+                    icon: Icons.sync_rounded,
+                    mood: review > 0
+                        ? SilkMood.danger
+                        : pending > 0
+                            ? SilkMood.warning
+                            : SilkMood.calm,
+                    title: 'Synchronization',
+                    subtitle: _syncSubtitle(summary),
+                    open: _open == _Detail.sync,
+                    onToggle: () => _toggle(_Detail.sync),
+                    detail: Column(children: [
+                      SilkFactRow(
+                          label: 'Latest record',
+                          value: summary.latestRecord ?? 'None yet'),
+                      SilkFactRow(
+                          label: 'Waiting to upload',
+                          value: _count(summary.pendingUploads)),
+                      SilkFactRow(
+                          label: 'Needs review',
+                          value: _count(summary.needsReview)),
+                      const _DetailNote(
+                          'Pending records upload automatically when you are back online.'),
+                      SilkListRow(
+                        icon: Icons.cloud_upload_outlined,
+                        title: 'Upload queue',
+                        subtitle: 'See each scan and sync now',
+                        onTap: () {
+                          final monitor = ConnectionScope.maybeOf(context);
+                          Navigator.of(context).push(MaterialPageRoute<void>(
+                            builder: (_) {
+                              final page = UploadQueuePage(
+                                  database: widget.database,
+                                  onSyncNow: widget.onSync);
+                              return monitor == null
+                                  ? page
+                                  : ConnectionScope(
+                                      monitor: monitor, child: page);
+                            },
+                          ));
+                        },
+                      ),
+                    ]),
+                  ),
+                  _ExpandableRow(
+                    icon: Icons.storage_rounded,
+                    title: 'Offline data',
+                    subtitle: 'Attendance and timetable available offline',
+                    open: _open == _Detail.offline,
+                    onToggle: () => _toggle(_Detail.offline),
+                    detail: Column(children: [
+                      SilkFactRow(
+                          label: 'Timetable entries',
+                          value: _count(summary.timetableEntries)),
+                      SilkFactRow(
+                          label: 'Attendance rows',
+                          value: _count(summary.attendanceRows)),
+                      const _DetailNote(
+                          'Saved on this phone, so they stay available without internet.'),
+                    ]),
+                  ),
                 ]),
               ),
-            ]),
-            const SizedBox(height: ProductSpacing.x4),
-            ProductSection(label: 'Support', children: [
-              ProductListTile(
-                icon: Icons.notifications_none,
-                title: 'Notifications',
-                subtitle: 'Attendance reminders and alerts',
-                onTap: () => _showInfo(
-                  context,
-                  icon: Icons.notifications_none,
-                  title: 'Notifications',
-                  lines: const [
-                    'Reminders and alerts appear inside the app when a class is about to start or an attendance record needs your attention.',
-                    'Keep notifications allowed in your phone settings so you do not miss a class window.',
-                  ],
-                ),
+              const SizedBox(height: ProductSpacing.x5),
+              FadeSlideIn(
+                index: 3,
+                child: SilkGroup(label: 'Support', children: [
+                  SilkListRow(
+                    icon: Icons.notifications_none_rounded,
+                    title: 'Notifications',
+                    subtitle: 'Attendance reminders and alerts',
+                    onTap: () => _showInfo(
+                      context,
+                      icon: Icons.notifications_none_rounded,
+                      title: 'Notifications',
+                      lines: const [
+                        'Reminders and alerts appear inside the app when a class is about to start or an attendance record needs your attention.',
+                        'Keep notifications allowed in your phone settings so you do not miss a class window.',
+                      ],
+                    ),
+                  ),
+                  SilkListRow(
+                    icon: Icons.help_outline_rounded,
+                    title: 'Help',
+                    subtitle: 'Support for attendance issues',
+                    onTap: () => _showInfo(
+                      context,
+                      icon: Icons.help_outline_rounded,
+                      title: 'Help',
+                      lines: const [
+                        'Missed a scan? Records captured offline upload by themselves once you are connected.',
+                        'Changed or lost your phone? Open Attendance device and use Transfer device or Relink.',
+                        'Anything else: contact your faculty or the ICT help desk with your roll number.',
+                      ],
+                    ),
+                  ),
+                  SilkListRow(
+                    icon: Icons.info_outline_rounded,
+                    title: 'About',
+                    subtitle: 'OfflineQR platform',
+                    onTap: () => _showInfo(
+                      context,
+                      icon: Icons.info_outline_rounded,
+                      title: 'About OfflineQR',
+                      lines: const [
+                        'OfflineQR records attendance with signed QR codes, even without internet.',
+                        'Your attendance identity is tied to this phone and checked again on the server.',
+                      ],
+                    ),
+                  ),
+                ]),
               ),
-              ProductListTile(
-                icon: Icons.help_outline,
-                title: 'Help',
-                subtitle: 'Support for attendance issues',
-                onTap: () => _showInfo(
-                  context,
-                  icon: Icons.help_outline,
-                  title: 'Help',
-                  lines: const [
-                    'Missed a scan? Records captured offline upload by themselves once you are connected.',
-                    'Changed or lost your phone? Open Attendance device and use Transfer device or Relink.',
-                    'Anything else: contact your faculty or the ICT help desk with your roll number.',
-                  ],
-                ),
+              const SizedBox(height: ProductSpacing.x5),
+              const SilkNotice(
+                title: 'Locked to this device',
+                message:
+                    'Attendance identity is locked to this device. Device changes require verified replacement.',
+                mood: SilkMood.calm,
+                icon: Icons.lock_outline_rounded,
+                liveRegion: false,
               ),
-              ProductListTile(
-                icon: Icons.info_outline,
-                title: 'About',
-                subtitle: 'OfflineQR platform',
-                onTap: () => _showInfo(
-                  context,
-                  icon: Icons.info_outline,
-                  title: 'About OfflineQR',
-                  lines: const [
-                    'OfflineQR records attendance with signed QR codes, even without internet.',
-                    'Your attendance identity is tied to this phone and checked again on the server.',
-                  ],
-                ),
-              ),
-            ]),
-            const SizedBox(height: ProductSpacing.x5),
-            const ProductNoticeBanner(
-              title: 'Locked to this device',
-              message:
-                  'Attendance identity is locked to this device. Device changes require verified replacement.',
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -236,9 +293,17 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
   static String _count(int? v) => v == null ? '-' : '$v';
 
   static String _syncSubtitle(ProfileDataSummary s) {
+    final review = s.needsReview ?? 0;
+    if (review > 0) {
+      return review == 1
+          ? '1 attendance record needs review'
+          : '$review attendance records need review';
+    }
     final pending = s.pendingUploads;
     if (pending == null) return 'Saved data and pending changes';
-    return pending == 0 ? 'Everything is up to date' : '$pending waiting to upload';
+    return pending == 0
+        ? 'Everything is up to date'
+        : '$pending waiting to upload';
   }
 
   void _showInfo(
@@ -247,51 +312,10 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
     required String title,
     required List<String> lines,
   }) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      backgroundColor: ProductColors.surfaceElevated,
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(ProductSpacing.x5, 0,
-              ProductSpacing.x5, ProductSpacing.x5),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(children: [
-                    IconChip(icon: icon, size: 40),
-                    const SizedBox(width: ProductSpacing.x3),
-                    Expanded(
-                      child: Text(title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleLarge),
-                    ),
-                  ]),
-                  const SizedBox(height: ProductSpacing.x4),
-                  for (final line in lines) ...[
-                    Text(line, style: Theme.of(context).textTheme.bodyMedium),
-                    const SizedBox(height: ProductSpacing.x3),
-                  ],
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('Close'),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+    showSilkSheet<void>(
+      context,
+      builder: (context) =>
+          SilkInfoSheet(icon: icon, title: title, lines: lines),
     );
   }
 }
@@ -304,65 +328,87 @@ class _ProfileHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    return NeonHero(
+    final s = student;
+    final initials =
+        s == null ? '?' : StudentProfilePage.initialsOf(s.displayName);
+    return SatinCard(
+      radius: 28,
+      glow: ProductColors.brandPrimary,
+      semanticLabel: s == null
+          ? 'Student profile. Sync your institutional account to view details.'
+          : '${s.displayName}, roll number ${s.rollNumber}, section ${s.sectionCode}',
       padding: const EdgeInsets.all(ProductSpacing.x5),
-      child: Row(
-        children: [
-          // Subtle glow only: the avatar is 56dp, the shadow soft.
-          Container(
-            width: 56,
-            height: 56,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: ProductColors.brandPrimary,
-              boxShadow: [
-                BoxShadow(
-                    color: ProductColors.brandPrimary.withValues(alpha: 0.22),
-                    blurRadius: 16,
-                    spreadRadius: -2),
-              ],
-            ),
-            child: ExcludeSemantics(
-              child: Text(
-                student == null
-                    ? '?'
-                    : StudentProfilePage.initialsOf(student!.displayName),
-                maxLines: 1,
-                style: const TextStyle(
-                  color: ProductColors.onBrand,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 20,
-                  letterSpacing: -0.4,
+      child: ExcludeSemantics(
+        child: Row(
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    SilkPalette.jadeLight,
+                    SilkPalette.jade,
+                    SilkPalette.jadeDeep
+                  ],
+                ),
+                boxShadow: [
+                  BoxShadow(
+                      color: ProductColors.brandPrimary.withValues(alpha: 0.26),
+                      blurRadius: 22,
+                      offset: const Offset(0, 8),
+                      spreadRadius: -8),
+                ],
+              ),
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.2,
+                child: Text(
+                  initials,
+                  maxLines: 1,
+                  style: const TextStyle(
+                    color: ProductColors.onBrand,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 22,
+                    letterSpacing: -0.4,
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(width: ProductSpacing.x4),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  student?.displayName ?? 'Student profile',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: t.titleLarge?.copyWith(letterSpacing: -0.4),
-                ),
-                const SizedBox(height: ProductSpacing.x1),
-                Text(
-                  student == null
-                      ? 'Sync your institutional account to view details.'
-                      : '${student!.rollNumber} · ${student!.sectionCode}',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: t.bodyMedium?.copyWith(
-                      color: ProductColors.textPrimary.withValues(alpha: 0.75)),
-                ),
-              ],
+            const SizedBox(width: ProductSpacing.x4),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    s?.displayName ?? 'Student profile',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.titleLarge
+                        ?.copyWith(fontSize: 20, letterSpacing: -0.4),
+                  ),
+                  const SizedBox(height: ProductSpacing.x1),
+                  Text(
+                    s == null
+                        ? 'Sync your institutional account to view details.'
+                        : '${s.rollNumber} · ${s.sectionCode}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.bodyMedium,
+                  ),
+                  if (s != null) ...[
+                    const SizedBox(height: ProductSpacing.x3),
+                    const SilkPill(
+                        label: 'Signed in', icon: Icons.verified_rounded),
+                  ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -377,6 +423,7 @@ class _ExpandableRow extends StatelessWidget {
     required this.open,
     required this.onToggle,
     required this.detail,
+    this.mood = SilkMood.calm,
   });
 
   final IconData icon;
@@ -385,43 +432,43 @@ class _ExpandableRow extends StatelessWidget {
   final bool open;
   final VoidCallback onToggle;
   final Widget detail;
+  final SilkMood mood;
 
   @override
   Widget build(BuildContext context) {
+    final d = silkMotion(context, const Duration(milliseconds: 220));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
+        SilkListRow(
+          icon: icon,
+          mood: mood,
+          title: title,
+          subtitle: subtitle,
+          onTap: onToggle,
           expanded: open,
-          child: ProductListTile(
-            icon: icon,
-            title: title,
-            subtitle: subtitle,
-            onTap: onToggle,
-            trailing: AnimatedRotation(
-              turns: open ? 0.5 : 0,
-              duration: const Duration(milliseconds: 180),
-              child: const Icon(Icons.expand_more_rounded,
-                  color: ProductColors.textMuted),
-            ),
+          trailing: AnimatedRotation(
+            turns: open ? 0.5 : 0,
+            duration: d,
+            child: const Icon(Icons.expand_more_rounded,
+                color: ProductColors.textMuted),
           ),
         ),
-        AnimatedSize(
-          duration: const Duration(milliseconds: 180),
-          alignment: Alignment.topCenter,
+        SilkAnimatedSize(
           child: open
               ? Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                      ProductSpacing.x4, 0, ProductSpacing.x4, ProductSpacing.x3),
+                  padding: const EdgeInsets.fromLTRB(ProductSpacing.x3, 0,
+                      ProductSpacing.x3, ProductSpacing.x3),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.28),
+                      color: const Color(0xFFF4F8F5),
                       borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: ProductColors.divider),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                           horizontal: ProductSpacing.x3,
-                          vertical: ProductSpacing.x2),
+                          vertical: ProductSpacing.x1),
                       child: detail,
                     ),
                   ),
@@ -448,7 +495,7 @@ class _DetailNote extends StatelessWidget {
             style: Theme.of(context)
                 .textTheme
                 .bodyMedium
-                ?.copyWith(color: ProductColors.textMuted)),
+                ?.copyWith(color: ProductColors.textMuted, fontSize: 13)),
       ),
     );
   }
@@ -472,7 +519,9 @@ class _ValueRow extends StatelessWidget {
           Expanded(
             flex: 2,
             child: Text(label,
-                maxLines: 2, overflow: TextOverflow.ellipsis, style: t.bodyMedium),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: t.bodyMedium),
           ),
           const SizedBox(width: ProductSpacing.x3),
           Expanded(
@@ -506,14 +555,22 @@ class _CopyRow extends StatelessWidget {
       value: value,
       trailing: IconButton(
         tooltip: 'Copy $label',
-        visualDensity: VisualDensity.compact,
-        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        color: ProductColors.textSecondary,
         icon: const Icon(Icons.copy_rounded, size: 18),
         onPressed: () async {
+          var message = '$label copied';
+          try {
+            await Clipboard.setData(ClipboardData(text: value));
+          } on PlatformException {
+            message = 'Could not copy $label';
+          } on MissingPluginException {
+            message = 'Could not copy $label';
+          }
+          if (!context.mounted) return;
           final messenger = ScaffoldMessenger.maybeOf(context);
-          await Clipboard.setData(ClipboardData(text: value));
           messenger?.hideCurrentSnackBar();
-          messenger?.showSnackBar(SnackBar(content: Text('$label copied')));
+          messenger?.showSnackBar(SnackBar(content: Text(message)));
         },
       ),
     );

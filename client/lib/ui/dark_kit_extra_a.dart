@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 /// Extra primitives for the student screens (timetable / attendance / scan).
 
 const List<Color> _neonPalette = [
-  Color(0xFF2BD96B), // green
-  Color(0xFF22D3EE), // cyan
-  Color(0xFF9B7BFF), // violet
-  Color(0xFFFFB84A), // amber
-  Color(0xFFFF7A66), // coral
-  Color(0xFFFF5FA8), // pink
+  // Pearl Silk course tints: deep jewel tones that read on white (4.5:1+
+  // as text, so they can label as well as decorate).
+  Color(0xFF0B7D44), // jade
+  Color(0xFF1D68B8), // sky
+  Color(0xFF6B4FC8), // lilac
+  Color(0xFF9A6200), // amber
+  Color(0xFFC0402F), // coral
+  Color(0xFFB0306E), // rose
 ];
 
 /// Stable accent colour for a course, derived from its code.
@@ -33,8 +35,8 @@ class Reveal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (MediaQuery.of(context).disableAnimations) return child;
-    final delay = (index.clamp(0, 8)) * 40;
-    final total = 250 + delay;
+    final delay = (index.clamp(0, 8)) * 30;
+    final total = 220 + delay;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: total),
@@ -42,7 +44,8 @@ class Reveal extends StatelessWidget {
       child: child,
       builder: (context, t, child) => Opacity(
         opacity: t,
-        child: Transform.translate(offset: Offset(0, (1 - t) * 14), child: child),
+        child:
+            Transform.translate(offset: Offset(0, (1 - t) * 12), child: child),
       ),
     );
   }

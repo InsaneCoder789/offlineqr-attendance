@@ -16,6 +16,29 @@ class StudentAuthSession {
   Map<String, String> get authorizationHeader => {
         'Authorization': 'Bearer $accessToken',
       };
+
+  /// The token's real expiry when it is a JWT carrying `exp`; null when the
+  /// token is opaque (then only the server's 401 can end the session).
+  DateTime? get expiresAt {
+    final parts = accessToken.split('.');
+    if (parts.length != 3) return null;
+    try {
+      final payload = jsonDecode(
+          utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
+      final exp = payload is Map ? payload['exp'] : null;
+      if (exp is! num) return null;
+      return DateTime.fromMillisecondsSinceEpoch(exp.toInt() * 1000,
+          isUtc: true);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Offline logins stay valid until the token's real expiry, no sooner.
+  bool isExpiredAt(DateTime now) {
+    final end = expiresAt;
+    return end != null && !now.toUtc().isBefore(end);
+  }
 }
 
 /// Stores only the opaque server session. Attendance private keys are stored

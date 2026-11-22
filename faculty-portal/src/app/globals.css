@@ -3,11 +3,12 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* The product is light Pearl Silk only; the dark variant never matches. */
+@custom-variant dark (&:is(.never-dark *));
 
 @theme inline {
-  --font-heading: var(--font-geist-sans);
-  --font-sans: var(--font-geist-sans);
+  --font-heading: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -183,24 +184,24 @@
 
 :root {
     /* Light theme: calm mint paper, deep green accent (AA on white). */
-    --background: #F2F7F4;
-    --foreground: #0C1A12;
+    --background: #F4F7F3;
+    --foreground: #0E1A14;
     --card: #FFFFFF;
-    --card-foreground: #0C1A12;
+    --card-foreground: #0E1A14;
     --popover: #FFFFFF;
-    --popover-foreground: #0C1A12;
-    --primary: #0B7F3A;
+    --popover-foreground: #0E1A14;
+    --primary: #0B7D44;
     --primary-foreground: #FFFFFF;
     --secondary: #E7F0EA;
     --secondary-foreground: #123221;
     --muted: #E9F1EC;
-    --muted-foreground: #4A5E53;
-    --accent: #DDF3E5;
-    --accent-foreground: #0A5A2A;
-    --destructive: #C73E3E;
-    --border: rgb(12 40 24 / 14%);
-    --input: rgb(12 40 24 / 30%);
-    --ring: #0B7F3A;
+    --muted-foreground: #5E6E65;
+    --accent: #E2F3E9;
+    --accent-foreground: #0A6B3A;
+    --destructive: #A6311F;
+    --border: #DDE8E1;
+    --input: #CFDCD4;
+    --ring: #0B7D44;
     --chart-1: #0B7F3A;
     --chart-2: #2BA85F;
     --chart-3: #0E5C30;
@@ -219,7 +220,7 @@
     --kiit-green-deep: #116B38;
     --success: #0B7F3A;
     --success-foreground: #FFFFFF;
-    --warning: #8A5A00;
+    --warning: #8A5600;
     --warning-foreground: #3A2600;
     --info: #1D5FB4;
     --neutral-50: #F6FAF7;
@@ -236,100 +237,33 @@
     --bottom-nav-h: 4.5rem;
 
     /* Command-centre tokens */
-    --canvas: #F2F7F4;
+    --canvas: #F4F7F3;
     --surface: #FFFFFF;
     --surface-2: #F4F8F5;
-    --hairline: rgb(12 40 24 / 12%);
-    --neon: #0B7F3A;
+    --hairline: #DDE8E1;
+    --neon: #0B7D44;
     --neon-foreground: #FFFFFF;
     --neon-soft: rgb(11 127 58 / 10%);
     --glow: rgb(11 127 58 / 22%);
-    --danger: #C73E3E;
+    --danger: #A6311F;
     --danger-soft: rgb(199 62 62 / 10%);
-    --amber: #8A5A00;
+    --amber: #8A5600;
     --amber-soft: rgb(176 122 18 / 14%);
     --text-hi: #0C1A12;
     --text-mid: #4A5E53;
     --text-lo: #5F7267;
     --glass-from: rgb(255 255 255 / 96%);
     --glass-to: rgb(255 255 255 / 80%);
-    --card-shadow: 0 1px 2px rgb(12 40 24 / 6%), 0 18px 40px -28px rgb(12 40 24 / 28%);
+    --card-shadow: 0 1px 2px rgba(20, 58, 40, 0.05), 0 12px 32px -18px rgba(20, 58, 40, 0.28);
 }
 
-.dark {
-    --background: #070B09;
-    --foreground: #F2F7F4;
-    --card: #111915;
-    --card-foreground: #F2F7F4;
-    --popover: #18221D;
-    --popover-foreground: #F2F7F4;
-    --primary: #2BD96B;
-    --primary-foreground: #03140A;
-    --secondary: #18221D;
-    --secondary-foreground: #F2F7F4;
-    --muted: #18221D;
-    --muted-foreground: #A9BBB1;
-    --accent: rgb(43 217 107 / 14%);
-    --accent-foreground: #7DF0A6;
-    --destructive: #FF6B6B;
-    --border: rgb(255 255 255 / 8%);
-    --input: rgb(255 255 255 / 16%);
-    --ring: #2BD96B;
-    --chart-1: #2BD96B;
-    --chart-2: #5AE08C;
-    --chart-3: #1B9F4D;
-    --chart-4: #F5B84A;
-    --chart-5: #FF6B6B;
-    --sidebar: rgb(13 20 16 / 78%);
-    --sidebar-foreground: #F2F7F4;
-    --sidebar-primary: #2BD96B;
-    --sidebar-primary-foreground: #03140A;
-    --sidebar-accent: rgb(43 217 107 / 14%);
-    --sidebar-accent-foreground: #7DF0A6;
-    --sidebar-border: rgb(255 255 255 / 7%);
-    --sidebar-ring: #2BD96B;
-    --success: #2BD96B;
-    --success-foreground: #03140A;
-    --warning: #F5B84A;
-    --warning-foreground: #2A1B00;
-    --info: #6AB4FF;
-    --neutral-50: #111915;
-    --neutral-100: #18221D;
-    --neutral-200: #222E28;
-    --neutral-300: #33423A;
-    --neutral-400: #5A6D63;
-    --neutral-500: #6E8277;
-    --neutral-600: #A9BBB1;
-    --neutral-700: #C9D6CF;
-    --neutral-800: #E3ECE7;
-    --neutral-900: #F2F7F4;
-
-    --canvas: #070B09;
-    --surface: #111915;
-    --surface-2: #18221D;
-    --hairline: rgb(255 255 255 / 7%);
-    --neon: #2BD96B;
-    --neon-foreground: #03140A;
-    --neon-soft: rgb(43 217 107 / 12%);
-    --glow: rgb(43 217 107 / 38%);
-    --danger: #FF6B6B;
-    --danger-soft: rgb(255 107 107 / 12%);
-    --amber: #F5B84A;
-    --amber-soft: rgb(245 184 74 / 13%);
-    --text-hi: #F2F7F4;
-    --text-mid: #A9BBB1;
-    --text-lo: #6E8277;
-    --glass-from: rgb(255 255 255 / 5%);
-    --glass-to: rgb(255 255 255 / 1.5%);
-    --card-shadow: 0 1px 0 rgb(255 255 255 / 4%) inset, 0 24px 48px -32px rgb(0 0 0 / 80%);
-}
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
     }
+  html, body { overscroll-behavior: none; }
   html { color-scheme: light; overflow-x: clip; }
-  .dark { color-scheme: dark; }
   body {
     @apply min-w-80 bg-background text-foreground antialiased;
     overflow-x: clip;
@@ -389,9 +323,9 @@
     margin: 0; border: 0; border-radius: 0; background: transparent;
   }
 
-  .glow-green { box-shadow: 0 0 0 1px color-mix(in oklab, var(--neon) 35%, transparent), 0 0 28px -4px var(--glow); }
-  .glow-green-soft { box-shadow: 0 10px 36px -14px var(--glow); }
-  .text-glow { text-shadow: 0 0 24px var(--glow); }
+  .glow-green { box-shadow: 0 0 0 1px var(--hairline); }
+  .glow-green-soft { box-shadow: var(--card-shadow); }
+  .text-glow { text-shadow: none; }
 
   /* Neon hero fill: green-tinted glass with a soft top-left bloom */
   .neon-hero {
@@ -403,7 +337,7 @@
     background:
       radial-gradient(60rem 28rem at 0% -10%, color-mix(in oklab, var(--neon) 22%, transparent), transparent 60%),
       linear-gradient(135deg, var(--glass-from), var(--glass-to)), var(--surface);
-    box-shadow: var(--card-shadow), 0 0 60px -30px var(--glow);
+    box-shadow: var(--card-shadow);
   }
 
   /* Glowing progress ring. Set --p (0-100) and optional --ring-size / --ring-color. */
@@ -420,7 +354,6 @@
     background:
       radial-gradient(closest-side, var(--surface) calc(100% - var(--ring-w)), transparent calc(100% - var(--ring-w) + 1px)),
       conic-gradient(var(--ring-color) calc(var(--p, 0) * 1%), color-mix(in oklab, var(--ring-color) 14%, transparent) 0);
-    filter: drop-shadow(0 0 10px color-mix(in oklab, var(--ring-color) 45%, transparent));
     font-variant-numeric: tabular-nums;
   }
 
@@ -457,7 +390,6 @@
   .pill-neon {
     background: var(--neon);
     color: var(--neon-foreground);
-    box-shadow: 0 0 22px -2px var(--glow);
   }
 
   .shimmer {
@@ -472,10 +404,9 @@
 
   /* Per-course accent: set style={{ '--h': hue }}. */
   .course-accent { --al: 0.44; --ac: oklch(var(--al) 0.14 var(--h, 150)); --ac-soft: oklch(var(--al) 0.14 var(--h, 150) / 12%); }
-  .dark .course-accent { --al: 0.8; --ac-soft: oklch(var(--al) 0.14 var(--h, 150) / 14%); }
   .text-accent-course { color: var(--ac); }
   .bg-accent-course-soft { background: var(--ac-soft); }
-  .bar-accent-course { background: var(--ac); box-shadow: 0 0 14px -2px var(--ac); }
+  .bar-accent-course { background: var(--ac); }
 
   .scroll-thin { scrollbar-width: thin; scrollbar-color: var(--neutral-300) transparent; }
   .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
@@ -488,10 +419,6 @@
 @keyframes shimmer {
   from { background-position: 200% 0, 0 0; }
   to { background-position: -200% 0, 0 0; }
-}
-@keyframes now-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 var(--glow); }
-  50% { box-shadow: 0 0 0 7px transparent; }
 }
 
 .projector-stage {
@@ -540,9 +467,8 @@
 }
 
 :focus-visible {
-  outline: 2px solid var(--neon);
+  outline: 3px solid var(--ring);
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px color-mix(in oklab, var(--neon) 25%, transparent);
 }
 
 .bottom-nav-safe {

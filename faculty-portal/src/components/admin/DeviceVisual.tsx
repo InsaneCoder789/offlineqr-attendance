@@ -1,5 +1,5 @@
 import { Smartphone } from "lucide-react";
-import { cn } from "@/lib/utils";
+import styles from "./admin-silk.module.css";
 
 type DeviceVisualProps = {
   manufacturer?: string | null;
@@ -7,12 +7,13 @@ type DeviceVisualProps = {
   className?: string;
 };
 
+/** A flat, static tinted chip for a device. No glow or motion. */
 export function DeviceVisual({ manufacturer, platform, className = "" }: DeviceVisualProps) {
   const family = `${manufacturer ?? ""} ${platform}`.toLowerCase();
   const label = family.includes("apple") || family.includes("ios") ? "iOS" : family.includes("samsung") ? "Samsung" : "Android";
   return (
-    <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary shadow-[0_0_24px_-10px_var(--primary)]", className)} aria-label={`${manufacturer ?? platform} mobile device`} title={label}>
-      <Smartphone className="size-5" />
+    <span className={`${styles.chip} ${className}`} role="img" aria-label={`${manufacturer ?? platform} mobile device`} title={label}>
+      <Smartphone aria-hidden="true" />
     </span>
   );
 }

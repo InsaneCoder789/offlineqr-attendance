@@ -429,8 +429,6 @@ void main() {
               home: _login(
                   problem: _problem('Invalid roll number or password.')));
           for (final index in [0, 1]) {
-            await tester.scrollUntilVisible(find.text('Student sign in'), 80,
-                scrollable: find.byType(Scrollable).first);
             await tester.ensureVisible(find.byType(TextField).at(index));
             await tester.pump();
             await tester.tap(find.byType(TextField).at(index));

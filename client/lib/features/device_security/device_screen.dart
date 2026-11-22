@@ -9,12 +9,12 @@ import '../../core/security/device_registration_service.dart';
 import '../../core/security/device_profile.dart';
 import '../../core/security/secure_device_key_store.dart';
 import '../../core/security/student_auth_store.dart';
-import '../../ui/dark_kit.dart';
 import '../../ui/dark_kit_extra_b.dart';
 import '../../ui/product_components.dart';
 import '../../ui/product_theme.dart';
 import '../../ui/responsive.dart';
-import '../../ui/state_views.dart';
+import '../../ui/silk/silk.dart';
+import '../../ui/silk/silk_extra_b.dart';
 import 'device_transfer_page.dart';
 
 class DeviceScreen extends StatefulWidget {
@@ -54,19 +54,28 @@ class _DeviceScreenState extends State<DeviceScreen> {
   }
 
   Future<void> _refresh() async {
-    final student = widget.database.getCurrentStudent();
-    final outcome = student == null
-        ? AttendanceDeviceGuardOutcome.notRegistered
-        : await AttendanceDeviceGuard(
-            database: widget.database,
-            keyStore: keyStore,
-          ).check(studentId: student.id);
-    if (!mounted) return;
-    setState(() {
-      projection = widget.database.getDeviceProjection();
-      guardOutcome = outcome;
-      loaded = true;
-    });
+    try {
+      final student = widget.database.getCurrentStudent();
+      final outcome = student == null
+          ? AttendanceDeviceGuardOutcome.notRegistered
+          : await AttendanceDeviceGuard(
+              database: widget.database,
+              keyStore: keyStore,
+            ).check(studentId: student.id);
+      if (!mounted) return;
+      setState(() {
+        projection = widget.database.getDeviceProjection();
+        guardOutcome = outcome;
+        loaded = true;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        loaded = true;
+        _lastAction = null;
+        failure = 'Could not read this phone’s registration. Try again.';
+      });
+    }
   }
 
   Future<void> _register() async {
@@ -186,9 +195,12 @@ class _DeviceScreenState extends State<DeviceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Attendance Device')),
+    return SilkScaffold(
+      mood: DeviceViewStatus.mood(_kind),
+      intensity: 0.7,
+      appBar: silkAppBar('Attendance Device'),
       body: SafeArea(
+        top: false,
         child: DeviceStatusView(
           kind: _kind,
           projection: projection,
@@ -308,6 +320,12 @@ class DeviceViewStatus {
         _ => StatusTone.warning,
       };
 
+  static SilkMood mood(DeviceViewKind kind) => switch (tone(kind)) {
+        StatusTone.error => SilkMood.danger,
+        StatusTone.warning => SilkMood.warning,
+        _ => SilkMood.calm,
+      };
+
   static Color color(DeviceViewKind kind) => switch (tone(kind)) {
         StatusTone.success => ProductColors.success,
         StatusTone.warning => ProductColors.warning,
@@ -353,254 +371,268 @@ class DeviceStatusView extends StatelessWidget {
     final theme = Theme.of(context);
     final current = projection;
     final loading = kind == DeviceViewKind.loading;
-    final heroColor = DeviceViewStatus.color(kind);
+    final mood = DeviceViewStatus.mood(kind);
+    final accent = SilkPalette.accentFor(mood);
     final locked = busy || loading;
-    final outline = BorderSide(color: Colors.white.withValues(alpha: 0.14));
-    final shape =
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(20));
+    final canRegister = !locked && current == null;
+    final canVerify = !locked && current != null;
+    // The jade button goes to the one action that fits the state.
+    final primaryIsVerify = current != null;
     return AdaptivePage(
       children: [
-        const SizedBox(height: ProductSpacing.x4),
-        if (loading)
-          const StateView.loading(compact: true)
-        else
-          FadeSlideIn(
-            child: GlassCard(
-              radius: 28,
-              glow: heroColor,
-              padding: const EdgeInsets.all(ProductSpacing.x5),
+        const SizedBox(height: ProductSpacing.x2),
+        FadeSlideIn(
+          child: SatinCard(
+            radius: 28,
+            glow: accent,
+            padding: const EdgeInsets.all(ProductSpacing.x5),
+            child: Semantics(
+              container: true,
+              liveRegion: true,
+              label: loading
+                  ? 'Checking this phone registration'
+                  : 'This phone: ${DeviceViewStatus.title(kind)}. ${DeviceViewStatus.description(kind)}',
+              excludeSemantics: true,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      GlowMark(
-                        size: 56,
-                        child: IconChip(
-                            icon: DeviceViewStatus.icon(kind),
-                            size: 56,
-                            color: heroColor),
-                      ),
-                      const SizedBox(width: ProductSpacing.x4),
+                      loading
+                          ? const SizedBox(
+                              width: 72,
+                              height: 72,
+                              child: Center(
+                                child: SizedBox(
+                                    width: 32,
+                                    height: 32,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 3)),
+                              ),
+                            )
+                          : SilkIconBadge(
+                              icon: DeviceViewStatus.icon(kind),
+                              mood: mood,
+                              size: 72),
+                      const SizedBox(width: ProductSpacing.x5),
                       Expanded(
-                        child: Text('This phone',
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.headlineSmall
-                                ?.copyWith(letterSpacing: -0.6)),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('This phone',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.headlineSmall?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -0.5)),
+                            const SizedBox(height: ProductSpacing.x2),
+                            SilkPill(
+                              label: DeviceViewStatus.title(kind),
+                              color: accent,
+                              subtle: loading ||
+                                  kind == DeviceViewKind.notRegistered,
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                   const SizedBox(height: ProductSpacing.x4),
-                  StatusChip(
-                    label: DeviceViewStatus.title(kind),
-                    icon: DeviceViewStatus.icon(kind),
-                    tone: DeviceViewStatus.tone(kind),
-                  ),
-                  const SizedBox(height: ProductSpacing.x3),
                   Text(DeviceViewStatus.description(kind),
-                      style: theme.textTheme.bodyMedium),
+                      style:
+                          theme.textTheme.bodyMedium?.copyWith(fontSize: 14.5)),
                 ],
               ),
             ),
           ),
+        ),
         if (activity != null) ...[
           const SizedBox(height: ProductSpacing.x4),
-          _BusyStrip(label: activity!),
+          SilkBusyStrip(label: activity!),
         ],
         if (kind == DeviceViewKind.verificationFailed) ...[
           const SizedBox(height: ProductSpacing.x4),
-          StateView.error(
+          SilkNotice(
             title: 'Verification failed',
             message: error ?? 'The request did not complete.',
-            actionLabel: 'Try again',
-            onAction: busy ? null : onRetry,
-            compact: true,
+            action: SilkTextAction(
+              label: 'Try again',
+              color: SilkPalette.coralText,
+              onPressed: busy ? null : onRetry,
+            ),
           ),
         ],
         if (kind == DeviceViewKind.offline) ...[
           const SizedBox(height: ProductSpacing.x4),
-          StateView.offline(
+          SilkNotice(
             title: 'You are offline',
             message:
                 'Connect to the internet and try again. Your saved data is safe on this phone.',
-            actionLabel: 'Try again',
-            onAction: busy ? null : onRetry,
-            compact: true,
+            mood: SilkMood.warning,
+            icon: Icons.wifi_off_rounded,
+            action: SilkTextAction(
+              label: 'Try again',
+              color: SilkPalette.amberText,
+              onPressed: busy ? null : onRetry,
+            ),
           ),
         ],
         if (kind == DeviceViewKind.revoked ||
             kind == DeviceViewKind.blocked) ...[
           const SizedBox(height: ProductSpacing.x4),
-          ProductNoticeBanner(
+          SilkNotice(
             title: kind == DeviceViewKind.revoked
                 ? 'This phone cannot submit attendance'
                 : 'Blocked until reviewed',
             message: kind == DeviceViewKind.revoked
                 ? 'Ask ICT to approve a replacement, or use Relink below if this is your new phone.'
                 : 'Contact ICT to resolve the link between this phone and your account.',
-            tone: StatusTone.error,
+            icon: Icons.block_rounded,
           ),
         ],
         if (kind == DeviceViewKind.relinkInProgress) ...[
           const SizedBox(height: ProductSpacing.x4),
-          const ProductNoticeBanner(
+          const SilkNotice(
             title: 'Waiting for ICT',
             message:
                 'This phone remains blocked until the replacement is approved. Scan the activation QR from ICT in Transfer device.',
-            tone: StatusTone.warning,
+            mood: SilkMood.warning,
+            icon: Icons.hourglass_top_rounded,
+          ),
+          const SizedBox(height: ProductSpacing.x4),
+          const SatinCard(
+            radius: 24,
+            child: SilkStepTimeline(steps: [
+              SilkStep(
+                  title: 'Replacement requested',
+                  body: 'This phone sent its new protected key to ICT.',
+                  state: SilkStepState.done),
+              SilkStep(
+                  title: 'ICT approval',
+                  body: 'ICT checks the request and shows an activation QR.',
+                  state: SilkStepState.current),
+              SilkStep(
+                  title: 'Scan the activation QR',
+                  body: 'Open Transfer device and scan it within five minutes.',
+                  state: SilkStepState.pending),
+            ]),
           ),
         ],
         if (notice != null) ...[
           const SizedBox(height: ProductSpacing.x4),
-          ProductNoticeBanner(title: 'Update', message: notice!),
+          SilkNotice(title: 'Update', message: notice!, mood: SilkMood.calm),
         ],
         if (current != null) ...[
-          const SizedBox(height: ProductSpacing.x4),
-          ProductCard(
+          const SizedBox(height: ProductSpacing.x5),
+          const SilkSectionLabel('Registration'),
+          SatinCard(
+            radius: 22,
+            padding: const EdgeInsets.symmetric(
+                horizontal: ProductSpacing.x4, vertical: ProductSpacing.x1),
             child: Column(
               children: [
-                _InfoRow(label: 'Device', value: current.platform),
-                const Divider(),
-                _InfoRow(
+                SilkFactRow(label: 'Device', value: current.platform),
+                _hairline,
+                SilkFactRow(
                   label: 'Registration',
                   value: current.status == 'ACTIVE'
                       ? 'Registered'
                       : current.status,
                 ),
-                const Divider(),
-                _InfoRow(
+                _hairline,
+                SilkFactRow(
                   label: 'Last verified',
-                  value: current.lastVerifiedAt ?? 'Not verified yet',
+                  value: _friendlyTime(current.lastVerifiedAt) ??
+                      'Not verified yet',
                 ),
               ],
             ),
           ),
         ],
         const SizedBox(height: ProductSpacing.x5),
-        FilledButton(
-          style: FilledButton.styleFrom(
-              minimumSize: const Size(48, 56), shape: shape),
-          onPressed: locked || current != null ? null : onRegister,
-          child: Text(busy ? 'Working' : 'Register this device',
-              textAlign: TextAlign.center),
-        ),
-        const SizedBox(height: ProductSpacing.x2),
-        OutlinedButton(
-          style: OutlinedButton.styleFrom(
-              minimumSize: const Size(48, 56), side: outline, shape: shape),
-          onPressed: locked || current == null ? null : onVerify,
-          child: const Text('Verify device', textAlign: TextAlign.center),
-        ),
-        const SizedBox(height: ProductSpacing.x6),
-        Text('Changing phones',
-            style: theme.textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.4)),
-        const SizedBox(height: ProductSpacing.x1),
-        Text('Use these only when you are replacing or recovering a phone.',
-            style: theme.textTheme.bodyMedium),
-        const SizedBox(height: ProductSpacing.x3),
-        OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(
-              minimumSize: const Size(48, 56), side: outline, shape: shape),
-          onPressed: locked ? null : onTransfer,
-          icon: const Icon(Icons.sync_alt),
-          label: const Text('Transfer device', textAlign: TextAlign.center),
-        ),
-        const SizedBox(height: ProductSpacing.x2),
-        OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(48, 56),
-            shape: shape,
-            foregroundColor: ProductColors.error,
-            side: BorderSide(color: ProductColors.error.withValues(alpha: 0.4)),
+        if (primaryIsVerify) ...[
+          JadeButton(
+            label: 'Verify device',
+            icon: Icons.verified_user_outlined,
+            busy: busy && activity == 'Verifying this phone',
+            onPressed: canVerify ? onVerify : null,
           ),
-          onPressed: locked ? null : onRelink,
-          icon: const Icon(Icons.admin_panel_settings_outlined),
-          label: const Text('Relink lost or reinstalled phone',
-              textAlign: TextAlign.center),
-        ),
-      ],
-    );
-  }
-}
-
-class _BusyStrip extends StatelessWidget {
-  const _BusyStrip({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      liveRegion: true,
-      label: label,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: ProductColors.info.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(ProductRadius.medium),
-          border: Border.all(color: ProductColors.info.withValues(alpha: 0.3)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-              horizontal: ProductSpacing.x3, vertical: ProductSpacing.x3),
-          child: Row(
+        ] else ...[
+          JadeButton(
+            label: busy ? 'Working' : 'Register this device',
+            icon: Icons.add_moderator_outlined,
+            busy: busy,
+            onPressed: canRegister ? onRegister : null,
+          ),
+          const SizedBox(height: ProductSpacing.x2),
+          SilkOutlineButton(
+            label: 'Verify device',
+            onPressed: canVerify ? onVerify : null,
+          ),
+        ],
+        const SizedBox(height: ProductSpacing.x8),
+        const SilkSectionLabel('Changing phones'),
+        SatinCard(
+          radius: 24,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
+              Text(
+                  'Use these only when you are replacing or recovering a phone.',
+                  style: theme.textTheme.bodyMedium),
+              const SizedBox(height: ProductSpacing.x4),
+              SilkOutlineButton(
+                label: 'Transfer device',
+                icon: Icons.sync_alt_rounded,
+                onPressed: locked ? null : onTransfer,
               ),
-              const SizedBox(width: ProductSpacing.x3),
-              Expanded(
-                child: Text('$label...',
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodyMedium
-                        ?.copyWith(color: ProductColors.textPrimary)),
+              const SizedBox(height: ProductSpacing.x4),
+              const Divider(height: 1, color: ProductColors.divider),
+              const SizedBox(height: ProductSpacing.x4),
+              SilkOutlineButton(
+                label: 'Relink lost or reinstalled phone',
+                icon: Icons.admin_panel_settings_outlined,
+                destructive: true,
+                onPressed: locked ? null : onRelink,
+              ),
+              const SizedBox(height: ProductSpacing.x2),
+              Text(
+                'Relinking blocks this phone until ICT approves the replacement.',
+                style: theme.textTheme.bodyMedium
+                    ?.copyWith(fontSize: 12.5, color: ProductColors.textMuted),
               ),
             ],
           ),
         ),
-      ),
+      ],
     );
   }
+
+  static const Widget _hairline =
+      Divider(height: 1, color: ProductColors.divider);
 }
 
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: ProductSpacing.x2),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            flex: 2,
-            child: Text(label,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: t.bodyMedium),
-          ),
-          const SizedBox(width: ProductSpacing.x3),
-          Expanded(
-            flex: 3,
-            child: Text(
-              value,
-              maxLines: 4,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.end,
-              style: t.labelLarge,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+/// "2026-11-22T17:54:34.78Z" -> "22 Nov 2026, 22:54" in the phone's own time zone.
+String? _friendlyTime(String? iso) {
+  if (iso == null) return null;
+  final parsed = DateTime.tryParse(iso);
+  if (parsed == null) return iso;
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec'
+  ];
+  final t = parsed.toLocal();
+  final hh = t.hour.toString().padLeft(2, '0');
+  final mm = t.minute.toString().padLeft(2, '0');
+  return '${t.day} ${months[t.month - 1]} ${t.year}, $hh:$mm';
 }

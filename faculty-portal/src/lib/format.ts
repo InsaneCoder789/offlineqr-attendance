@@ -84,3 +84,33 @@ export function titleFor(pathname: string): string {
   if (pathname.startsWith("/settings")) return "Settings";
   return "Preview";
 }
+
+
+const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+/** Turns "Fri 09:00-10:00, Mon 09:00-10:00, ..." into "Mon, Fri 09:00–10:00" grouped by time, with day ranges and "Every day". */
+export function compactSchedule(summary: string): string {
+  const groups = new Map<string, Set<number>>();
+  for (const part of summary.split(",")) {
+    const match = part.trim().match(/^([A-Za-z]{3})\s+(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})$/);
+    if (!match) return summary;
+    const day = WEEK.indexOf(match[1]);
+    if (day < 0) return summary;
+    const range = `${match[2]}–${match[3]}`;
+    if (!groups.has(range)) groups.set(range, new Set());
+    groups.get(range)!.add(day);
+  }
+  const dayText = (days: Set<number>) => {
+    const sorted = [...days].sort((a, b) => a - b);
+    if (sorted.length === 7) return "Every day";
+    const runs: string[] = [];
+    for (let i = 0; i < sorted.length;) {
+      let j = i;
+      while (j + 1 < sorted.length && sorted[j + 1] === sorted[j] + 1) j++;
+      runs.push(j - i >= 2 ? `${WEEK[sorted[i]]}–${WEEK[sorted[j]]}` : sorted.slice(i, j + 1).map((d) => WEEK[d]).join(", "));
+      i = j + 1;
+    }
+    return runs.join(", ");
+  };
+  return [...groups.entries()].map(([range, days]) => `${dayText(days)} ${range}`).join(" and ");
+}

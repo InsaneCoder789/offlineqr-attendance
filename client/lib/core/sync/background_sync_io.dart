@@ -6,8 +6,7 @@ import '../network/api_config.dart';
 import 'attendance_proof_sync_service.dart';
 
 const _syncTask = 'attendance-proof-sync';
-const _periodicSyncName =
-    'com.offlineqr.attendance.sync.periodic';
+const _periodicSyncName = 'com.offlineqr.attendance.sync.periodic';
 
 @pragma('vm:entry-point')
 void attendanceSyncDispatcher() {

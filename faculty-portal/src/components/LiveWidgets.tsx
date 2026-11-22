@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { QR_EPOCH_SECONDS } from "@/protocol";
-import styles from "./ops.module.css";
+import styles from "./faculty/faculty-silk.module.css";
 
-/** Glowing progress ring. `value` and `max` are plain numbers; the arc is drawn with pathLength=100. */
-export function ProgressRing({ value, max, size = 120, stroke = 10, tone = "ok", children, label }: {
+/** Thin static progress ring. `value` and `max` are plain numbers; the arc is drawn with pathLength=100. */
+export function ProgressRing({ value, max, size = 120, stroke = 6, tone = "ok", children, label }: {
   value: number;
   max: number;
   size?: number;
@@ -20,15 +20,15 @@ export function ProgressRing({ value, max, size = 120, stroke = 10, tone = "ok",
     <div className={styles.ring} data-tone={tone} style={{ width: size, height: size }} role={label ? "img" : undefined} aria-label={label}>
       <svg viewBox="0 0 100 100" aria-hidden="true">
         <circle className={styles.ringTrack} cx="50" cy="50" r={radius} strokeWidth={stroke} fill="none" />
-        <circle className={styles.ringArc} cx="50" cy="50" r={radius} strokeWidth={stroke} fill="none" pathLength={100} strokeDasharray="100" strokeDashoffset={100 - pct} strokeLinecap="round" transform="rotate(-90 50 50)" />
+        <circle className={styles.ringArc} cx="50" cy="50" r={radius} strokeWidth={stroke} fill="none" pathLength={100} strokeDasharray="100" strokeDashoffset={100 - pct} strokeLinecap="butt" transform="rotate(-90 50 50)" />
       </svg>
       <div className={styles.ringCenter}>{children}</div>
     </div>
   );
 }
 
-/** Countdown to the next QR epoch drawn as a draining ring. Ticks itself; the parent never re-renders. */
-export function EpochRing({ startedAt, size = 84 }: { startedAt: string; size?: number }) {
+/** Countdown to the next QR epoch drawn as a thin draining ring (no glow; still under reduced motion). Ticks itself; the parent never re-renders. */
+export function EpochRing({ startedAt, size = 48 }: { startedAt: string; size?: number }) {
   const [state, setState] = useState<{ seconds: string; elapsed: number; sync: number }>({ seconds: "--", elapsed: 0, sync: 0 });
   useEffect(() => {
     const origin = new Date(startedAt).getTime();
@@ -53,8 +53,8 @@ export function EpochRing({ startedAt, size = 84 }: { startedAt: string; size?: 
   return (
     <div className={styles.epoch} style={{ width: size, height: size }} role="timer" aria-label={`Next code in ${state.seconds} seconds`}>
       <svg viewBox="0 0 100 100" aria-hidden="true">
-        <circle className={styles.ringTrack} cx="50" cy="50" r="44" strokeWidth="7" fill="none" />
-        <circle key={state.sync} className={styles.epochArc} cx="50" cy="50" r="44" strokeWidth="7" fill="none" pathLength={100} strokeDasharray="100" strokeLinecap="round" transform="rotate(-90 50 50)" style={{ animationDuration: `${QR_EPOCH_SECONDS}s`, animationDelay: `-${state.elapsed}s` }} />
+        <circle className={styles.ringTrack} cx="50" cy="50" r="46" strokeWidth="4" fill="none" />
+        <circle key={state.sync} className={styles.epochArc} cx="50" cy="50" r="46" strokeWidth="4" fill="none" pathLength={100} strokeDasharray="100" strokeLinecap="round" transform="rotate(-90 50 50)" style={{ animationDuration: `${QR_EPOCH_SECONDS}s`, animationDelay: `-${state.elapsed}s` }} />
       </svg>
       <span className={styles.epochNumber} aria-hidden="true">{state.seconds}</span>
     </div>

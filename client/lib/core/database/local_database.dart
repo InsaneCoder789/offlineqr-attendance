@@ -207,6 +207,7 @@ class AttendanceLogEntry {
     required this.syncState,
     required this.attemptCount,
     required this.lastErrorCode,
+    this.nextAttemptAt,
   });
 
   final String proofId;
@@ -219,6 +220,9 @@ class AttendanceLogEntry {
   final String syncState;
   final int attemptCount;
   final String? lastErrorCode;
+
+  /// When the outbox will retry next (UTC ISO); null when not scheduled.
+  final String? nextAttemptAt;
 
   bool get hasDiscrepancy =>
       syncState == 'SERVER_REJECTED' || syncState == 'CONFLICT_REVIEW';
@@ -619,7 +623,28 @@ class LocalAttendanceDatabase {
         .toList();
   }
 
-  List<AttendanceLogEntry> getRecentAttendanceLog({int limit = 8}) {
+  List<AttendanceLogEntry> getRecentAttendanceLog({int limit = 8}) =>
+      _attendanceLog(limit: limit);
+
+  /// Every scan that has not been accepted by the server yet (waiting,
+  /// uploading, retrying, needs review), oldest first.
+  List<AttendanceLogEntry> getUploadQueue({int limit = 200}) =>
+      _attendanceLog(limit: limit, unsyncedOnly: true);
+
+  /// Server time of the last successful bootstrap sync, or null.
+  DateTime? lastSuccessfulSyncAt() {
+    try {
+      final rows = _db.select(
+          "SELECT server_time FROM sync_metadata WHERE scope = 'bootstrap'");
+      if (rows.isEmpty) return null;
+      return DateTime.tryParse(rows.first['server_time'] as String);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  List<AttendanceLogEntry> _attendanceLog(
+      {required int limit, bool unsyncedOnly = false}) {
     final rows = _db.select(
       '''
       SELECT apl.proof_id,
@@ -627,11 +652,12 @@ class LocalAttendanceDatabase {
              c.code AS course_code,
              c.name AS course_name,
              sec.code AS section_code,
-             COALESCE(ar.recorded_at, apl.created_at) AS recorded_at,
+             ${unsyncedOnly ? 'apl.created_at' : 'COALESCE(ar.recorded_at, apl.created_at)'} AS recorded_at,
              ac.claim_state,
              COALESCE(apo.state, apl.technical_state) AS sync_state,
              COALESCE(apo.attempt_count, 0) AS attempt_count,
-             apo.last_error_code
+             apo.last_error_code,
+             apo.next_attempt_at
       FROM attendance_proofs_local apl
       LEFT JOIN attendance_claims ac ON ac.claim_id = apl.claim_id
       LEFT JOIN attendance_proof_outbox apo ON apo.proof_id = apl.proof_id
@@ -642,7 +668,8 @@ class LocalAttendanceDatabase {
       LEFT JOIN attendance_records ar
         ON ar.attendance_session_id = apl.session_id
        AND ar.student_id = apl.student_id
-      ORDER BY COALESCE(ar.recorded_at, apl.created_at) DESC
+      ${unsyncedOnly ? "WHERE COALESCE(apo.state, apl.technical_state) <> 'SERVER_ACCEPTED'" : ''}
+      ORDER BY ${unsyncedOnly ? 'apl.created_at ASC' : 'COALESCE(ar.recorded_at, apl.created_at) DESC'}
       LIMIT ?
       ''',
       [limit],
@@ -660,6 +687,7 @@ class LocalAttendanceDatabase {
             syncState: row['sync_state'] as String? ?? 'LOCAL_CAPTURED',
             attemptCount: row['attempt_count'] as int? ?? 0,
             lastErrorCode: row['last_error_code'] as String?,
+            nextAttemptAt: row['next_attempt_at'] as String?,
           ),
         )
         .toList();
@@ -1503,5 +1531,6 @@ class LocalAttendanceDatabase {
 
 Future<bool> localDatabaseFileExists() async {
   final directory = await getApplicationSupportDirectory();
-  return File(p.join(directory.path, 'offlineqr_attendance_goal02.sqlite')).exists();
+  return File(p.join(directory.path, 'offlineqr_attendance_goal02.sqlite'))
+      .exists();
 }

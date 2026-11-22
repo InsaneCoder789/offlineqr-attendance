@@ -18,6 +18,9 @@ class AttendanceProofSyncReport {
     required this.retryPending,
     required this.rejected,
     required this.repaired,
+    this.networkUnavailable = false,
+    this.serverError = false,
+    this.retryAfter,
   });
 
   final int submitted;
@@ -25,6 +28,19 @@ class AttendanceProofSyncReport {
   final int retryPending;
   final int rejected;
   final int repaired;
+
+  /// The request never got a usable answer: offline, timeout, airplane mode
+  /// mid-batch, or a captive portal returning HTML instead of JSON.
+  final bool networkUnavailable;
+
+  /// The service answered with a 5xx.
+  final bool serverError;
+
+  /// Server-requested minimum wait (HTTP 429 Retry-After).
+  final Duration? retryAfter;
+
+  /// True when the service itself was reached and answered sensibly.
+  bool get reachedServer => !networkUnavailable;
 
   bool get hasFailures => retryPending > 0 || rejected > 0;
 }
@@ -83,12 +99,14 @@ class AttendanceProofSyncService {
           )
           .timeout(apiRequestTimeout);
       if (response.statusCode < 200 || response.statusCode >= 300) {
+        final retryAfter = response.statusCode == 429
+            ? _parseRetryAfter(response.headers['retry-after'])
+            : null;
+        final portal = _looksLikeCaptivePortal(response);
         _markBatchRetry(
           entries,
-          'HTTP_${response.statusCode}',
-          minDelay: response.statusCode == 429
-              ? _parseRetryAfter(response.headers['retry-after'])
-              : null,
+          portal ? 'CAPTIVE_PORTAL' : 'HTTP_${response.statusCode}',
+          minDelay: retryAfter,
         );
         return AttendanceProofSyncReport(
           submitted: entries.length,
@@ -96,6 +114,22 @@ class AttendanceProofSyncService {
           retryPending: entries.length,
           rejected: 0,
           repaired: repaired,
+          networkUnavailable: portal,
+          serverError: !portal && response.statusCode >= 500,
+          retryAfter: retryAfter,
+        );
+      }
+      if (_looksLikeCaptivePortal(response)) {
+        // Wi-Fi sign-in pages answer 200 with HTML. That is "offline", not a
+        // server fault, and the signed proofs stay untouched in the outbox.
+        _markBatchRetry(entries, 'CAPTIVE_PORTAL');
+        return AttendanceProofSyncReport(
+          submitted: entries.length,
+          accepted: 0,
+          retryPending: entries.length,
+          rejected: 0,
+          repaired: repaired,
+          networkUnavailable: true,
         );
       }
       final body = jsonDecode(response.body);
@@ -203,12 +237,20 @@ class AttendanceProofSyncService {
         retryPending: entries.length,
         rejected: 0,
         repaired: repaired,
+        networkUnavailable: true,
       );
     } finally {
       if (_client == null) {
         client.close();
       }
     }
+  }
+
+  bool _looksLikeCaptivePortal(http.Response response) {
+    final type = (response.headers['content-type'] ?? '').toLowerCase();
+    if (type.contains('text/html')) return true;
+    final head = response.body.trimLeft();
+    return head.startsWith('<') && !type.contains('json');
   }
 
   Future<int> _repairRejectedProofs() async {

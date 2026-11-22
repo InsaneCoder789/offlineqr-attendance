@@ -14,9 +14,12 @@ Future<void> main() async {
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-      systemNavigationBarColor: Color(0xFF111915),
-      systemNavigationBarIconBrightness: Brightness.light,
+      statusBarIconBrightness: Brightness.dark,
+      statusBarBrightness: Brightness.light,
+      // Matches the pearl silk ground.
+      systemNavigationBarColor: Color(0xFFF1F5F1),
+      systemNavigationBarDividerColor: Color(0xFFF1F5F1),
+      systemNavigationBarIconBrightness: Brightness.dark,
     ),
   );
   runApp(const AttendanceApp());

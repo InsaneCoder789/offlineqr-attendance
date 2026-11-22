@@ -5,6 +5,8 @@ import 'date_picker_rail.dart';
 import 'date_picker_sheet.dart';
 import 'product_theme.dart';
 import 'responsive.dart';
+import 'silk/silk.dart';
+import 'silk/silk_extra_a.dart';
 
 /// Month/year label row (tappable) with a Today chip and a calendar button,
 /// above a horizontally scrolling [DayRail]. The calendar button opens the
@@ -30,7 +32,7 @@ class DatePickerStrip extends StatelessWidget {
       today: today,
       classCountOf: classCountOf,
     );
-    if (picked != null) onSelected(dayOnly(picked));
+    if (context.mounted && picked != null) onSelected(dayOnly(picked));
   }
 
   @override
@@ -65,11 +67,14 @@ class DatePickerStrip extends StatelessWidget {
                                 label,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.3),
+                                style: text.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: -0.2),
                               ),
                             ),
                             const SizedBox(width: 2),
-                            const Icon(Icons.expand_more_rounded, color: ProductColors.textSecondary),
+                            const Icon(Icons.expand_more_rounded,
+                                color: ProductColors.textSecondary),
                           ],
                         ),
                       ),
@@ -83,15 +88,10 @@ class DatePickerStrip extends StatelessWidget {
                   onTap: () => onSelected(dayOnly(today)),
                 ),
                 const SizedBox(width: ProductSpacing.x1),
-                IconButton.filledTonal(
+                SilkRoundButton(
                   tooltip: 'Open calendar',
-                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                  style: IconButton.styleFrom(
-                    backgroundColor: ProductColors.surfaceElevated,
-                    foregroundColor: ProductColors.brandPrimary,
-                  ),
+                  icon: Icons.calendar_month_rounded,
                   onPressed: () => _openCalendar(context),
-                  icon: const Icon(Icons.calendar_month_rounded),
                 ),
               ],
             ),
@@ -110,7 +110,8 @@ class DatePickerStrip extends StatelessWidget {
 }
 
 class _TodayChip extends StatelessWidget {
-  const _TodayChip({required this.iconOnly, required this.current, required this.onTap});
+  const _TodayChip(
+      {required this.iconOnly, required this.current, required this.onTap});
 
   final bool iconOnly;
   final bool current;
@@ -118,7 +119,8 @@ class _TodayChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = current ? ProductColors.textMuted : ProductColors.brandPrimary;
+    final color =
+        current ? ProductColors.textMuted : ProductColors.brandPrimaryStrong;
     return Semantics(
       button: true,
       enabled: !current,
@@ -136,11 +138,16 @@ class _TodayChip extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(99),
-                  color: current ? Colors.transparent : ProductColors.brandPrimary.withValues(alpha: 0.12),
-                  border: Border.all(color: color.withValues(alpha: current ? 0.4 : 0.7)),
+                  color:
+                      current ? Colors.white : ProductColors.brandPrimarySoft,
+                  border: Border.all(
+                      color: current
+                          ? SilkPalette.hairline
+                          : ProductColors.brandPrimary.withValues(alpha: 0.30)),
                 ),
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: iconOnly ? 8 : 12, vertical: 7),
+                  padding: EdgeInsets.symmetric(
+                      horizontal: iconOnly ? 8 : 12, vertical: 7),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -152,7 +159,8 @@ class _TodayChip extends StatelessWidget {
                             style: Theme.of(context)
                                 .textTheme
                                 .labelLarge
-                                ?.copyWith(color: color, fontWeight: FontWeight.w800)),
+                                ?.copyWith(
+                                    color: color, fontWeight: FontWeight.w700)),
                       ],
                     ],
                   ),

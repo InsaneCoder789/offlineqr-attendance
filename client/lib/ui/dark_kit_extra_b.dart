@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'dark_kit.dart';
 import 'product_theme.dart';
+import 'silk/silk.dart';
 
-/// Extra shared primitives for the bold dark language (set B).
+/// Extra shared primitives (set B), in the Midnight Silk language.
 
 /// Subtle fade + slide-in. Disabled when animations are disabled.
 class FadeSlideIn extends StatelessWidget {
@@ -30,7 +31,8 @@ class FadeSlideIn extends StatelessWidget {
       child: child,
       builder: (context, t, child) => Opacity(
         opacity: t,
-        child: Transform.translate(offset: Offset(0, (1 - t) * offset), child: child),
+        child: Transform.translate(
+            offset: Offset(0, (1 - t) * offset), child: child),
       ),
     );
   }
@@ -54,25 +56,50 @@ class IconChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = color ?? ProductColors.brandPrimary;
+    final tinted = SilkPalette.tint(c, 0.14);
+    final fg = filled
+        ? SilkPalette.labelOn(c)
+        : SilkPalette.inkOn(c, background: tinted);
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: filled ? c : c.withValues(alpha: 0.14),
+        color: filled ? null : tinted,
+        gradient: filled
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color.lerp(c, Colors.white, 0.12)!,
+                  c,
+                  Color.lerp(c, SilkPalette.ink, 0.18)!
+                ],
+              )
+            : null,
         borderRadius: BorderRadius.circular(size * 0.32),
-        border: filled ? null : Border.all(color: c.withValues(alpha: 0.28)),
+        border: filled ? null : Border.all(color: c.withValues(alpha: 0.12)),
         boxShadow: filled
-            ? [BoxShadow(color: c.withValues(alpha: 0.4), blurRadius: 18, spreadRadius: -4)]
+            ? [
+                BoxShadow(
+                    color: c.withValues(alpha: 0.26),
+                    blurRadius: 18,
+                    offset: const Offset(0, 6),
+                    spreadRadius: -6)
+              ]
             : null,
       ),
-      child: Icon(icon, size: size * 0.5, color: filled ? ProductColors.onBrand : c),
+      child: Icon(icon, size: size * 0.5, color: fg),
     );
   }
 }
 
 /// Soft radial green glow placed behind content (decorative, non-interactive).
 class AmbientGlow extends StatelessWidget {
-  const AmbientGlow({super.key, this.color, this.alignment = Alignment.topCenter, this.opacity = 0.22});
+  const AmbientGlow(
+      {super.key,
+      this.color,
+      this.alignment = Alignment.topCenter,
+      this.opacity = 0.22});
 
   final Color? color;
   final Alignment alignment;
@@ -87,7 +114,11 @@ class AmbientGlow extends StatelessWidget {
           gradient: RadialGradient(
             center: alignment,
             radius: 0.9,
-            colors: [c.withValues(alpha: opacity), c.withValues(alpha: 0)],
+            // Light ground: a soft tinted bloom, not a neon glow.
+            colors: [
+              c.withValues(alpha: opacity * 0.45),
+              c.withValues(alpha: 0)
+            ],
           ),
         ),
         child: const SizedBox.expand(),
@@ -113,9 +144,9 @@ class GlowMark extends StatelessWidget {
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: ProductColors.brandPrimary.withValues(alpha: 0.35),
+            color: ProductColors.brandPrimary.withValues(alpha: 0.16),
             blurRadius: size * 0.7,
-            spreadRadius: size * 0.05,
+            offset: Offset(0, size * 0.08),
           ),
         ],
       ),
@@ -173,16 +204,18 @@ class StepTimeline extends StatelessWidget {
                       width: 36,
                       child: Column(
                         children: [
-                          _StepMarker(index: i + 1, progress: steps[i].progress),
+                          _StepMarker(
+                              index: i + 1, progress: steps[i].progress),
                           if (i < steps.length - 1)
                             Expanded(
                               child: Container(
                                 width: 2,
                                 margin: const EdgeInsets.symmetric(vertical: 4),
-                                color: steps[i].progress == StepProgress.complete
-                                    ? ProductColors.brandPrimary
-                                        .withValues(alpha: 0.5)
-                                    : Colors.white.withValues(alpha: 0.10),
+                                color:
+                                    steps[i].progress == StepProgress.complete
+                                        ? ProductColors.brandPrimary
+                                            .withValues(alpha: 0.5)
+                                        : SilkPalette.track,
                               ),
                             ),
                         ],
@@ -192,7 +225,8 @@ class StepTimeline extends StatelessWidget {
                     Expanded(
                       child: Padding(
                         padding: EdgeInsets.only(
-                            bottom: i < steps.length - 1 ? ProductSpacing.x4 : 0),
+                            bottom:
+                                i < steps.length - 1 ? ProductSpacing.x4 : 0),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -250,7 +284,8 @@ class _StepMarker extends StatelessWidget {
     final (Color c, Widget child, bool filled) = switch (progress) {
       StepProgress.complete => (
           ProductColors.brandPrimary,
-          const Icon(Icons.check_rounded, size: 20, color: ProductColors.onBrand),
+          const Icon(Icons.check_rounded,
+              size: 20, color: ProductColors.onBrand),
           true
         ),
       StepProgress.blocked => (
@@ -283,10 +318,15 @@ class _StepMarker extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        color: filled ? c : c.withValues(alpha: 0.14),
-        border: Border.all(color: c.withValues(alpha: filled ? 0 : 0.45)),
+        color: filled ? c : SilkPalette.tint(c, 0.10),
+        border: Border.all(color: c.withValues(alpha: filled ? 0 : 0.35)),
         boxShadow: progress == StepProgress.current
-            ? [BoxShadow(color: c.withValues(alpha: 0.3), blurRadius: 14, spreadRadius: -4)]
+            ? [
+                BoxShadow(
+                    color: c.withValues(alpha: 0.2),
+                    blurRadius: 14,
+                    spreadRadius: -4)
+              ]
             : null,
       ),
       child: child,
@@ -344,9 +384,7 @@ class PasswordStrengthMeter extends StatelessWidget {
                   height: 6,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(3),
-                    color: i < strength
-                        ? color
-                        : Colors.white.withValues(alpha: 0.10),
+                    color: i < strength ? color : SilkPalette.track,
                   ),
                 ),
               ),

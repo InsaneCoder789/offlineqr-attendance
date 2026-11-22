@@ -5,6 +5,7 @@ import 'dark_kit_extra_a.dart';
 import 'date_picker_common.dart';
 import 'product_theme.dart';
 import 'responsive.dart';
+import 'silk/silk.dart';
 
 /// Horizontally scrolling rail of large day chips. The selected day is always
 /// centred and the rail snaps chip by chip. Chips grow with the text scale so
@@ -31,9 +32,9 @@ class DayRail extends StatefulWidget {
   State<DayRail> createState() => _DayRailState();
 }
 
-const double _kGap = 12;
-const double _kChipMinW = 60;
-const double _kChipMinH = 84;
+const double _kGap = 10;
+const double _kChipMinW = 54;
+const double _kChipMinH = 76;
 
 class _DayRailState extends State<DayRail> {
   late DateTime _first;
@@ -68,7 +69,10 @@ class _DayRailState extends State<DayRail> {
 
   ({double w, double h}) _chipSize(double s) {
     final c = s.clamp(1.0, 1.6);
-    return (w: _kChipMinW * (1 + (c - 1) * 0.45), h: _kChipMinH * (1 + (c - 1) * 0.6));
+    return (
+      w: _kChipMinW * (1 + (c - 1) * 0.45),
+      h: _kChipMinH * (1 + (c - 1) * 0.6)
+    );
   }
 
   @override
@@ -78,7 +82,8 @@ class _DayRailState extends State<DayRail> {
     final extent = size.w + _kGap;
     if (_controller == null) {
       _extent = extent;
-      _controller = ScrollController(initialScrollOffset: _indexOf(widget.selected) * extent);
+      _controller = ScrollController(
+          initialScrollOffset: _indexOf(widget.selected) * extent);
     } else if (extent != _extent) {
       _extent = extent;
       _jumpAfterFrame();
@@ -90,13 +95,18 @@ class _DayRailState extends State<DayRail> {
     super.didUpdateWidget(old);
     final sel = dayOnly(widget.selected);
     final outside = sel.isBefore(_first) || sel.isAfter(_last);
-    if (outside || !sameDay(old.today, widget.today)) {
+    if (outside ||
+        !sameDay(old.today, widget.today) ||
+        old.daysBefore != widget.daysBefore ||
+        old.daysAfter != widget.daysAfter) {
       final before = _first;
       _computeRange();
-      if (!sameDay(before, _first) || outside) _jumpAfterFrame();
-    } else if (!sameDay(old.selected, widget.selected)) {
-      _centre(widget.selected);
+      if (!sameDay(before, _first) || outside) {
+        _jumpAfterFrame();
+        return;
+      }
     }
+    if (!sameDay(old.selected, widget.selected)) _centre(widget.selected);
   }
 
   void _jumpAfterFrame() {
@@ -117,7 +127,9 @@ class _DayRailState extends State<DayRail> {
     if (MediaQuery.disableAnimationsOf(context)) {
       c.jumpTo(target);
     } else {
-      c.animateTo(target, duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
+      c.animateTo(target,
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic);
     }
   }
 
@@ -142,11 +154,17 @@ class _DayRailState extends State<DayRail> {
           child: SizedBox(
             height: size.h + 12,
             child: LayoutBuilder(builder: (context, box) {
-              final pad = ((box.maxWidth - _extent) / 2).clamp(0.0, double.infinity);
+              final pad =
+                  ((box.maxWidth - _extent) / 2).clamp(0.0, double.infinity);
               return ShaderMask(
                 blendMode: BlendMode.dstIn,
                 shaderCallback: (rect) => const LinearGradient(
-                  colors: [Color(0x00FFFFFF), Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0x00FFFFFF)],
+                  colors: [
+                    Color(0x00FFFFFF),
+                    Color(0xFFFFFFFF),
+                    Color(0xFFFFFFFF),
+                    Color(0x00FFFFFF)
+                  ],
                   stops: [0, 0.05, 0.95, 1],
                 ).createShader(rect),
                 child: ScrollConfiguration(
@@ -169,7 +187,8 @@ class _DayRailState extends State<DayRail> {
                     itemBuilder: (context, i) {
                       final date = addDays(_first, i);
                       return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: _kGap / 2),
+                        padding:
+                            const EdgeInsets.symmetric(horizontal: _kGap / 2),
                         child: _DayChip(
                           date: date,
                           selected: sameDay(date, sel),
@@ -215,68 +234,135 @@ class _DayChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = selected ? ProductColors.onBrand : ProductColors.textPrimary;
     final sub = selected ? ProductColors.onBrand : ProductColors.textSecondary;
-    final ring = selected
-        ? ProductColors.brandPrimary
-        : (isToday ? ProductColors.brandPrimary : Colors.white.withValues(alpha: 0.07));
+    final radius = BorderRadius.circular(ProductRadius.large);
+    final duration =
+        reduced ? Duration.zero : const Duration(milliseconds: 220);
     return Semantics(
       button: true,
       selected: selected,
       excludeSemantics: true,
       label: dayLabel(date, classes: classes, today: isToday),
       onTap: onTap,
-      child: Material(
-        color: selected ? ProductColors.brandPrimary : ProductColors.surface,
-        animationDuration: reduced ? Duration.zero : const Duration(milliseconds: 200),
-        elevation: selected ? 6 : 0,
-        shadowColor: ProductColors.brandPrimary,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
-          side: BorderSide(color: ring, width: isToday && !selected ? 1.6 : 1),
+      child: AnimatedContainer(
+        duration: duration,
+        curve: Curves.easeOutCubic,
+        foregroundDecoration: BoxDecoration(
+          borderRadius: radius,
+          border: Border.all(
+            color: selected
+                ? Colors.transparent
+                : isToday
+                    ? ProductColors.brandPrimary
+                    : SilkPalette.hairline,
+            width: isToday && !selected ? 1.6 : 1,
+          ),
         ),
-        child: InkWell(
-          onTap: onTap,
-          onFocusChange: (focused) {
-            if (focused) onFocus();
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: ProductSpacing.x2, horizontal: 4),
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      kWeekdayNames[date.weekday - 1].substring(0, 3).toUpperCase(),
-                      maxLines: 1,
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 0.8, color: sub),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '${date.day}',
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: 26,
-                        height: 1.1,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
-                        color: fg,
-                        fontFeatures: tabularFigures,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: classes > 0
-                            ? (selected ? ProductColors.onBrand : ProductColors.brandPrimary)
-                            : Colors.transparent,
-                      ),
-                    ),
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          gradient: selected
+              ? const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    SilkPalette.jadeLight,
+                    SilkPalette.jade,
+                    SilkPalette.jadeDeep
                   ],
+                  stops: [0, 0.55, 1],
+                )
+              : LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Colors.white,
+                    Colors.white,
+                    SilkPalette.tint(ProductColors.brandPrimary, 0.035),
+                  ],
+                  stops: const [0, 0.45, 1],
+                ),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                      color: ProductColors.brandPrimary.withValues(alpha: 0.30),
+                      blurRadius: 22,
+                      offset: const Offset(0, 10),
+                      spreadRadius: -8)
+                ]
+              : const [
+                  BoxShadow(
+                      color: Color(0x0F143A28),
+                      blurRadius: 14,
+                      offset: Offset(0, 5),
+                      spreadRadius: -4),
+                ],
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: onTap,
+            splashColor: ProductColors.brandPrimary.withValues(alpha: 0.12),
+            onFocusChange: (focused) {
+              if (focused) onFocus();
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                  vertical: ProductSpacing.x2, horizontal: 4),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        kWeekdayNames[date.weekday - 1]
+                            .substring(0, 3)
+                            .toUpperCase(),
+                        maxLines: 1,
+                        style: TextStyle(
+                            fontSize: 12,
+                            fontWeight:
+                                selected ? FontWeight.w700 : FontWeight.w500,
+                            letterSpacing: 0.6,
+                            color: sub),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${date.day}',
+                        maxLines: 1,
+                        style: TextStyle(
+                          fontSize: 21,
+                          height: 1.15,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.3,
+                          color: fg,
+                          fontFeatures: tabularFigures,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        width: 5,
+                        height: 5,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: classes > 0
+                              ? (selected
+                                  ? ProductColors.onBrand
+                                  : ProductColors.brandPrimary)
+                              : Colors.transparent,
+                          boxShadow: classes > 0 && !selected
+                              ? [
+                                  BoxShadow(
+                                      color: ProductColors.brandPrimary
+                                          .withValues(alpha: 0.25),
+                                      blurRadius: 4,
+                                      spreadRadius: 1)
+                                ]
+                              : null,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -304,11 +390,13 @@ class _SnapPhysics extends ScrollPhysics {
     } else if (velocity > toleranceFor(m).velocity) {
       item += 0.5;
     }
-    return (item.roundToDouble() * extent).clamp(m.minScrollExtent, m.maxScrollExtent);
+    return (item.roundToDouble() * extent)
+        .clamp(m.minScrollExtent, m.maxScrollExtent);
   }
 
   @override
-  Simulation? createBallisticSimulation(ScrollMetrics position, double velocity) {
+  Simulation? createBallisticSimulation(
+      ScrollMetrics position, double velocity) {
     if ((velocity <= 0 && position.pixels <= position.minScrollExtent) ||
         (velocity >= 0 && position.pixels >= position.maxScrollExtent)) {
       return super.createBallisticSimulation(position, velocity);

@@ -7,10 +7,8 @@ import { createQrPayload, epochFor, QR_EPOCH_SECONDS } from "@/protocol";
 import { usePortalData } from "./FacultyPortalProvider";
 import { usePortalUiActions } from "./PortalUiState";
 import { EpochRing } from "./LiveWidgets";
-import { Button } from "./ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
-import live from "./attendance.module.css";
-import styles from "./ops.module.css";
+import styles from "./faculty/faculty-silk.module.css";
 import type { FacultySession } from "../api";
 
 /** Draws the QR only when the epoch changes (every QR_EPOCH_SECONDS), not on every clock tick. */
@@ -69,7 +67,7 @@ export const QrPanel = memo(function QrPanel({ projector = false }: { projector?
   const [showClose, setShowClose] = useState(false);
   const closing = useRef(false);
   const qrState = useQrCanvas(canvasRef, session?.authorization, session?.started_at, projector ? 1024 : 600);
-  const qrMessage = qrState === "failed" ? "Could not generate QR. Retrying automatically." : qrState === "unavailable" ? "QR signing is unavailable for this session." : "Preparing QR…";
+  const qrMessage = qrState === "failed" ? "Could not generate the QR code. Retrying automatically." : qrState === "unavailable" ? "QR signing is unavailable for this session." : "Preparing the QR code";
   const qrNotice = qrState !== "ready" && <p role={qrState === "loading" ? "status" : "alert"}>{qrMessage}</p>;
 
   // Projector: Esc exits; try real fullscreen, and leave projector mode if the browser leaves fullscreen.
@@ -94,49 +92,52 @@ export const QrPanel = memo(function QrPanel({ projector = false }: { projector?
   if (!session) return null;
   if (projector) {
     return (
-      <main className={live.projector} aria-label="Projector mode">
-        <header className={live.projectorHead}>
+      <main className={styles.projector} aria-label="Projector mode">
+        <header className={styles.projectorHead}>
           <div>
-            <p className={live.kicker}>{session.course_code} · {session.section_code}</p>
+            <p className={styles.muted} style={{ margin: 0, fontWeight: 650 }}>{session.course_code}, section {session.section_code}</p>
             <h1>{session.course_name}</h1>
           </div>
-          <Button variant="outline" size="sm" onClick={() => setProjectorMode(false)}><Minimize2 aria-hidden="true" />Exit<span className="hidden sm:inline"> (Esc)</span></Button>
+          <button type="button" className={styles.btn} onClick={() => setProjectorMode(false)}><Minimize2 aria-hidden="true" />Exit projector</button>
         </header>
-        <div className={live.projectorCode}>
+        <div className={styles.projectorCode}>
           {qrNotice}
           <canvas ref={canvasRef} role="img" className={styles.qrCanvas} style={{ visibility: qrState === "ready" ? "visible" : "hidden" }} aria-label="Dynamic attendance QR code, refreshes every 5 seconds" />
         </div>
-        <div className={live.projectorCaption}>
-          {qrState === "ready" && <EpochRing startedAt={session.started_at} size={52} />}
-          <p>Scan with the attendance app.</p>
+        <div className={styles.projectorCaption}>
+          {qrState === "ready" && <EpochRing startedAt={session.started_at} size={44} />}
+          <p>Scan with the attendance app. Press Esc to exit.</p>
         </div>
       </main>
     );
   }
 
   return (
-    <section className={live.scan} aria-labelledby="scan-heading">
-      <h3 id="scan-heading">Classroom QR</h3>
-      <div className={live.canvasFrame}>
+    <section className={`${styles.card} ${styles.qrCard}`} aria-labelledby="scan-heading">
+      <div>
+        <h2 id="scan-heading" className={styles.cardTitle}>Classroom QR code</h2>
+        <p className={styles.cardNote}>Show this on the classroom screen.</p>
+      </div>
+      <div className={styles.qrFrame}>
         {qrNotice}
         <canvas ref={canvasRef} role="img" className={styles.qrCanvas} style={{ visibility: qrState === "ready" ? "visible" : "hidden" }} aria-label="Dynamic attendance QR code, refreshes every 5 seconds" />
       </div>
-      <div className={styles.qrTimerRow}>
-        {qrState === "ready" && <EpochRing startedAt={session.started_at} size={56} />}
-        <p className={styles.qrNote}>{online ? "Students scan with the attendance app. A new code appears every five seconds." : "Offline. Students can save scans on their phones and submit them when they reconnect."}</p>
+      <div className={styles.qrTimer}>
+        {qrState === "ready" && <EpochRing startedAt={session.started_at} size={44} />}
+        <p>{online ? "A new code appears every five seconds. Students scan it with the attendance app." : "You are offline. Students can save scans on their phones and submit them when they reconnect."}</p>
       </div>
-      <div className={live.controls}>
-        <Button variant="outline" disabled={qrState !== "ready"} onClick={() => setProjectorMode(true)}><Maximize2 aria-hidden="true" />Projector mode</Button>
+      <div className={styles.qrControls}>
+        <button type="button" className={styles.btn} disabled={qrState !== "ready"} onClick={() => setProjectorMode(true)}><Maximize2 aria-hidden="true" />Projector mode</button>
         <Dialog open={showClose} onOpenChange={(open) => { if (!closing.current) setShowClose(open); }}>
-          <DialogTrigger disabled={loading} render={<Button variant="destructive" />}><Square aria-hidden="true" />End attendance</DialogTrigger>
-          <DialogContent showCloseButton={false}>
+          <DialogTrigger disabled={loading} render={<button type="button" className={styles.btnDanger} />}><Square aria-hidden="true" />End attendance</DialogTrigger>
+          <DialogContent showCloseButton={false} className={styles.tokens}>
             <DialogHeader>
               <DialogTitle>End attendance?</DialogTitle>
-              <DialogDescription>The classroom QR will stop rotating. Students can still submit eligible scans captured before the session ended.</DialogDescription>
+              <DialogDescription>The classroom QR code stops rotating. Students can still submit eligible scans captured before the session ended.</DialogDescription>
             </DialogHeader>
             <DialogFooter>
-              <DialogClose disabled={loading} render={<Button variant="outline" />}>Keep session open</DialogClose>
-              <Button variant="destructive" disabled={loading} onClick={async () => {
+              <DialogClose disabled={loading} render={<button type="button" className={styles.btn} />}>Keep session open</DialogClose>
+              <button type="button" className={styles.btnDanger} disabled={loading} onClick={async () => {
                 if (closing.current) return;
                 closing.current = true;
                 try {
@@ -145,7 +146,7 @@ export const QrPanel = memo(function QrPanel({ projector = false }: { projector?
                 } finally {
                   closing.current = false;
                 }
-              }}>{loading ? "Ending…" : "End session"}</Button>
+              }}>{loading ? "Ending" : "End session"}</button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

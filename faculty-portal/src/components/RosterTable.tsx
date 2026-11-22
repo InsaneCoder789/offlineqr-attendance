@@ -6,10 +6,10 @@ import { rosterStatus } from "@/lib/format";
 import { usePortalData } from "./FacultyPortalProvider";
 import { usePortalUiActions, useRosterFilters } from "./PortalUiState";
 import { useMinWidth } from "./PortalUI";
-import { Button } from "./ui/button";
 import { initials, useChunked } from "./LiveWidgets";
-import { StatePanel } from "./StatePanel";
-import styles from "./ops.module.css";
+import { Drawer } from "./faculty/Drawer";
+import { useState } from "react";
+import { Pill, silk as styles, SkeletonRows, StateBlock } from "./faculty/FacultyKit";
 
 const CHUNK = 60;
 
@@ -17,16 +17,11 @@ function StatusPill({ student }: { student: RosterStudent }) {
   const status = rosterStatus(student);
   const attested = student.attendance_method === "FACULTY_ATTESTATION" && student.attendance_status === "PRESENT";
   const Icon = attested ? ShieldCheck : status.tone === "success" ? CheckCircle2 : status.tone === "warning" ? Clock3 : CircleDashed;
-  return <span className={styles.pill} data-tone={status.tone === "success" ? "ok" : status.tone === "warning" ? "warn" : status.tone === "error" ? "bad" : undefined}><Icon aria-hidden="true" />{status.label}</span>;
+  return <Pill tone={status.tone === "success" ? "good" : status.tone === "warning" ? "warn" : status.tone === "error" ? "bad" : "neutral"} icon={Icon}>{status.label}</Pill>;
 }
 
 function RosterSkeleton() {
-  return (
-    <div role="status" aria-busy="true" style={{ display: "grid", gap: "0.6rem", padding: "0.9rem" }}>
-      <span className="sr-only">Loading roster</span>
-      {Array.from({ length: 6 }, (_, index) => <div key={index} className={styles.skel} style={{ height: "3.2rem" }} />)}
-    </div>
-  );
+  return <SkeletonRows rows={6} height="3.25rem" label="Loading roster" />;
 }
 
 export function RosterTable({ attestedOnly = false }: { attestedOnly?: boolean }) {
@@ -34,6 +29,7 @@ export function RosterTable({ attestedOnly = false }: { attestedOnly?: boolean }
   const wide = useMinWidth(1280);
   const { rosterFilter, rosterQuery } = useRosterFilters();
   const { setConfirmStudent } = usePortalUiActions();
+  const [detailId, setDetailId] = useState<string | null>(null);
   const normalizedQuery = rosterQuery.trim().toLowerCase();
   const filtered = roster.filter((student) => {
     const isPresent = student.attendance_status === "PRESENT";
@@ -45,8 +41,8 @@ export function RosterTable({ attestedOnly = false }: { attestedOnly?: boolean }
   const { count, hasMore, sentinelRef, more } = useChunked(filtered.length, CHUNK, `${rosterFilter}|${attestedOnly}|${normalizedQuery}`);
 
   if (roster.length === 0 && loading) return <RosterSkeleton />;
-  if (roster.length === 0) return <div style={{ padding: "0.9rem" }}><StatePanel icon={ClipboardList} title="Roster unavailable" text="The enrolled student roster will appear after the session synchronizes." /></div>;
-  if (filtered.length === 0) return <div style={{ padding: "0.9rem" }}><StatePanel icon={UserCheck} title="No matching students" text="Clear the search or change the roster filter." /></div>;
+  if (roster.length === 0) return <StateBlock icon={ClipboardList} title="Roster not available yet" text="The enrolled student roster appears after the session synchronizes." />;
+  if (filtered.length === 0) return <StateBlock icon={UserCheck} title="No matching students" text="Clear the search or change the roster filter." />;
 
   const visible = filtered.slice(0, count);
   const presentTotal = roster.filter((student) => student.attendance_status === "PRESENT").length;
@@ -63,30 +59,30 @@ export function RosterTable({ attestedOnly = false }: { attestedOnly?: boolean }
           {visible.map((student) => {
             const isPresent = student.attendance_status === "PRESENT";
             return (
-              <li key={student.student_id} className={styles.rosterCardItem}>
-                <div className={styles.rosterCardTop}>
-                  <div className={styles.cellStudent}>
+              <li key={student.student_id} className={styles.itemCard}>
+                <div className={styles.itemTop}>
+                  <div className={styles.person}>
                     <span className={styles.avatar} aria-hidden="true">{initials(student.display_name)}</span>
-                    <div style={{ minWidth: 0 }}><strong className={styles.nameCol} style={{ display: "block" }}>{student.display_name}</strong><span className={styles.mono} style={{ color: "var(--muted-foreground)" }}>{student.roll_number}</span></div>
+                    <div><button type="button" className={styles.rowBtn} onClick={() => setDetailId(student.student_id)}>{student.display_name}</button><span className={`${styles.mono} ${styles.muted}`}>{student.roll_number}</span></div>
                   </div>
                   <StatusPill student={student} />
                 </div>
-                {!isPresent && <Button type="button" variant="outline" size="sm" disabled={loading} aria-label={labelFor(student)} onClick={() => attest(student)}>
-                  <Check aria-hidden="true" />Attest
-                </Button>}
+                {!isPresent && <button type="button" className={styles.btn} disabled={loading} aria-label={labelFor(student)} onClick={() => attest(student)}>
+                  <Check aria-hidden="true" />Attest present
+                </button>}
               </li>
             );
           })}
         </ul>
       ) : (
-        <div className={styles.gridWrap} role="region" aria-label="Student roster table" tabIndex={0}>
-          <table className={styles.grid}>
+        <div className={styles.tableWrap} role="region" aria-label="Student roster table" tabIndex={0}>
+          <table className={styles.table}>
             <thead>
               <tr>
                 <th scope="col">Roll number</th>
                 <th scope="col">Student</th>
                 <th scope="col">Status</th>
-                <th scope="col" className={styles.alignRight}>Action</th>
+                <th scope="col" className={styles.right}>Action</th>
               </tr>
             </thead>
             <tbody>
@@ -94,13 +90,13 @@ export function RosterTable({ attestedOnly = false }: { attestedOnly?: boolean }
                 const isPresent = student.attendance_status === "PRESENT";
                 return (
                   <tr key={student.student_id}>
-                    <td className={styles.mono}>{student.roll_number}</td>
-                    <td><div className={styles.cellStudent}><span className={styles.avatar} aria-hidden="true">{initials(student.display_name)}</span><span className={styles.nameCol}>{student.display_name}</span></div></td>
+                    <td className={`${styles.mono} ${styles.num}`} style={{ whiteSpace: "nowrap" }}>{student.roll_number}</td>
+                    <td className={styles.nameCell}><div className={styles.person}><span className={styles.avatar} aria-hidden="true">{initials(student.display_name)}</span><button type="button" className={styles.rowBtn} onClick={() => setDetailId(student.student_id)}>{student.display_name}</button></div></td>
                     <td><StatusPill student={student} /></td>
-                    <td className={styles.alignRight}>
-                      {!isPresent && <Button type="button" variant="outline" size="sm" disabled={loading} aria-label={labelFor(student)} onClick={() => attest(student)}>
+                    <td className={styles.right}>
+                      {!isPresent && <button type="button" className={styles.btn} disabled={loading} aria-label={labelFor(student)} onClick={() => attest(student)}>
                         <Check aria-hidden="true" />Attest
-                      </Button>}
+                      </button>}
                     </td>
                   </tr>
                 );
@@ -112,10 +108,34 @@ export function RosterTable({ attestedOnly = false }: { attestedOnly?: boolean }
       {hasMore ? (
         <>
           <div key={count} ref={sentinelRef} className={styles.sentinel} aria-hidden="true" />
-          <button type="button" className={styles.more} onClick={more}>Show more ({filtered.length - count} remaining)</button>
+          <div className={styles.more}><button type="button" className={styles.btn} onClick={more}>Show {Math.min(CHUNK, filtered.length - count)} more of {filtered.length - count}</button></div>
         </>
       ) : null}
-      <p className={styles.listFoot}>Showing {visible.length} of {filtered.length}{filtered.length !== roster.length ? ` (filtered from ${roster.length})` : ""}</p>
+      {(() => {
+        const student = detailId ? roster.find((item) => item.student_id === detailId) : undefined;
+        const status = student ? rosterStatus(student) : null;
+        return (
+          <Drawer
+            open={Boolean(student)}
+            onClose={() => setDetailId(null)}
+            title={student?.display_name ?? "Student"}
+            description={student ? `Roll number ${student.roll_number}` : undefined}
+            leading={student ? <span className={styles.avatar} aria-hidden="true">{initials(student.display_name)}</span> : undefined}
+            footer={student && student.attendance_status !== "PRESENT" ? (
+              <><button type="button" className={styles.btn} onClick={() => setDetailId(null)}>Close</button><button type="button" className={styles.btnPrimary} disabled={loading} onClick={() => { setDetailId(null); attest(student); }}><Check aria-hidden="true" />Attest present</button></>
+            ) : <button type="button" className={styles.btn} onClick={() => setDetailId(null)}>Close</button>}
+          >
+            {student && status ? (
+              <dl className={styles.facts}>
+                <div className={styles.fact}><dt>Status</dt><dd><StatusPill student={student} /></dd></div>
+                <div className={styles.fact}><dt>Recorded</dt><dd>{student.attendance_status === "PRESENT" ? "Present" : "Not yet"}</dd></div>
+                <div className={styles.fact}><dt>Method</dt><dd>{student.attendance_method === "FACULTY_ATTESTATION" ? "Faculty attestation" : student.attendance_status === "PRESENT" ? "QR scan" : "None yet"}</dd></div>
+              </dl>
+            ) : null}
+          </Drawer>
+        );
+      })()}
+      <p className={styles.foot} style={{ marginTop: "1rem" }}>Showing {visible.length} of {filtered.length}{filtered.length !== roster.length ? ` (filtered from ${roster.length})` : ""}</p>
     </div>
   );
 }
