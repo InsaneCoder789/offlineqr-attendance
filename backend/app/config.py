@@ -89,7 +89,11 @@ def get_settings() -> Settings:
 
 
 def validate_production_settings() -> None:
-    """Fail closed when a production deployment still has demo credentials."""
+    """Fail closed when a non-development deployment still has demo credentials.
+
+    ``APP_ENV=production`` additionally requires OIDC, device attestation and no password sign-in.
+    ``APP_ENV=staging`` keeps the baseline controls but permits password sign-in for pilots.
+    """
     settings = get_settings()
     if settings.development_enabled:
         return
@@ -109,6 +113,10 @@ def validate_production_settings() -> None:
         ZoneInfo(settings.institution_timezone)
     except ZoneInfoNotFoundError as exc:
         raise RuntimeError("INSTITUTION_TIMEZONE must be a valid IANA timezone") from exc
+    if settings.app_env == "staging":
+        # Staging and pilots may use password sign-in and skip device attestation, but keep every
+        # other production control (no dev identity headers, secure cookies, Redis, real signing key).
+        return
     if not settings.oidc_issuer or not settings.oidc_client_id or not settings.oidc_client_secret or not settings.oidc_jwks_url:
         raise RuntimeError("OIDC issuer, client ID, client secret, and JWKS URL are required outside development")
     if not settings.oidc_issuer.startswith("https://"):

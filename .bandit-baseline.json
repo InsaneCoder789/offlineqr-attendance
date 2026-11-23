@@ -1,0 +1,802 @@
+{
+  "errors": [],
+  "generated_at": "2026-11-23T12:17:25Z",
+  "metrics": {
+    "_totals": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 4,
+      "CONFIDENCE.MEDIUM": 13,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 1,
+      "SEVERITY.MEDIUM": 16,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 5466,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/__init__.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 1,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/admin_overview_service.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 4,
+      "CONFIDENCE.MEDIUM": 10,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 14,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 469,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/admin_service.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 156,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/attendance_protocol.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 118,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/attendance_schemas.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 225,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/attendance_service.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 1247,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/config.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 121,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/db.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 30,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/device_attestation.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 49,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/device_crypto.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 73,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/device_schemas.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 130,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/device_service.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 2,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 2,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 794,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/domain.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 48,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/errors.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 26,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/faculty_identity_service.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 177,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/institution_clock.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 15,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/institution_identity.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 10,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/main.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 1,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 1,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 618,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/oidc_service.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 35,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/presence_protocol.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 86,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/redis_service.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 234,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/repositories.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 240,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/schemas.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 217,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/security.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 166,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/student_identity_service.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 145,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "backend/app/ttl_cache.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 36,
+      "nosec": 0,
+      "skipped_tests": 0
+    }
+  },
+  "results": [
+    {
+      "code": "211     sb = \"WHERE s.id IN (SELECT id FROM page)\" if scoped else \"\"\n212     return f\"\"\"\n213 stats AS (\n214     SELECT ar.student_id,\n215            COUNT(*) FILTER (WHERE ar.status = 'PRESENT') AS present,\n216            COUNT(*) FILTER (WHERE ar.status = 'ABSENT') AS absent\n217     FROM attendance_records ar\n218     JOIN attendance_sessions sess ON sess.id = ar.attendance_session_id\n219     WHERE sess.state IN {_FINALIZED_STATES} {sa}\n220     GROUP BY ar.student_id\n221 ),\n222 enrolled AS (\n223     SELECT e.student_id, COUNT(*)::int AS enrolled_courses,\n224            array_agg(DISTINCT sec.code) AS section_codes,\n225            (array_agg(sec.code ORDER BY e.created_at, e.id))[1] AS section_code\n226     FROM enrollments e\n227     JOIN course_offerings co ON co.id = e.course_offering_id\n228     JOIN sections sec ON sec.id = co.section_id\n229     WHERE e.active = true {se}\n230     GROUP BY e.student_id\n231 ),\n232 device AS (\n233     SELECT DISTINCT ON (d.student_id)\n234            d.student_id, d.id, d.status::text AS status, d.platform, d.display_label,\n235            d.key_fingerprint, d.registered_at, d.last_seen_at\n236     FROM device_registrations d\n237     {sd}\n238     ORDER BY d.student_id,\n239              CASE d.status WHEN 'ACTIVE' THEN 0 WHEN 'PENDING' THEN 1 ELSE 2 END,\n240              d.created_at DESC\n241 ),\n242 base AS (\n243     SELECT s.id, s.roll_number, s.display_name, s.institutional_email,\n244            en.section_code, COALESCE(en.section_codes, ARRAY[]::text[]) AS section_codes,\n245            COALESCE(en.enrolled_courses, 0) AS enrolled_courses,\n246            CASE WHEN COALESCE(st.present, 0) + COALESCE(st.absent, 0) = 0 THEN NULL\n247                 ELSE round(100.0 * st.present / (st.present + st.absent), 1)::float END AS attendance_percentage,\n248            dv.id AS device_id, dv.status AS device_status, dv.platform AS device_platform,\n249            dv.display_label AS device_display_label, dv.key_fingerprint AS device_key_fingerprint,\n250            dv.registered_at AS device_registered_at, dv.last_seen_at AS device_last_seen_at,\n251            NULLIF(GREATEST(COALESCE(cred.last_login_at, '-infinity'), COALESCE(dv.last_seen_at, '-infinity')), '-infinity') AS last_seen_at,\n252            COALESCE(cred.must_change_password, false) AS must_change_password,\n253            CASE WHEN cred.locked_until > now() THEN cred.locked_until END AS locked_until\n254     FROM students s\n255     LEFT JOIN enrolled en ON en.student_id = s.id\n256     LEFT JOIN stats st ON st.student_id = s.id\n257     LEFT JOIN device dv ON dv.student_id = s.id\n258     LEFT JOIN student_credentials cred ON cred.student_id = s.id\n259     {sb}\n260 )\n261 \"\"\"\n262 \n",
+      "col_offset": 15,
+      "end_col_offset": 24,
+      "filename": "backend/app/admin_overview_service.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 212,
+      "line_range": [
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222,
+        223,
+        224,
+        225,
+        226,
+        227,
+        228,
+        229,
+        230,
+        231,
+        232,
+        233,
+        234,
+        235,
+        236,
+        237,
+        238,
+        239,
+        240,
+        241,
+        242,
+        243,
+        244,
+        245,
+        246,
+        247,
+        248,
+        249,
+        250,
+        251,
+        252,
+        253,
+        254,
+        255,
+        256,
+        257,
+        258,
+        259,
+        260,
+        261
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "273             conn.execute(\n274                 f\"\"\"\n275                 INSERT INTO student_attendance_summary (student_id, roll_number, present, absent, percentage)\n276                 SELECT st.student_id, s.roll_number, st.present, st.absent, round(100.0 * st.present / (st.present + st.absent), 1)\n277                 FROM (SELECT ar.student_id,\n278                              COUNT(*) FILTER (WHERE ar.status = 'PRESENT') AS present,\n279                              COUNT(*) FILTER (WHERE ar.status = 'ABSENT') AS absent\n280                       FROM attendance_records ar JOIN attendance_sessions sess ON sess.id = ar.attendance_session_id\n281                       WHERE sess.state IN {_FINALIZED_STATES} GROUP BY ar.student_id) st\n282                 JOIN students s ON s.id = st.student_id\n283                 WHERE st.present + st.absent > 0\n284                 ON CONFLICT (student_id) DO UPDATE\n285                 SET roll_number = EXCLUDED.roll_number, present = EXCLUDED.present, absent = EXCLUDED.absent, percentage = EXCLUDED.percentage\n286                 \"\"\")  # upsert, not TRUNCATE: readers keep using the previous summary while it rebuilds\n287             conn.execute(\n",
+      "col_offset": 20,
+      "end_col_offset": 42,
+      "filename": "backend/app/admin_overview_service.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 274,
+      "line_range": [
+        274,
+        275,
+        276,
+        277,
+        278,
+        279,
+        280,
+        281,
+        282,
+        283,
+        284,
+        285,
+        286
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "331         parts.append(own + \"\".join(\n332             f\" AND NOT EXISTS (SELECT 1 FROM device_registrations d WHERE d.student_id = s.id AND d.status::text = '{h}')\" for h in higher))\n333     return \" AND \".join(parts)\n",
+      "col_offset": 14,
+      "end_col_offset": 116,
+      "filename": "backend/app/admin_overview_service.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 332,
+      "line_range": [
+        332
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "346     else:\n347         total = conn.execute(f\"SELECT COUNT(*)::int AS total FROM students s WHERE {where}\", params).fetchone()[\"total\"]\n348     if len(_TOTAL_CACHE) > 256:\n",
+      "col_offset": 31,
+      "end_col_offset": 83,
+      "filename": "backend/app/admin_overview_service.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 347,
+      "line_range": [
+        347
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "374             ranked = [r[\"student_id\"] for r in conn.execute(\n375                 f\"SELECT sm.student_id FROM student_attendance_summary sm JOIN students s ON s.id = sm.student_id WHERE {where} \"\n376                 \"ORDER BY sm.percentage ASC, sm.roll_number ASC LIMIT %(limit)s OFFSET %(offset)s\", params).fetchall()]\n377             if len(ranked) < bounded_limit:\n",
+      "col_offset": 18,
+      "end_col_offset": 120,
+      "filename": "backend/app/admin_overview_service.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 375,
+      "line_range": [
+        375,
+        376
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "378                 ranked_total = conn.execute(\n379                     f\"SELECT COUNT(*)::int AS n FROM student_attendance_summary sm JOIN students s ON s.id = sm.student_id WHERE {where}\", params).fetchone()[\"n\"]\n380                 rest = conn.execute(\n",
+      "col_offset": 22,
+      "end_col_offset": 129,
+      "filename": "backend/app/admin_overview_service.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 379,
+      "line_range": [
+        379
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "380                 rest = conn.execute(\n381                     f\"SELECT s.id FROM students s WHERE {where} AND NOT EXISTS (SELECT 1 FROM student_attendance_summary sm WHERE sm.student_id = s.id) \"\n382                     \"ORDER BY s.roll_number ASC LIMIT %(rest_limit)s OFFSET %(rest_offset)s\",\n383                     {**params, \"rest_limit\": bounded_limit - len(ranked), \"rest_offset\": max(0, bounded_offset - ranked_total)}).fetchall()\n",
+      "col_offset": 22,
+      "end_col_offset": 56,
+      "filename": "backend/app/admin_overview_service.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 381,
+      "line_range": [
+        381,
+        382
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "385             by_id = {r[\"id\"]: r for r in conn.execute(\n386                 \"WITH page AS (SELECT unnest(%(ids)s::uuid[]) AS id), \" + _student_select(True).strip() + \" SELECT s.* FROM base s\", {\"ids\": ranked}).fetchall()}\n387             rows = [by_id[i] for i in ranked if i in by_id]\n",
+      "col_offset": 16,
+      "end_col_offset": 71,
+      "filename": "backend/app/admin_overview_service.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 386,
+      "line_range": [
+        386
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "385             by_id = {r[\"id\"]: r for r in conn.execute(\n386                 \"WITH page AS (SELECT unnest(%(ids)s::uuid[]) AS id), \" + _student_select(True).strip() + \" SELECT s.* FROM base s\", {\"ids\": ranked}).fetchall()}\n387             rows = [by_id[i] for i in ranked if i in by_id]\n",
+      "col_offset": 106,
+      "end_col_offset": 131,
+      "filename": "backend/app/admin_overview_service.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 386,
+      "line_range": [
+        386
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "390             rows = conn.execute(\n391                 f\"WITH page AS (SELECT s.id FROM students s WHERE {where} ORDER BY {order} LIMIT %(limit)s OFFSET %(offset)s), \"\n392                 + _student_select(True).strip()\n",
+      "col_offset": 18,
+      "end_col_offset": 66,
+      "filename": "backend/app/admin_overview_service.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 391,
+      "line_range": [
+        391
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "392                 + _student_select(True).strip()\n393                 + f\" SELECT s.* FROM base s ORDER BY {_SORTS[sort_key]}\", params).fetchall()\n394         total = _filtered_total(conn, (query, section_code, status), where, params)\n",
+      "col_offset": 20,
+      "end_col_offset": 53,
+      "filename": "backend/app/admin_overview_service.py",
+      "issue_confidence": "LOW",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 393,
+      "line_range": [
+        393
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "427         row = conn.execute(\n428             \"WITH page AS (SELECT s.id FROM students s WHERE s.roll_number = %(roll)s \"\n429             \"UNION ALL SELECT s.id FROM students s WHERE upper(s.roll_number) = upper(%(roll)s) AND NOT EXISTS (SELECT 1 FROM students x WHERE x.roll_number = %(roll)s) LIMIT 1), \"\n430             + _student_select(True).strip() + \" SELECT s.* FROM base s\",\n431             {\"roll\": roll_number.strip()},\n",
+      "col_offset": 12,
+      "end_col_offset": 180,
+      "filename": "backend/app/admin_overview_service.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 428,
+      "line_range": [
+        428,
+        429,
+        430
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "429             \"UNION ALL SELECT s.id FROM students s WHERE upper(s.roll_number) = upper(%(roll)s) AND NOT EXISTS (SELECT 1 FROM students x WHERE x.roll_number = %(roll)s) LIMIT 1), \"\n430             + _student_select(True).strip() + \" SELECT s.* FROM base s\",\n431             {\"roll\": roll_number.strip()},\n432         ).fetchone()\n433         if row is None:\n",
+      "col_offset": 46,
+      "end_col_offset": 71,
+      "filename": "backend/app/admin_overview_service.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 430,
+      "line_range": [
+        428,
+        429,
+        430
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "436         enrollments = conn.execute(\n437             f\"\"\"\n438             SELECT c.code AS course_code, c.name AS course_name, sec.code AS section_code,\n439                    COUNT(ar.id) FILTER (WHERE ar.status = 'PRESENT')::int AS present,\n440                    COUNT(ar.id) FILTER (WHERE ar.status = 'ABSENT')::int AS absent\n441             FROM enrollments e\n442             JOIN course_offerings co ON co.id = e.course_offering_id\n443             JOIN courses c ON c.id = co.course_id\n444             JOIN sections sec ON sec.id = co.section_id\n445             LEFT JOIN attendance_sessions sess\n446               ON sess.course_offering_id = co.id AND sess.state IN {_FINALIZED_STATES}\n447             LEFT JOIN attendance_records ar\n448               ON ar.attendance_session_id = sess.id AND ar.student_id = e.student_id\n449             WHERE e.student_id = %s AND e.active = true\n450             GROUP BY c.code, c.name, sec.code, e.created_at\n451             ORDER BY e.created_at, c.code\n452             \"\"\",\n453             [student_id],\n",
+      "col_offset": 16,
+      "end_col_offset": 67,
+      "filename": "backend/app/admin_overview_service.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 437,
+      "line_range": [
+        437,
+        438,
+        439,
+        440,
+        441,
+        442,
+        443,
+        444,
+        445,
+        446,
+        447,
+        448,
+        449,
+        450,
+        451,
+        452
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "774     return conn.execute(\n775         f\"\"\"\n776         SELECT id, student_id, public_key, public_key_algorithm, key_fingerprint,\n777                platform, display_label, status::text AS status,\n778                registered_at, revoked_at, last_seen_at, manufacturer, device_model,\n779                os_version, os_api_level, is_physical_device, integrity_status, risk_flags\n780         FROM device_registrations\n781         WHERE student_id = %s AND status = 'ACTIVE'\n782         {suffix}\n783         \"\"\",\n784         [student_id],\n",
+      "col_offset": 12,
+      "end_col_offset": 8,
+      "filename": "backend/app/device_service.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 775,
+      "line_range": [
+        775,
+        776,
+        777,
+        778,
+        779,
+        780,
+        781,
+        782,
+        783
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "796     row = conn.execute(\n797         f\"\"\"\n798         SELECT id, student_id, public_key, public_key_algorithm, key_fingerprint,\n799                platform, display_label, status::text AS status,\n800                registered_at, revoked_at, last_seen_at, manufacturer, device_model,\n801                os_version, os_api_level, is_physical_device, integrity_status, risk_flags\n802         FROM device_registrations\n803         WHERE id = %s AND student_id = %s\n804         {suffix}\n805         \"\"\",\n806         [device_registration_id, student_id],\n",
+      "col_offset": 12,
+      "end_col_offset": 8,
+      "filename": "backend/app/device_service.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 89,
+        "link": "https://cwe.mitre.org/data/definitions/89.html"
+      },
+      "issue_severity": "MEDIUM",
+      "issue_text": "Possible SQL injection vector through string-based query construction.",
+      "line_number": 797,
+      "line_range": [
+        797,
+        798,
+        799,
+        800,
+        801,
+        802,
+        803,
+        804,
+        805
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "test_id": "B608",
+      "test_name": "hardcoded_sql_expressions"
+    },
+    {
+      "code": "293         \"expires_in\": settings.student_session_ttl_seconds,\n294         \"must_change_password\": False,\n295     }\n296 \n297 \n298 @app.post(\"/api/v1/student/auth/password\")\n299 def student_change_password(payload: StudentPasswordChangeIn, request: Request) -> dict:\n300     change_student_password(_student_id_from_request(request), payload.current_password, payload.new_password)\n",
+      "col_offset": 8,
+      "end_col_offset": 30,
+      "filename": "backend/app/main.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 259,
+        "link": "https://cwe.mitre.org/data/definitions/259.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Possible hardcoded password: 'False'",
+      "line_number": 294,
+      "line_range": [
+        290,
+        291,
+        292,
+        293,
+        294,
+        295
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+      "test_id": "B105",
+      "test_name": "hardcoded_password_string"
+    }
+  ]
+}

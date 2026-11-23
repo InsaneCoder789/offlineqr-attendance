@@ -21,3 +21,12 @@ async def api_error_handler(request: Request, exc: ApiError) -> JSONResponse:
             }
         },
     )
+
+
+async def invalid_input_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Malformed values the database refuses (for example NUL bytes in text) are client errors, not 500s."""
+    correlation_id = getattr(request.state, "correlation_id", None) or request.headers.get("x-correlation-id", "development")
+    return JSONResponse(
+        status_code=422,
+        content={"error": {"code": "INVALID_INPUT", "message": "A value in the request is not allowed.", "correlation_id": correlation_id}},
+    )

@@ -1,0 +1,89 @@
+name: Deploy to Staging
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: staging-deploy
+  cancel-in-progress: false
+
+jobs:
+  images:
+    name: Build and push staging images
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - image: offlineqr-attendance-api
+            context: backend
+            dockerfile: backend/Dockerfile
+          - image: offlineqr-attendance-faculty-portal
+            context: .
+            dockerfile: faculty-portal/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}:staging
+            ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}:sha-${{ github.sha }}
+
+  deploy:
+    name: Roll out and smoke-test
+    needs: images
+    runs-on: ubuntu-latest
+    environment: staging   # add required reviewers here if rollouts should be approved
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip when no staging host is configured
+        id: gate
+        env:
+          STAGING_HOST: ${{ secrets.STAGING_HOST }}
+        run: echo "enabled=$([ -n "$STAGING_HOST" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - name: Copy the stack definition
+        if: steps.gate.outputs.enabled == 'true'
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.STAGING_HOST }}
+          username: ${{ secrets.STAGING_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          source: deploy/staging/docker-compose.yml,deploy/staging/Caddyfile
+          target: /opt/offlineqr
+          strip_components: 2
+      - name: Pull, migrate, restart
+        if: steps.gate.outputs.enabled == 'true'
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.STAGING_HOST }}
+          username: ${{ secrets.STAGING_USER }}
+          key: ${{ secrets.STAGING_SSH_KEY }}
+          script: |
+            set -euo pipefail
+            cd /opt/offlineqr
+            docker compose --env-file .env.staging pull
+            docker compose --env-file .env.staging up -d --remove-orphans
+      - name: Smoke test
+        if: steps.gate.outputs.enabled == 'true'
+        env:
+          API_URL: ${{ vars.STAGING_API_URL }}
+        run: |
+          for attempt in $(seq 1 30); do
+            curl -fsS "$API_URL/api/v1/health/ready" && exit 0
+            sleep 5
+          done
+          echo "Staging did not become ready" >&2
+          exit 1

@@ -69,3 +69,26 @@ class SecurityBoundaryTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class InputAndSurfaceHardeningTest(unittest.TestCase):
+    def test_nul_byte_in_a_search_term_is_a_client_error(self) -> None:
+        from fastapi.testclient import TestClient
+
+        from backend.app.main import app
+
+        client = TestClient(app, raise_server_exceptions=False)
+        signed_in = client.post("/api/v1/faculty/auth/login", json={"email": "ananya.sen@example.edu", "password": "ChangeMe-Dev-Only!2026"})
+        self.assertEqual(signed_in.status_code, 200, signed_in.text)
+        for path in ("/api/v1/admin/students", "/api/v1/admin/faculty"):
+            response = client.get(path, params={"q": "\x00"})
+            self.assertEqual(response.status_code, 422, f"{path}: {response.text}")
+            self.assertEqual(response.json()["error"]["code"], "INVALID_INPUT")
+
+    def test_api_responses_carry_a_locked_down_content_security_policy(self) -> None:
+        from fastapi.testclient import TestClient
+
+        from backend.app.main import app
+
+        response = TestClient(app).get("/api/v1/health")
+        self.assertEqual(response.headers["content-security-policy"], "default-src 'none'; frame-ancestors 'none'")

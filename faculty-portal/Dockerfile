@@ -19,5 +19,7 @@ COPY --from=build /workspace/faculty-portal/package-lock.json ./package-lock.jso
 COPY --from=build /workspace/faculty-portal/node_modules ./node_modules
 COPY --from=build /workspace/faculty-portal/.next ./.next
 COPY --from=build /workspace/faculty-portal/next.config.ts ./next.config.ts
+RUN chown -R node:node /app
+USER node
 EXPOSE 5173
 CMD ["npm", "run", "start"]

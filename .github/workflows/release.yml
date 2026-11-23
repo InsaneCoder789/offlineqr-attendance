@@ -44,6 +44,8 @@ jobs:
           push: true
           tags: ${{ steps.metadata.outputs.tags }}
           labels: ${{ steps.metadata.outputs.labels }}
+          sbom: true
+          provenance: mode=max
 
   android:
     name: Signed Android release evidence
@@ -87,6 +89,20 @@ jobs:
           done
       - name: Create checksums
         run: sha256sum build/app/outputs/flutter-apk/*-release.apk > build/app/outputs/flutter-apk/SHA256SUMS
+      - name: Sign the update manifest
+        working-directory: .
+        env:
+          UPDATE_SIGNING_SEED_B64URL: ${{ secrets.UPDATE_SIGNING_SEED_B64URL }}
+          UPDATE_BASE_URL: ${{ vars.UPDATE_BASE_URL }}
+        run: |
+          test -n "$UPDATE_SIGNING_SEED_B64URL"
+          test -n "$UPDATE_BASE_URL"
+          python -m pip install pynacl
+          version="${GITHUB_REF_NAME#v}"
+          python scripts/sign_update_manifest.py --version "$version" --build "${GITHUB_RUN_NUMBER}" \
+            --min-supported-build "${{ vars.MIN_SUPPORTED_BUILD || 0 }}" \
+            --base-url "${UPDATE_BASE_URL%/}/$version" --apk-dir client/build/app/outputs/flutter-apk \
+            --out client/build/app/outputs/flutter-apk/update-manifest.json
       - uses: actions/attest-build-provenance@v2
         with:
           subject-path: client/build/app/outputs/flutter-apk/*-release.apk
@@ -95,4 +111,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 || gh release create "${GITHUB_REF_NAME}" --verify-tag --generate-notes
-          gh release upload "${GITHUB_REF_NAME}" build/app/outputs/flutter-apk/*-release.apk build/app/outputs/flutter-apk/SHA256SUMS --clobber
+          gh release upload "${GITHUB_REF_NAME}" build/app/outputs/flutter-apk/*-release.apk build/app/outputs/flutter-apk/SHA256SUMS build/app/outputs/flutter-apk/update-manifest.json --clobber

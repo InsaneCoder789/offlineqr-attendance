@@ -100,7 +100,7 @@ from .admin_service import (
     admin_pending_replacements,
 )
 from .admin_overview_service import admin_faculty, admin_student_detail, admin_students, admin_system_overview
-from .errors import ApiError, api_error_handler
+from .errors import ApiError, api_error_handler, invalid_input_handler
 from .repositories import (
     bootstrap_student_sync,
     get_faculty_by_identity,
@@ -139,9 +139,19 @@ async def lifespan(_: FastAPI):
 
 
 settings = get_settings()
-app = FastAPI(title="Dynamic QR Offline Attendance API", version="0.5.0", lifespan=lifespan)
+_PUBLIC_DOCS = get_settings().development_enabled
+app = FastAPI(
+    title="Dynamic QR Offline Attendance API",
+    version="0.5.0",
+    lifespan=lifespan,
+    # The interactive docs and schema map every route for an attacker; keep them to development.
+    docs_url="/docs" if _PUBLIC_DOCS else None,
+    redoc_url="/redoc" if _PUBLIC_DOCS else None,
+    openapi_url="/openapi.json" if _PUBLIC_DOCS else None,
+)
 validate_production_settings()
 app.add_exception_handler(ApiError, api_error_handler)
+app.add_exception_handler(psycopg.errors.DataError, invalid_input_handler)
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(RedisRateLimitMiddleware)
 app.add_middleware(

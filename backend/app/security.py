@@ -59,6 +59,9 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
+        if not request.url.path.startswith(("/docs", "/redoc")):
+            # JSON API: nothing it returns should ever be rendered, framed or scripted.
+            response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
         response.headers["Permissions-Policy"] = "camera=(self), geolocation=(), microphone=()"
         if not get_settings().development_enabled:
             response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
