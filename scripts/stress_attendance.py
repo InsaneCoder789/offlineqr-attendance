@@ -36,7 +36,7 @@ from backend.app.attendance_service import qr_payload_for, start_attendance_sess
 from backend.app.config import get_settings
 from backend.app.errors import ApiError
 from backend.app.device_crypto import b64url_encode, public_key_fingerprint
-from backend.app.institution_clock import institution_today
+from backend.app.institution_clock import institution_now, institution_today
 from backend.app.presence_protocol import (
     ATTENDANCE_PROOF_PROTOCOL,
     canonical_attendance_proof,
@@ -73,6 +73,10 @@ def provision(args: argparse.Namespace) -> None:
     guard()
     classes, per = args.classes, args.students
     today = institution_today().isoweekday()
+    # Class window around "now" (a session authorization is capped at 12 h, so an all-day 00:00-23:59 slot is not startable early in the day).
+    local = institution_now()
+    start_t = max(local - timedelta(hours=1), local.replace(hour=0, minute=0, second=0, microsecond=0)).strftime("%H:%M")
+    end_t = min(local + timedelta(hours=8), local.replace(hour=23, minute=59, second=0, microsecond=0)).strftime("%H:%M")
     with psycopg.connect(get_settings().database_url) as conn:
         cur = conn.cursor()
         with cur.copy("COPY sections (id, academic_term_id, code) FROM STDIN") as cp:
@@ -91,7 +95,7 @@ def provision(args: argparse.Namespace) -> None:
             "COPY timetable_entries (id, course_offering_id, day_of_week, start_time, end_time, room, valid_from, valid_until) FROM STDIN"
         ) as cp:
             for c in range(classes):
-                cp.write_row((uid("tt", c), uid("offering", c), today, "00:00", "23:59", f"STR-{c}", "2026-08-01", "2026-12-20"))
+                cp.write_row((uid("tt", c), uid("offering", c), today, start_t, end_t, f"STR-{c}", "2026-08-01", "2026-12-20"))
         total = classes * per
         with cur.copy("COPY students (id, roll_number, institutional_email, display_name) FROM STDIN") as cp:
             for n in range(total):
@@ -311,9 +315,12 @@ def _shard_main(job_path: str, out_path: str) -> None:
     items = items * job["repeat"]
     build_s = time.perf_counter() - t
     Path(job["ready"]).write_text(str(len(items)))
-    while not Path(job["go"]).exists():
-        time.sleep(0.05)
-    start_at = float(Path(job["go"]).read_text())
+    start_at = 0.0
+    while not start_at:  # the parent writes the file atomically, but never trust a half-written one
+        try:
+            start_at = float(Path(job["go"]).read_text())
+        except (FileNotFoundError, ValueError):
+            time.sleep(0.05)
     res = asyncio.run(deliver_one(items, start_at=start_at, **job["kw"]))
     res["build_s"] = build_s
     Path(out_path).write_bytes(pickle.dumps(res))
@@ -345,7 +352,8 @@ def run_load(state: dict, indexes: list[int], args, repeat: int = 1, concurrency
             raise SystemExit("a client shard crashed while building proofs")
         time.sleep(0.2)
     build_wall = time.time() - t0
-    (tmp / "go").write_text(str(time.time() + 1.5))
+    (tmp / "go.tmp").write_text(str(time.time() + 1.5))
+    (tmp / "go.tmp").rename(tmp / "go")  # atomic: shards see either no file or the whole timestamp
     if on_go:
         on_go()
     for _, pr in children:
@@ -414,9 +422,52 @@ def phase_burst(args):
     guard()
     state = load_state()
     idx = _all(state)
-    res = run_load(state, idx, args)
-    ver = verify_counts(state, _expected(state, idx), "burst")
-    report = {**_strip(res), "verify": ver, "ok": ver["ok"] and res["gave_up"] == 0}
+    if getattr(args, "resume", False):
+        # Continue an interrupted run: only students with no PRESENT record yet. The final verification still covers everyone.
+        with psycopg.connect(get_settings().database_url) as conn:
+            done = {(str(r[0]), str(r[1])) for r in conn.execute(
+                "SELECT student_id, attendance_session_id FROM attendance_records WHERE status='PRESENT'").fetchall()}
+        per = state["per"]
+        todo = [n for n in idx if (str(uid("student", n)), state["sessions"][n // per]["session_id"]) not in done]
+        print(f"resume: {len(idx) - len(todo)} already saved, {len(todo)} to send", file=sys.stderr)
+        full = idx
+        idx = todo
+    else:
+        full = idx
+    wave = getattr(args, "wave", 0) or len(idx)
+    if wave >= len(idx):
+        res = run_load(state, idx, args)
+        ver = verify_counts(state, _expected(state, idx), "burst")
+        report = {**_strip(res), "verify": ver, "ok": ver["ok"] and res["gave_up"] == 0}
+        print(json.dumps(report, indent=2))
+        sys.exit(0 if report["ok"] else 1)
+    # Wave mode: one machine cannot hold millions of signed proofs in memory, so the same all-at-once burst is released in
+    # back-to-back waves. Integrity is still verified globally against the database at the end.
+    waves, acked_total, lab = [], set(), os.environ.get("STRESS_LAB")
+    n_waves = (len(idx) + wave - 1) // wave
+    for w in range(n_waves):
+        part = idx[w * wave:(w + 1) * wave]
+        res = run_load(state, part, args)
+        acked_total |= keys_to_expected(res["ack_keys"])
+        waves.append({k: v for k, v in _strip(res).items() if k not in ("heads",)} | {"wave": w + 1})
+        if lab:
+            try:
+                d = json.loads(Path(lab).read_text())
+                d["phases"]["burst"] = {"status": "running", "started": d["phases"].get("burst", {}).get("started", time.time()),
+                                        "report": {"note": f"wave {w + 1}/{n_waves}: {sum(x['submitted'] for x in waves):,} sent, {sum(x['gave_up'] for x in waves):,} gave up, last wave {res['throughput_per_s']}/s"}}
+                d["updated"] = time.time()
+                Path(lab).write_text(json.dumps(d))
+            except Exception:
+                pass
+    ver = verify_counts(state, _expected(state, full), "burst")
+    lat50 = sorted(x["p50_ms"] for x in waves)[len(waves) // 2]
+    report = {"submitted": sum(x["submitted"] for x in waves), "unique_students": len(full), "resumed_students": len(idx) if len(idx) != len(full) else 0, "waves": waves, "wave_size": wave,
+              "wall_s": round(sum(x["wall_s"] for x in waves), 1), "throughput_per_s": round(sum(x["submitted"] for x in waves) / max(1, sum(x["wall_s"] for x in waves)), 1),
+              "p50_ms": lat50, "p95_ms": max(x["p95_ms"] for x in waves), "p99_ms": max(x["p99_ms"] for x in waves), "max_ms": max(x["max_ms"] for x in waves),
+              "attempts": sum(x["attempts"] for x in waves), "gave_up": sum(x["gave_up"] for x in waves), "acked": len(acked_total),
+              "results": {k: sum(x["results"].get(k, 0) for x in waves) for k in {k for x in waves for k in x["results"]}},
+              "http": {k: sum(x["http"].get(k, 0) for x in waves) for k in {k for x in waves for k in x["http"]}},
+              "verify": ver, "ok": ver["ok"] and all(x["gave_up"] == 0 for x in waves)}
     print(json.dumps(report, indent=2))
     sys.exit(0 if report["ok"] else 1)
 
@@ -983,6 +1034,8 @@ def main() -> None:
         sp.add_argument("--limit", type=int, default=0, help="only the first N students (duplicates phase)")
         sp.add_argument("--kill-heads", action="store_true", help="chaos may SIGKILL a whole head")
         sp.add_argument("--procs", type=int, default=0, help="client processes sharing the load")
+        sp.add_argument("--resume", action="store_true", help="burst only the students without a saved record (continue an interrupted run)")
+        sp.add_argument("--wave", type=int, default=0, help="burst in back-to-back waves of N students (memory bound for millions)")
         sp.set_defaults(fn=fn)
     args = p.parse_args()
     global PROCS

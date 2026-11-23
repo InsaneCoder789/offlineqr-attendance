@@ -30,6 +30,9 @@ def reseed_database() -> None:
             conn.execute(f"TRUNCATE {', '.join(tables)} RESTART IDENTITY CASCADE")
         conn.execute(SEED_PATH.read_text())
         conn.commit()
+    from backend.app.ttl_cache import clear as clear_dashboard_cache
+
+    clear_dashboard_cache()
     try:
         from backend.app.redis_service import clear_development_state
 

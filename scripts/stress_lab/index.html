@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Backend Stress HUD</title>
+<title>Scale Test Control Room</title>
 <style>
 :root{--bg:#04090c;--p:rgba(14,26,31,.82);--p2:rgba(20,36,42,.9);--line:#16313a;--ink:#dff3f1;--mute:#7b9aa0;--cy:#22d3ee;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--vi:#a78bfa;--glow:0 0 18px rgba(34,211,238,.18)}
 @media (prefers-color-scheme:light){:root{--bg:#eaf3f4;--p:rgba(255,255,255,.9);--p2:#fff;--line:#c8dbde;--ink:#0b2227;--mute:#53727a;--cy:#0891b2;--ok:#059669;--warn:#b45309;--bad:#dc2626;--vi:#7c3aed;--glow:none}}
@@ -47,7 +47,7 @@ input.s{background:var(--p2);border:1px solid var(--line);color:var(--ink);borde
 </style></head><body><div class="wrap">
 <header>
  <div class="logo">QR</div>
- <h1>Backend Stress HUD<small>OfflineQR attendance · signed-proof pipeline · scratch database</small></h1>
+ <h1>Scale Test Control Room<small>OfflineQR · 30 lakh students · backend, Redis, 3 API heads and both portals · scratch database</small></h1>
  <span class="sp"></span>
  <span class="pill" id="apiPill">API …</span>
  <span class="pill" id="runPill">IDLE</span>
@@ -62,6 +62,11 @@ input.s{background:var(--p2);border:1px solid var(--line);color:var(--ink);borde
  <div class="panel"><div class="kpi"><svg viewBox="0 0 100 100" id="r4"></svg><div><div class="l">Integrity</div><div class="v" id="k4">—</div><div class="s" id="k4s"></div></div></div></div>
 </div>
 
+<div class="grid g3" style="margin-bottom:12px">
+ <div class="panel"><h2>Scale ladder <em id="ladn"></em></h2><div id="ladder"></div></div>
+ <div class="panel"><h2>System health <em id="sysn"></em></h2><div id="sys"></div></div>
+ <div class="panel"><h2>Synthetic dataset in Postgres <em id="dsn"></em></h2><div class="kv" id="ds"></div></div>
+</div>
 <div class="panel" style="margin-bottom:12px"><h2>Stateless API heads · shared Postgres + Redis <em id="hdn"></em></h2><div class="grid g4" id="heads"></div></div>
 
 <div class="grid g21" style="margin-bottom:12px">
@@ -117,8 +122,23 @@ function donut(id,items){const[x,w,h]=prep($(id));const tot=items.reduce((a,b)=>
  if(!tot){x.fillStyle=css('--mute');x.fillText("no data yet",10,h/2);return}
  items.forEach(it=>{const d=2*Math.PI*it.v/tot;x.beginPath();x.arc(cx,cy,r,a,a+d);x.strokeStyle=it.c;x.lineWidth=14;x.stroke();a+=d});
  x.font="11px monospace";items.forEach((it,i)=>{x.fillStyle=it.c;x.fillRect(h+8,10+i*16,9,9);x.fillStyle=css('--ink');x.fillText(it.l+"  "+it.v.toLocaleString(),h+22,18+i*16)})}
-const PH=[["pentest","Pen test (deep)","Protocol abuse, auth edge cases, races, slow sockets"],["stateless","Stateless heads","Tokens, cookies, limits, idempotency across heads"],["ws","Live portal events","WebSocket roster pushes across heads"],["security","Security probes","Forgery, replay, tampering, access control"],["burst","Simultaneous burst","All signed proofs released at once"],["duplicates","Retry storm","Each proof sent 3x concurrently"],["chaos","Chaos","Workers and whole heads killed, DB sessions cut"],["offline","Offline sync","Scan offline, reconnect in/after window"],["natburst","Campus NAT (default limits)","2,800 students behind one IP address"],["natfix","Campus NAT (tuned limits)","Same load with per-IP limits sized for a campus"],["finalize","Reconcile","Unproven students become ABSENT"]];
-function metrics(n,r){if(!r)return"";let m={};const v=r.verify||{};
+const PH=[["pentest","Pen test (deep)","Protocol abuse, auth edge cases, races, slow sockets"],["stateless","Stateless heads","Tokens, cookies, limits, idempotency across heads"],["ws","Live portal events","WebSocket roster pushes across heads"],["security","Security probes","Forgery, replay, tampering, access control"],["burst","Simultaneous burst","All signed proofs released at once"],["duplicates","Retry storm","Each proof sent 3x concurrently"],["chaos","Chaos","Workers and whole heads killed, DB sessions cut"],["offline","Offline sync","Scan offline, reconnect in/after window"],["natburst","Campus NAT (default limits)","2,800 students behind one IP address"],["natfix","Campus NAT (tuned limits)","Same load with per-IP limits sized for a campus"],["finalize","Reconcile","Unproven students become ABSENT"],["portal_faculty","Faculty portal under load","Real browser: roster, start/end class, export, offline queue while scans arrive"],["portal_ict","ICT portal at 30 lakh","Student list paging and search, device list, replacement requests, health"],["portal_widths","Portal overflow sweep","Phone, tablet, desktop widths with the big dataset"]];
+const HOW={
+burst:"Every student proof is signed client-side and posted in batches of 20 from 6 processes to 3 API heads at once. Pass = every student counted once, none lost.",
+duplicates:"The same proofs are sent 3 times concurrently. Pass = still exactly one record per student.",
+chaos:"API workers and a whole head are killed and database sessions cut while load runs. Pass = clients retry and all proofs land.",
+offline:"Proofs are held back, then uploaded inside and after the 7-day window. Pass = in-window accepted, late ones refused clearly.",
+finalize:"Class sealed. Pass = present plus absent equals enrolled.",
+security:"Forged, replayed and tampered proofs and access-control probes. Pass = every one refused.",
+pentest:"Protocol abuse and race probes.",stateless:"Tokens issued by one head are used on the others.",
+ws:"Live roster events pushed through Redis to portals on any head.",
+natburst:"Whole campus behind one IP with default rate limits.",natfix:"Same load with per-IP limits sized for a campus.",
+portal_faculty:"A real browser signs in as faculty and uses the live roster, start/end and export while scans arrive; page time, memory and errors are recorded.",
+portal_ict:"A real browser opens the ICT student and device lists backed by millions of rows; checks paging, search time and that no page loads everything.",
+portal_widths:"Each portal screen is opened at phone, tablet and desktop widths and checked for overflow."};
+
+function metrics(n,r){
+ if(r&&r.note)return`<div class="kv"><span>result</span><b>${r.note}</b></div>`;if(!r)return"";let m={};const v=r.verify||{};
  if(r.probes!==undefined)m={probes:r.probes,passed:r.passed,failed:(r.failed||[]).length};
  else if(n==="offline"){const a=r.in_window||{};m={"in window":a.submitted,"/s":a.throughput_per_s,accepted:a.acked,lost:(a.verify||{}).lost,"late refused":(r.after_window?.results||{}).REJECTED_RECONCILIATION_WINDOW_CLOSED,"late saved":r.after_window?.records_created_after_window}}
  else if(n==="finalize")m={present:r.present,absent:r.absent,records:r.records,enrolled:r.enrolled};
@@ -128,7 +148,7 @@ function render(){
  const ph=status.phases||{},now=Date.now()/1000;let running=PH.find(p=>(ph[p[0]]||{}).status==="running");
  $("pipe").innerHTML=PH.map(([k,t])=>{const p=ph[k]||{status:"queued"};return`<div class="step ${p.status}"><b>${t}</b><span>${p.status}${p.ended?" · "+(p.ended-p.started).toFixed(1)+"s":""}</span></div>`}).join("");
  $("runPill").className="pill "+(running?"live":"idle");$("runPill").innerHTML=running?`<i></i>RUNNING · ${running[1]}`:(Object.values(ph).length?"SUITE COMPLETE":"IDLE");
- $("phases").innerHTML=PH.map(([k,t,d])=>{const p=ph[k]||{status:"queued"};return`<div class="phase ${p.status}"><h3>${t}<span class="badge b-${p.status}">${p.status}</span></h3><p>${d}</p>${metrics(k,p.report)}</div>`}).join("");
+ $("phases").innerHTML=PH.map(([k,t,d])=>{const p=ph[k]||{status:"queued"};return`<div class="phase ${p.status}"><h3>${t}<span class="badge b-${p.status}">${p.status}</span></h3><p>${d}</p>${HOW[k]?`<details><summary style="cursor:pointer;color:var(--cy);font-size:11px">How this test works</summary><p>${HOW[k]}</p></details>`:""}${metrics(k,p.report)}</div>`}).join("");
  const done=Object.values(ph).filter(p=>p.status==="passed").length,bad=Object.values(ph).filter(p=>p.status==="failed").length;$("phn").textContent=`${done} passed · ${bad} failed`;
  const rep=n=>(ph[n]||{}).report||{};const lat=PH.filter(p=>rep(p[0]).p50_ms!==undefined||(rep(p[0]).in_window||{}).p50_ms!==undefined);
  const L=n=>rep(n).in_window||rep(n);bars("c6",lat.map(p=>p[0]),[{c:css('--ok'),d:lat.map(p=>L(p[0]).p50_ms)},{c:css('--warn'),d:lat.map(p=>L(p[0]).p95_ms)},{c:css('--bad'),d:lat.map(p=>L(p[0]).p99_ms)}]);
@@ -161,6 +181,15 @@ function sample(L){live=L;const db=L.db||{},t=L.t;
  ring("r3",Math.min(1,cpu/Math.max(100,(L.workers.length||1)*100)),css('--vi'),Math.round(cpu)+"%");$("k3").textContent=Math.round(cpu)+"%";$("k3s").textContent=`${(L.workers||[]).reduce((a,w)=>a+w.mb,0).toFixed(0)} MB RSS · load ${L.load[0].toFixed(1)}`;
  const dup=((status.phases||{}).burst||{}).report?.verify?.duplicate_records||0,lost=Object.values(status.phases||{}).reduce((a,p)=>a+(((p.report||{}).verify||{}).lost||((p.report||{}).verify||{}).acknowledged_but_missing||0),0);
  const ok=!lost&&!dup;ring("r4",1,ok?css('--ok'):css('--bad'),ok?"OK":"!");$("k4").textContent=ok?"ZERO LOSS":`${lost} LOST`;$("k4").style.color=ok?css('--ok'):css('--bad');$("k4s").textContent=`${lost} lost · ${dup} duplicate records`;
+
+ const sy=L.system||{},ds=L.dataset||{};
+ const bar=(l,v,max,u,bad)=>`<div style="margin:6px 0"><div class="kv"><span>${l}</span><b>${v}${u} / ${max}${u}</b></div><div class="bar" style="width:100%"><i style="width:${Math.min(100,100*v/max)}%;background:${bad?css('--bad'):css('--cy')}"></i></div></div>`;
+ $("sys").innerHTML=bar("Memory",sy.mem_used_gb??0,sy.mem_total_gb??0," GB",(sy.mem_used_gb/sy.mem_total_gb)>.9)+bar("CPU load",L.load[0].toFixed(1),sy.cpus||8,"",L.load[0]>(sy.cpus||8)*2)+bar("Disk free",sy.disk_free_gb??0,460," GB",(sy.disk_free_gb||99)<20)+`<div class="kv"><span>Postgres size</span><b>${fmt(sy.db_mb)} MB</b><span>Redis</span><b>${L.redis&&L.redis.up?"up · "+L.redis.ops+" ops/s":"down"}</b></div>`;
+ $("sysn").textContent=(sy.mem_used_gb/sy.mem_total_gb>.9||L.load[0]>(sy.cpus||8)*2)?"under strain":"healthy";
+ const nm={students:"students",device_registrations:"verified devices",enrollments:"enrolments",attendance_sessions:"class sessions",attendance_claims:"scan claims",attendance_proofs:"signed proofs",attendance_records:"attendance records"};
+ $("ds").innerHTML=Object.entries(nm).map(([k,l])=>`<span>${l}</span><b>${fmt(ds[k]||0)}</b>`).join("");$("dsn").textContent=fmt(ds.students||0)+" students";
+ const lad=(status.ladder||[]);$("ladn").textContent=lad.filter(r=>r.status==="passed").length+"/"+lad.length+" rungs";
+ $("ladder").innerHTML=lad.map(r=>`<div class="phase ${r.status}" style="margin-bottom:6px"><h3>${r.name}<span class="badge b-${r.status}">${r.status}</span></h3><p>${fmt(r.students)} students · ${fmt(r.classes)} classes${r.note?" · "+r.note:""}</p></div>`).join("")||"<span>no rungs yet</span>";
  line("c1",[{d:S.enrolled,c:css('--mute'),dash:[4,4],w:1},{d:S.present,c:css('--ok'),fill:1},{d:S.absent,c:css('--bad')}]);$("c1v").textContent=fmt(got);
  line("c2",[{d:S.peak,c:css('--warn'),dash:[3,4],w:1},{d:S.rate,c:css('--cy'),fill:1}]);$("c2v").textContent=Math.round(r)+"/s";
  const wk=Object.keys(S.workers),cols=[css('--cy'),css('--ok'),css('--vi'),css('--warn'),'#f472b6','#60a5fa','#fb923c','#a3e635'];line("c3",wk.map((k,i)=>({d:S.workers[k],c:cols[i%8]})),{max:100});$("c3l").innerHTML=wk.map((k,i)=>`<span><i style="background:${cols[i%8]}"></i>${k}</span>`).join("");$("c3v").textContent=Math.round(cpu)+"% total";

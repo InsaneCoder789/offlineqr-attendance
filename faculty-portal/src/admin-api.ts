@@ -103,7 +103,8 @@ export type AdminFaculty = {
 
 export type StudentListParams = { q?: string; section?: string; device_status?: string; sort?: string; limit?: number; offset?: number };
 
-const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? "http://127.0.0.1:8000";
+// One setting for both portals: the ICT console must talk to the same API as the faculty workspace.
+const apiBase = process.env.NEXT_PUBLIC_ATTENDANCE_API_BASE ?? process.env.NEXT_PUBLIC_API_BASE ?? "http://127.0.0.1:8000";
 
 function csrfHeaders(init?: RequestInit): HeadersInit {
   const csrf = typeof document === "undefined" ? "" : document.cookie.split("; ").find((item) => item.startsWith("offlineqr_faculty_csrf="))?.split("=")[1] ?? "";
@@ -140,7 +141,14 @@ export const adminApi = {
   system: () => request<AdminSystem>("/api/v1/admin/system"),
   students: (params: StudentListParams = {}) => request<AdminStudentList>(`/api/v1/admin/students${studentListQuery(params)}`),
   student: (roll: string) => request<AdminStudentDetail>(`/api/v1/admin/students/${encodeURIComponent(roll)}`),
-  faculty: () => request<AdminFaculty[]>("/api/v1/admin/faculty"),
+  faculty: (params: { q?: string; limit?: number; offset?: number } = {}) => {
+    const query = new URLSearchParams();
+    if (params.q) query.set("q", params.q);
+    if (params.limit) query.set("limit", String(params.limit));
+    if (params.offset) query.set("offset", String(params.offset));
+    const suffix = query.toString();
+    return request<AdminFaculty[]>(`/api/v1/admin/faculty${suffix ? `?${suffix}` : ""}`);
+  },
   resetStudentPassword: (roll: string) => request<{ temporary_password: string }>(`/api/v1/admin/students/${encodeURIComponent(roll)}/password-reset`, { method: "POST" }),
   revoke: (id: string, reason: string) => request(`/api/v1/admin/devices/${id}/revoke`, { method: "POST", body: JSON.stringify({ reason }) }),
 };

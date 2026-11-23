@@ -17,6 +17,9 @@ DEV_STUDENT_ID = "50000000-0000-4000-8000-000000000001"
 
 class AdminOverviewTest(unittest.TestCase):
     def setUp(self) -> None:
+        from backend.app.ttl_cache import clear as clear_dashboard_cache
+
+        clear_dashboard_cache()
         clear_development_state()
         self.client = TestClient(app)
 

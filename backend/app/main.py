@@ -742,6 +742,6 @@ def admin_student_get(roll_number: str, request: Request) -> dict:
 
 
 @app.get("/api/v1/admin/faculty", response_model=list[AdminFacultyOut])
-def admin_faculty_list(request: Request) -> list[dict]:
+def admin_faculty_list(request: Request, q: str | None = None, limit: int = 100, offset: int = 0) -> list[dict]:
     _ict_admin_from_request(request)
-    return admin_faculty()
+    return admin_faculty(q=q, limit=limit, offset=offset)

@@ -4,6 +4,7 @@ from __future__ import annotations
 import logging
 import os
 import socket
+import threading
 from datetime import UTC, datetime, time, timedelta
 from time import perf_counter
 from typing import Any
@@ -11,6 +12,7 @@ from typing import Any
 from .config import get_settings
 from .db import connect
 from .errors import ApiError
+from .ttl_cache import cached
 from .institution_clock import institution_local_to_utc, institution_today
 from .security import recent_server_errors
 
@@ -162,6 +164,10 @@ _COUNT_KEYS = (
 
 
 def _counts() -> dict[str, Any]:
+    return cached("admin_counts", 10.0, _counts_uncached)
+
+
+def _counts_uncached() -> dict[str, Any]:
     try:
         start, end = _today_window()
         with connect() as conn:
@@ -193,14 +199,24 @@ def _counts() -> dict[str, Any]:
 
 # --- students ---------------------------------------------------------------
 
-_STUDENT_SELECT = f"""
-WITH stats AS (
+def _student_select(scoped: bool) -> str:
+    """Student rows with attendance, enrolment and device details.
+
+    scoped=True expects the caller to have defined a CTE named `page` (student ids) and computes the aggregates for
+    those students only; scoped=False aggregates every student (needed only to sort by attendance).
+    """
+    sa = "AND ar.student_id IN (SELECT id FROM page)" if scoped else ""
+    se = "AND e.student_id IN (SELECT id FROM page)" if scoped else ""
+    sd = "WHERE d.student_id IN (SELECT id FROM page)" if scoped else ""
+    sb = "WHERE s.id IN (SELECT id FROM page)" if scoped else ""
+    return f"""
+stats AS (
     SELECT ar.student_id,
            COUNT(*) FILTER (WHERE ar.status = 'PRESENT') AS present,
            COUNT(*) FILTER (WHERE ar.status = 'ABSENT') AS absent
     FROM attendance_records ar
     JOIN attendance_sessions sess ON sess.id = ar.attendance_session_id
-    WHERE sess.state IN {_FINALIZED_STATES}
+    WHERE sess.state IN {_FINALIZED_STATES} {sa}
     GROUP BY ar.student_id
 ),
 enrolled AS (
@@ -210,7 +226,7 @@ enrolled AS (
     FROM enrollments e
     JOIN course_offerings co ON co.id = e.course_offering_id
     JOIN sections sec ON sec.id = co.section_id
-    WHERE e.active = true
+    WHERE e.active = true {se}
     GROUP BY e.student_id
 ),
 device AS (
@@ -218,6 +234,7 @@ device AS (
            d.student_id, d.id, d.status::text AS status, d.platform, d.display_label,
            d.key_fingerprint, d.registered_at, d.last_seen_at
     FROM device_registrations d
+    {sd}
     ORDER BY d.student_id,
              CASE d.status WHEN 'ACTIVE' THEN 0 WHEN 'PENDING' THEN 1 ELSE 2 END,
              d.created_at DESC
@@ -239,8 +256,99 @@ base AS (
     LEFT JOIN stats st ON st.student_id = s.id
     LEFT JOIN device dv ON dv.student_id = s.id
     LEFT JOIN student_credentials cred ON cred.student_id = s.id
+    {sb}
 )
 """
+
+
+_SUMMARY_TTL_SECONDS = 120.0
+_summary_refreshing = threading.Lock()
+
+
+def _refresh_attendance_summary() -> None:
+    try:
+        with connect() as conn:
+            if not conn.execute("SELECT pg_try_advisory_xact_lock(7301)").fetchone()["pg_try_advisory_xact_lock"]:
+                return
+            conn.execute(
+                f"""
+                INSERT INTO student_attendance_summary (student_id, roll_number, present, absent, percentage)
+                SELECT st.student_id, s.roll_number, st.present, st.absent, round(100.0 * st.present / (st.present + st.absent), 1)
+                FROM (SELECT ar.student_id,
+                             COUNT(*) FILTER (WHERE ar.status = 'PRESENT') AS present,
+                             COUNT(*) FILTER (WHERE ar.status = 'ABSENT') AS absent
+                      FROM attendance_records ar JOIN attendance_sessions sess ON sess.id = ar.attendance_session_id
+                      WHERE sess.state IN {_FINALIZED_STATES} GROUP BY ar.student_id) st
+                JOIN students s ON s.id = st.student_id
+                WHERE st.present + st.absent > 0
+                ON CONFLICT (student_id) DO UPDATE
+                SET roll_number = EXCLUDED.roll_number, present = EXCLUDED.present, absent = EXCLUDED.absent, percentage = EXCLUDED.percentage
+                """)  # upsert, not TRUNCATE: readers keep using the previous summary while it rebuilds
+            conn.execute(
+                "INSERT INTO student_attendance_summary_meta (id, refreshed_at, row_count) "
+                "VALUES (1, now(), (SELECT count(*) FROM student_attendance_summary)) "
+                "ON CONFLICT (id) DO UPDATE SET refreshed_at = EXCLUDED.refreshed_at, row_count = EXCLUDED.row_count")
+    finally:
+        _summary_refreshing.release()
+
+
+def _summary_state(conn) -> tuple[bool, int]:
+    """(ever refreshed, rows). A stale summary is served immediately while a background thread rebuilds it."""
+    row = conn.execute(
+        "SELECT refreshed_at IS NOT NULL AS ever, row_count, COALESCE(EXTRACT(EPOCH FROM now() - refreshed_at), 1e9) AS age FROM student_attendance_summary_meta WHERE id = 1").fetchone()
+    if row is None:  # meta row missing (fresh or truncated database): same as never refreshed
+        row = {"ever": False, "row_count": 0, "age": 1e9}
+    stale = row["age"] > _SUMMARY_TTL_SECONDS
+    if stale and _summary_refreshing.acquire(blocking=False):
+        if not row["ever"]:
+            _refresh_attendance_summary()  # first use: wait for it once
+            row = conn.execute("SELECT row_count FROM student_attendance_summary_meta WHERE id = 1").fetchone()
+            return True, (row["row_count"] if row else 0)
+        threading.Thread(target=_refresh_attendance_summary, daemon=True).start()
+    return bool(row["ever"]), row["row_count"]
+
+
+_TOTAL_CACHE: dict[tuple, tuple[float, int]] = {}
+_TOTAL_TTL_SECONDS = 30.0
+
+
+def _candidate_filter(query: str, section_code: str, status: str) -> str:
+    """WHERE clause over `students s` that picks candidate students without aggregating anything."""
+    parts = ["TRUE"]
+    if query:
+        parts.append("(s.roll_number ILIKE %(pattern)s OR s.display_name ILIKE %(pattern)s OR s.institutional_email ILIKE %(pattern)s)")
+    if section_code:
+        parts.append(
+            """EXISTS (SELECT 1 FROM enrollments e JOIN course_offerings co ON co.id = e.course_offering_id
+                        JOIN sections sec ON sec.id = co.section_id
+                        WHERE e.student_id = s.id AND e.active = true AND upper(sec.code) = upper(%(section)s))""")
+    if status == "NONE":
+        parts.append("NOT EXISTS (SELECT 1 FROM device_registrations d WHERE d.student_id = s.id)")
+    elif status:
+        # A student's device is the best one: ACTIVE, else PENDING, else anything else.
+        higher = {"ACTIVE": [], "PENDING": ["ACTIVE"], "REVOKED": ["ACTIVE", "PENDING"]}[status]
+        own = "EXISTS (SELECT 1 FROM device_registrations d WHERE d.student_id = s.id AND d.status::text = %(status)s)"
+        parts.append(own + "".join(
+            f" AND NOT EXISTS (SELECT 1 FROM device_registrations d WHERE d.student_id = s.id AND d.status::text = '{h}')" for h in higher))
+    return " AND ".join(parts)
+
+
+def _filtered_total(conn, key: tuple, where: str, params: dict[str, Any]) -> int:
+    """Counting millions of students on every page turn is wasted work: totals are cached briefly per filter."""
+    now = perf_counter()
+    hit = _TOTAL_CACHE.get(key)
+    if hit and now - hit[0] < _TOTAL_TTL_SECONDS:
+        return hit[1]
+    if key == ("", "", "ACTIVE"):  # unique active device per student: an index-only count
+        total = conn.execute("SELECT COUNT(*)::int AS total FROM device_registrations WHERE status = 'ACTIVE'").fetchone()["total"]
+    elif key == ("", "", ""):
+        total = conn.execute("SELECT COUNT(*)::int AS total FROM students").fetchone()["total"]
+    else:
+        total = conn.execute(f"SELECT COUNT(*)::int AS total FROM students s WHERE {where}", params).fetchone()["total"]
+    if len(_TOTAL_CACHE) > 256:
+        _TOTAL_CACHE.clear()
+    _TOTAL_CACHE[key] = (now, total)
+    return total
 
 
 def admin_students(
@@ -256,50 +364,34 @@ def admin_students(
         raise ApiError("INVALID_SORT", "Use roll, name, or attendance.", 400)
     bounded_limit = max(1, min(int(limit), 200))
     bounded_offset = max(0, int(offset))
-    pattern = f"%{query}%"
-    params = {
-        "q": query,
-        "pattern": pattern,
-        "section": section_code,
-        "status": status,
-        "limit": bounded_limit,
-        "offset": bounded_offset,
-    }
-    sql = (
-        _STUDENT_SELECT
-        + f"""
-        SELECT s.*, COUNT(*) OVER ()::int AS total_count
-        FROM base s
-        WHERE (%(q)s = '' OR s.roll_number ILIKE %(pattern)s OR s.display_name ILIKE %(pattern)s
-               OR s.institutional_email ILIKE %(pattern)s)
-          AND (%(section)s = '' OR upper(%(section)s) = ANY (SELECT upper(code) FROM unnest(s.section_codes) AS code))
-          AND (%(status)s = ''
-               OR (%(status)s = 'NONE' AND s.device_id IS NULL)
-               OR s.device_status = %(status)s)
-        ORDER BY {_SORTS[sort_key]}
-        LIMIT %(limit)s OFFSET %(offset)s
-        """
-    )
+    params = {"pattern": f"%{query}%", "section": section_code, "status": status, "limit": bounded_limit, "offset": bounded_offset}
+    where = _candidate_filter(query, section_code, status)
+    for unused in [k for k in ("pattern", "section", "status") if f"%({k})s" not in where]:
+        params.pop(unused)
     with connect() as conn:
-        rows = conn.execute(sql, params).fetchall()
-        if rows:
-            total = rows[0]["total_count"]
-        elif bounded_offset > 0:
-            total = conn.execute(
-                _STUDENT_SELECT
-                + """
-                SELECT COUNT(*)::int AS total FROM base s
-                WHERE (%(q)s = '' OR s.roll_number ILIKE %(pattern)s OR s.display_name ILIKE %(pattern)s
-                       OR s.institutional_email ILIKE %(pattern)s)
-                  AND (%(section)s = '' OR upper(%(section)s) = ANY (SELECT upper(code) FROM unnest(s.section_codes) AS code))
-                  AND (%(status)s = ''
-                       OR (%(status)s = 'NONE' AND s.device_id IS NULL)
-                       OR s.device_status = %(status)s)
-                """,
-                params,
-            ).fetchone()["total"]
+        if sort_key == "attendance":
+            _ever, _rows = _summary_state(conn)
+            ranked = [r["student_id"] for r in conn.execute(
+                f"SELECT sm.student_id FROM student_attendance_summary sm JOIN students s ON s.id = sm.student_id WHERE {where} "
+                "ORDER BY sm.percentage ASC, sm.roll_number ASC LIMIT %(limit)s OFFSET %(offset)s", params).fetchall()]
+            if len(ranked) < bounded_limit:
+                ranked_total = conn.execute(
+                    f"SELECT COUNT(*)::int AS n FROM student_attendance_summary sm JOIN students s ON s.id = sm.student_id WHERE {where}", params).fetchone()["n"]
+                rest = conn.execute(
+                    f"SELECT s.id FROM students s WHERE {where} AND NOT EXISTS (SELECT 1 FROM student_attendance_summary sm WHERE sm.student_id = s.id) "
+                    "ORDER BY s.roll_number ASC LIMIT %(rest_limit)s OFFSET %(rest_offset)s",
+                    {**params, "rest_limit": bounded_limit - len(ranked), "rest_offset": max(0, bounded_offset - ranked_total)}).fetchall()
+                ranked += [r["id"] for r in rest]
+            by_id = {r["id"]: r for r in conn.execute(
+                "WITH page AS (SELECT unnest(%(ids)s::uuid[]) AS id), " + _student_select(True).strip() + " SELECT s.* FROM base s", {"ids": ranked}).fetchall()}
+            rows = [by_id[i] for i in ranked if i in by_id]
         else:
-            total = 0
+            order = "s.roll_number ASC" if sort_key == "roll" else "lower(s.display_name) ASC, s.roll_number ASC"
+            rows = conn.execute(
+                f"WITH page AS (SELECT s.id FROM students s WHERE {where} ORDER BY {order} LIMIT %(limit)s OFFSET %(offset)s), "
+                + _student_select(True).strip()
+                + f" SELECT s.* FROM base s ORDER BY {_SORTS[sort_key]}", params).fetchall()
+        total = _filtered_total(conn, (query, section_code, status), where, params)
     return {"total": total, "items": [_student_summary(row) for row in rows]}
 
 
@@ -333,7 +425,9 @@ def _student_summary(row: dict[str, Any]) -> dict[str, Any]:
 def admin_student_detail(roll_number: str) -> dict[str, Any]:
     with connect() as conn:
         row = conn.execute(
-            _STUDENT_SELECT + "SELECT s.* FROM base s WHERE upper(s.roll_number) = upper(%(roll)s)",
+            "WITH page AS (SELECT s.id FROM students s WHERE s.roll_number = %(roll)s "
+            "UNION ALL SELECT s.id FROM students s WHERE upper(s.roll_number) = upper(%(roll)s) AND NOT EXISTS (SELECT 1 FROM students x WHERE x.roll_number = %(roll)s) LIMIT 1), "
+            + _student_select(True).strip() + " SELECT s.* FROM base s",
             {"roll": roll_number.strip()},
         ).fetchone()
         if row is None:
@@ -404,31 +498,36 @@ def admin_student_detail(roll_number: str) -> dict[str, Any]:
 # --- faculty ----------------------------------------------------------------
 
 
-def admin_faculty() -> list[dict[str, Any]]:
+def admin_faculty(q: str | None = None, limit: int = 100, offset: int = 0) -> list[dict[str, Any]]:
+    """One page of the faculty directory (accounts, courses, live sessions). Search matches name, email or employee code."""
+    query = (q or "").strip()
+    bounded_limit = max(1, min(int(limit), 500))
+    bounded_offset = max(0, int(offset))
+    return cached(f"admin_faculty:{query}:{bounded_limit}:{bounded_offset}", 10.0, lambda: _admin_faculty_uncached(query, bounded_limit, bounded_offset))
+
+
+def _admin_faculty_uncached(query: str, limit: int, offset: int) -> list[dict[str, Any]]:
     with connect() as conn:
         rows = conn.execute(
             """
+            WITH page AS (
+                SELECT f.id FROM faculty f
+                WHERE f.active = true
+                  AND (%(q)s = '' OR f.display_name ILIKE %(pattern)s OR f.institutional_email ILIKE %(pattern)s OR f.employee_code ILIKE %(pattern)s)
+                ORDER BY f.employee_code NULLS LAST, f.display_name
+                LIMIT %(limit)s OFFSET %(offset)s
+            )
             SELECT f.id, f.employee_code, f.display_name, f.institutional_email, f.access_role,
-                   COALESCE(assigned.courses, 0) AS courses,
-                   COALESCE(live.active_sessions, 0) AS active_sessions,
+                   (SELECT COUNT(DISTINCT fa.course_offering_id)::int FROM faculty_assignments fa
+                     WHERE fa.faculty_id = f.id AND fa.active = true) AS courses,
+                   (SELECT COUNT(*)::int FROM attendance_sessions s
+                     WHERE s.created_by_faculty_id = f.id AND s.state = 'ACTIVE') AS active_sessions,
                    cred.last_login_at,
                    CASE WHEN cred.locked_until > now() THEN cred.locked_until END AS locked_until
-            FROM faculty f
-            LEFT JOIN (
-                SELECT fa.faculty_id, COUNT(DISTINCT fa.course_offering_id)::int AS courses
-                FROM faculty_assignments fa
-                WHERE fa.active = true
-                GROUP BY fa.faculty_id
-            ) AS assigned ON assigned.faculty_id = f.id
-            LEFT JOIN (
-                SELECT created_by_faculty_id AS faculty_id, COUNT(*)::int AS active_sessions
-                FROM attendance_sessions
-                WHERE state = 'ACTIVE'
-                GROUP BY created_by_faculty_id
-            ) AS live ON live.faculty_id = f.id
+            FROM page JOIN faculty f ON f.id = page.id
             LEFT JOIN faculty_credentials cred ON cred.faculty_id = f.id
-            WHERE f.active = true
             ORDER BY f.employee_code NULLS LAST, f.display_name
-            """
+            """,
+            {"q": query, "pattern": f"%{query}%", "limit": limit, "offset": offset},
         ).fetchall()
         return [dict(row) for row in rows]

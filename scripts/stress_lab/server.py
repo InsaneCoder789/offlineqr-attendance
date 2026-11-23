@@ -19,36 +19,73 @@ import psycopg
 HERE = Path(__file__).resolve().parent
 STATUS = Path(os.environ.get("STRESS_LAB", "/private/tmp/claude-501/stresslab/status.json"))
 CHECKLIST = HERE.parents[1] / "docs" / "BACKEND_TEST_CHECKLIST.md"
-DB = os.environ.get("STRESS_DB", "postgresql://localhost/offlineqr_stress")
-API = os.environ.get("STRESS_API", "http://127.0.0.1:8100")
+DB = os.environ.get("STRESS_DB", "postgresql://127.0.0.1:5440/offlineqr_stress_scale")
+API = os.environ.get("STRESS_API", "http://127.0.0.1:8101")
 PIDFILE = Path("/tmp/stress_server.pid")
 HEADS = Path("/tmp/stress_heads.json")
 REDIS_PORT = int(os.environ.get("STRESS_REDIS_PORT", "6390"))
 PORT = int(os.environ.get("STRESS_HUD_PORT", "8802"))
 
 
-def live() -> dict:
-    out: dict = {"t": time.time(), "load": os.getloadavg(), "db": None, "api": {"up": False}, "workers": [], "classes": []}
+_CACHE: dict = {"t": 0.0, "db": None, "classes": [], "dataset": {}, "dbsize": 0}
+
+
+def db_snapshot() -> None:
+    """Counting 30 lakh rows every second would itself load the database: heavy counts refresh every 3 s."""
+    if time.time() - _CACHE["t"] < 3:
+        return
+    _CACHE["t"] = time.time()
     try:
         with psycopg.connect(DB, connect_timeout=1, autocommit=True) as c:
+            c.execute("SET statement_timeout = 8000")
             present, absent = c.execute(
                 "SELECT count(*) FILTER (WHERE status='PRESENT'), count(*) FILTER (WHERE status='ABSENT') FROM attendance_records").fetchone()
             verified = c.execute("SELECT count(*) FROM attendance_proofs WHERE sync_state='SERVER_VERIFIED'").fetchone()[0]
-            claims = c.execute("SELECT count(*) FROM attendance_claims").fetchone()[0]
-            enrolled = c.execute("SELECT count(*) FROM enrollments e JOIN course_offerings o ON o.id=e.course_offering_id WHERE o.section_id IN (SELECT id FROM sections WHERE code LIKE 'STR-%')").fetchone()[0]
+            claims = c.execute("SELECT reltuples::bigint FROM pg_class WHERE relname='attendance_claims'").fetchone()[0]
+            ds = dict(c.execute(
+                "SELECT relname, greatest(reltuples,0)::bigint FROM pg_class WHERE relname IN ('students','device_registrations','enrollments','course_offerings','faculty','attendance_sessions','attendance_claims','attendance_proofs','attendance_records','audit_logs') AND relkind='r'").fetchall())
             conns = c.execute("SELECT count(*), count(*) FILTER (WHERE state='active') FROM pg_stat_activity WHERE datname=current_database()").fetchone()
-            sessions = c.execute(
-                """SELECT s.id, count(ar.*) FILTER (WHERE ar.status='PRESENT'),
+            sample = c.execute(
+                """SELECT (SELECT count(*) FROM attendance_records ar WHERE ar.attendance_session_id=s.id AND ar.status='PRESENT'),
                           (SELECT count(*) FROM enrollments e WHERE e.course_offering_id=s.course_offering_id)
-                   FROM attendance_sessions s LEFT JOIN attendance_records ar ON ar.attendance_session_id=s.id
-                   WHERE s.course_offering_id IN (SELECT o.id FROM course_offerings o JOIN sections sec ON sec.id=o.section_id WHERE sec.code LIKE 'STR-%%')
-                   GROUP BY s.id, s.course_offering_id, s.started_at ORDER BY s.started_at, s.id""").fetchall()
-            events = c.execute("SELECT event_type, count(*) FROM audit_logs WHERE created_at > now() - interval '60 seconds' GROUP BY 1 ORDER BY 2 DESC LIMIT 6").fetchall()
-        out["db"] = {"present": present, "absent": absent, "verified": verified, "claims": claims, "enrolled": enrolled,
-                     "conns": conns[0], "active": conns[1], "sessions": len(sessions), "events": events}
-        out["classes"] = [[int(p), int(r)] for _id, p, r in sessions][:600]
+                   FROM (SELECT id, course_offering_id FROM attendance_sessions ORDER BY started_at, id LIMIT 600) s""").fetchall()
+            events = c.execute("SELECT event_type, count(*) FROM audit_logs WHERE occurred_at > now() - interval '60 seconds' GROUP BY 1 ORDER BY 2 DESC LIMIT 6").fetchall()
+            dbsize = c.execute("SELECT pg_database_size(current_database())").fetchone()[0]
+            total_students = ds.get("students", 0)
+            total_sessions = ds.get("attendance_sessions", 0)
+        _CACHE.update(db={"present": present, "absent": absent, "verified": verified, "claims": claims, "enrolled": ds.get("enrollments", 0),
+                          "conns": conns[0], "active": conns[1], "sessions": total_sessions, "events": events, "students": total_students},
+                      classes=[[int(p), int(r)] for p, r in sample], dataset=ds, dbsize=dbsize)
     except Exception:
         pass
+
+
+def system_health() -> dict:
+    out: dict = {}
+    try:
+        vm = subprocess.run(["vm_stat"], capture_output=True, text=True).stdout
+        page = int(re.search(r"page size of (\d+)", vm).group(1))
+        n = lambda k: int(re.search(k + r":\s+(\d+)", vm).group(1)) * page / 1e9  # noqa: E731
+        total = int(subprocess.run(["sysctl", "-n", "hw.memsize"], capture_output=True, text=True).stdout) / 1e9
+        free = n("Pages free") + n("Pages inactive") + n("Pages speculative")
+        out["mem_total_gb"], out["mem_used_gb"] = round(total, 1), round(total - free, 1)
+    except Exception:
+        pass
+    try:
+        st = os.statvfs("/")
+        out["disk_free_gb"] = round(st.f_bavail * st.f_frsize / 1e9, 1)
+    except Exception:
+        pass
+    out["cpus"] = os.cpu_count()
+    out["db_mb"] = round(_CACHE["dbsize"] / 1048576)
+    return out
+
+
+def live() -> dict:
+    out: dict = {"t": time.time(), "load": os.getloadavg(), "db": None, "api": {"up": False}, "workers": [], "classes": []}
+    db_snapshot()
+    out["db"], out["classes"], out["dataset"] = _CACHE["db"], _CACHE["classes"], _CACHE["dataset"]
+    out["system"] = system_health()
     heads = []
     try:
         cfg = json.loads(HEADS.read_text()) if HEADS.exists() else {"pids": [int(PIDFILE.read_text())], "urls": [API]}
@@ -62,7 +99,7 @@ def live() -> dict:
         head = {"url": url, "pid": pid, "up": False, "ms": None, "workers": []}
         try:
             t = time.perf_counter()
-            urllib.request.urlopen(f"{url}/api/v1/health/live", timeout=1).read()
+            urllib.request.urlopen(f"{url}/api/v1/health/live", timeout=4).read()
             head.update(up=True, ms=round((time.perf_counter() - t) * 1000, 1))
         except Exception:
             pass

@@ -13,6 +13,12 @@ from .errors import ApiError
 
 
 def admin_device_stats() -> dict[str, int]:
+    from .ttl_cache import cached
+
+    return cached("admin_device_stats", 10.0, _admin_device_stats_uncached)
+
+
+def _admin_device_stats_uncached() -> dict[str, int]:
     with _connect() as conn:
         row = conn.execute(
             """
