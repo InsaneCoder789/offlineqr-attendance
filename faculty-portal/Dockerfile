@@ -1,9 +1,9 @@
-FROM node:22-alpine AS dependencies
+FROM node:26-alpine AS dependencies
 WORKDIR /workspace/faculty-portal
 COPY faculty-portal/package.json faculty-portal/package-lock.json ./
 RUN npm ci
 
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /workspace/faculty-portal
 COPY --from=dependencies /workspace/faculty-portal/node_modules ./node_modules
 COPY faculty-portal ./
@@ -11,7 +11,7 @@ COPY faculty-portal ./
 COPY shared /workspace/shared
 RUN npm run build && npm prune --omit=dev
 
-FROM node:22-alpine AS runtime
+FROM node:26-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 # The server is started with node directly, so the bundled package managers are removed.
