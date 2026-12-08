@@ -3,7 +3,7 @@ starlette==1.6.0
 uvicorn[standard]==0.35.0
 psycopg[binary]==3.2.13
 pydantic==2.11.7
-httpx==0.28.1
+httpx==0.29.0
 PyNaCl==1.6.2
 argon2-cffi==25.1.0
 redis==8.1.0
