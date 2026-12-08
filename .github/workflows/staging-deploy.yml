@@ -66,7 +66,7 @@ jobs:
           strip_components: 2
       - name: Pull, migrate, restart
         if: steps.gate.outputs.enabled == 'true'
-        uses: appleboy/ssh-action@v1.0.3
+        uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ secrets.STAGING_HOST }}
           username: ${{ secrets.STAGING_USER }}
