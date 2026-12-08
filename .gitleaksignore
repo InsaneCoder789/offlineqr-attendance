@@ -1,0 +1,6 @@
+# Reviewed false positives. Each is public test data, not a credential.
+# The sample WebSocket key printed in RFC 6455, and a deliberately wrong password.
+45ecf7a6772a782f7cb05878389679fa2b068b04:scripts/pentest_api.py:generic-api-key:257
+45ecf7a6772a782f7cb05878389679fa2b068b04:scripts/pentest_api.py:generic-api-key:271
+# Cross-platform protocol test vector (its seed is the byte "*" repeated).
+9928c915b266f3edff73fe0fd687fafb9922bf65:shared/fixtures/device_enrollment_ed25519_vector.json:generic-api-key:5
