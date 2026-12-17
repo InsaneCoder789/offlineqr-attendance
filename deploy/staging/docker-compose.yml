@@ -37,6 +37,9 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
       CORS_ALLOWED_ORIGINS: https://${PORTAL_HOST}
+      # Passkeys are bound to this host name. Changing it invalidates every enrolled passkey.
+      WEBAUTHN_RP_ID: ${PORTAL_HOST}
+      WEBAUTHN_ORIGINS: https://${PORTAL_HOST}
     depends_on:
       migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }

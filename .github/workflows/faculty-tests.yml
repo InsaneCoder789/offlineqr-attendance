@@ -28,3 +28,20 @@ jobs:
           cache-dependency-path: faculty-portal/package-lock.json
       - run: npm ci
       - run: npm test
+
+  student-e2e:
+    name: Student app browser tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: faculty-portal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: faculty-portal/package-lock.json
+      - run: npm ci
+      # Builds the app in mock mode into its own folder, serves it, and drives the Chrome that ships on the runner.
+      - run: npm run test:e2e

@@ -49,6 +49,8 @@ jobs:
 
   android:
     name: Signed Android release evidence
+    # Flutter client is parked; set the FLUTTER_RELEASES repository variable to true to build it.
+    if: ${{ vars.FLUTTER_RELEASES == 'true' }}
     runs-on: ubuntu-latest
     defaults:
       run:

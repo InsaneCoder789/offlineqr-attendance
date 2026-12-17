@@ -113,3 +113,75 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: pentest-report, path: pentest-report.json }
+
+  crypto:
+    name: Crypto inventory and quantum-readiness
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Fails on an unlisted quantum-breakable algorithm or short-hash use, any broken hash, or an overdue review date.
+      - run: python scripts/crypto_inventory.py --report crypto-report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: crypto-inventory, path: crypto-report }
+
+  dependencies:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - run: python -m pip install pip-audit && pip-audit -r backend/requirements.txt --strict
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: faculty-portal/package-lock.json }
+      - run: npm --prefix faculty-portal ci
+      - run: npm --prefix faculty-portal audit --audit-level=low
+
+  attacks:
+    name: Web presence attack suite
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 12
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - run: python -m pip install -r backend/requirements.txt
+      - run: DB_NAME=attack_ci scripts/db_reset.sh
+      - name: Start the API exactly as staging runs it
+        env:
+          APP_ENV: staging
+          PASSWORD_AUTH_ENABLED: "true"
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/attack_ci
+          REDIS_URL: redis://127.0.0.1:6379/0
+          INSTITUTION_SIGNING_SEED_B64URL: Y2ktb25seS1zaWduaW5nLXNlZWQtMzItYnl0ZXMhISE
+          INSTITUTION_SIGNING_KEY_ID: institution-root-2026-01
+          CORS_ALLOWED_ORIGINS: https://localhost
+          WEBAUTHN_RP_ID: localhost
+          WEBAUTHN_ORIGINS: https://localhost
+          FACULTY_COOKIE_SECURE: "true"
+          TRUSTED_PROXY_HOPS: "0"
+          CAMPUS_EGRESS_CIDRS: 203.0.113.0/24
+          WIFI_INGEST_TOKEN: ci-only-ingest-token-not-a-secret
+        run: |
+          uvicorn backend.app.main:app --host 127.0.0.1 --port 8213 --no-server-header > "$RUNNER_TEMP/api.log" 2>&1 &
+          for attempt in $(seq 1 30); do curl -sf http://127.0.0.1:8213/api/v1/health/ready && break; sleep 1; done
+      - run: python scripts/attack_suite.py --base http://127.0.0.1:8213 --ingest-token ci-only-ingest-token-not-a-secret --database-url postgresql://postgres:postgres@127.0.0.1:5432/attack_ci --report attack-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: attack-report, path: attack-report.json }

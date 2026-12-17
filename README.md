@@ -33,7 +33,7 @@ The repository is institution-neutral. Development fixtures use fictional names,
 
 The current architecture supports an institution-specific deployment. Shared SaaS tenancy, tenant-scoped database authorization, commercial module entitlements, subscription billing, customer provisioning and production delivery are pending. A configurable email domain is not tenant isolation.
 
-OfflineQR Attendance is an offline-first attendance ecosystem for educational institutions. It combines a Flutter student application, a Next.js faculty portal, an ICT device-governance console, and a FastAPI backend backed by PostgreSQL and Redis.
+OfflineQR Attendance is an offline-first attendance ecosystem for educational institutions. It combines a student web app (installable to the Home Screen, with passkey sign-in), a Next.js faculty portal, an ICT device-governance console, and a FastAPI backend backed by PostgreSQL and Redis.
 
 The classroom workflow does not stop when Internet access disappears. A student can scan a valid classroom QR, create a device-signed proof, and preserve it in a durable local outbox. When connectivity returns, the backend re-verifies the proof and the faculty roster reflects the accepted attendance.
 
@@ -43,7 +43,7 @@ The system is designed to be **proxy-resistant, device-bound, tamper-evident, au
 
 | Surface | Purpose | Core capabilities |
 | --- | --- | --- |
-| Student app | Capture and understand attendance | Timetable, course attendance, secure in-app scanner, offline logger, device status, Institution portal shortcuts |
+| Student web app (`/student`) | Capture and understand attendance | Timetable, course attendance, in-app scanner, offline outbox, passkey on the phone's secure chip, class-time sign-out lock, Institution portal shortcuts |
 | Faculty portal | Operate classroom sessions | Today's classes, dynamic QR, live roster, projector mode, manual attestation, records and reconciliation |
 | ICT portal | Govern identity and devices | Device inventory, replacement approval, one-time activation, revocation, password recovery and audit history |
 | Backend | Enforce institutional truth | Authentication, eligibility, signatures, duplicates, session lifecycle, synchronization and reporting |
@@ -81,7 +81,8 @@ flowchart LR
 
 | Layer | Technology |
 | --- | --- |
-| Mobile | Flutter, Dart, SQLite, platform secure storage |
+| Student app | Next.js PWA, WebAuthn passkeys, IndexedDB offline outbox, service worker |
+| Parked mobile client | Flutter, Dart (kept in `client/`, not built by CI) |
 | Faculty and ICT web | Next.js App Router, React, TypeScript |
 | API | FastAPI, Python |
 | Durable authority | PostgreSQL |
@@ -201,8 +202,9 @@ Faculty access is scoped at the API and database boundary. Real institutional us
 backend/                 FastAPI routes, domain services and security controls
 backend/migrations/      PostgreSQL schema and lifecycle migrations
 backend/tests/           API, protocol, database, identity and device tests
-client/                  Flutter student app and offline-first local store
-faculty-portal/          Next.js faculty and ICT portal
+faculty-portal/src/app/student/  Student web app (the student product)
+client/                  Parked Flutter app, kept for reference; its CI runs only by hand
+faculty-portal/          Next.js faculty portal, ICT portal and student web app
 shared/fixtures/         Cross-platform cryptographic protocol vectors
 scripts/                 Database, import and verification utilities
 .github/workflows/       Ten independent CI checks and release publishing
@@ -218,7 +220,6 @@ deploy/editorial/        Isolated editorial website and proposal PDF endpoint
 - Redis 7
 - Python 3.11
 - Node.js 22
-- Flutter 3.47.2
 
 ### 1. Prepare the Database
 
@@ -248,15 +249,11 @@ npm run dev
 
 Open `http://127.0.0.1:5173`.
 
-### 4. Start the Student App
+### 4. Open the Student App
 
-```bash
-cd client
-flutter pub get
-flutter run --dart-define=API_BASE_URL=http://YOUR_HOST:8000
-```
+The student app is served by the same Next.js server at `http://127.0.0.1:5173/student`. On a phone, open it in Safari or Chrome, add it to the Home Screen, sign in and set up the passkey. Passkeys need HTTPS on a real domain; `localhost` is the only exception.
 
-Use `http://10.0.2.2:8000` from the Android emulator. A physical phone must use the development machine's reachable LAN address; `127.0.0.1` on the phone refers to the phone itself.
+The Flutter app in `client/` is parked. Its workflows (Mobile Static Analysis, Mobile Unit Tests, Android and iOS builds) run only when started by hand, and the release workflow builds an APK only when the `FLUTTER_RELEASES` repository variable is `true`.
 
 ## Independent Quality Gates
 
@@ -267,13 +264,13 @@ GitHub displays each boundary as a separate workflow, so one failure cannot hide
 | Backend Tests | FastAPI protocol and service behavior with PostgreSQL and Redis |
 | Database Contract | Migrations, seed integrity, constraints and invariants |
 | Backend Security Audit | Python dependency vulnerability audit |
-| Faculty Portal Tests | React and portal unit tests |
+| Faculty Portal Tests | Portal and student web app unit tests, plus the student end-to-end suite |
 | Faculty Portal Build | TypeScript and production Next.js build |
 | Faculty Dependency Audit | Production npm vulnerability audit |
-| Mobile Static Analysis | Dart analyzer with fatal informational findings |
-| Mobile Unit Tests | Flutter protocol, persistence, sync and UI tests |
-| Android Debug Build | Backward-compatible Android APK compilation |
 | Container Build Verification | Backend and faculty portal production images |
+| Security Scan | Crypto inventory and attack suite (`scripts/security_gate.sh`) |
+
+The parked Flutter workflows still exist and can be run by hand.
 
 Tags matching `v*` run the separate release workflow and publish container images to GHCR.
 

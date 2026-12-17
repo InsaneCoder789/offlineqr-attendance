@@ -1,9 +1,9 @@
 name: Android 16 KB Compatibility
 
 on:
-  pull_request:
-  push:
-    branches: [main]
+  # Flutter client is parked: the student web app at /student is the product.
+  # Run by hand when the Flutter code needs checking.
+  workflow_dispatch:
 
 permissions:
   contents: read
