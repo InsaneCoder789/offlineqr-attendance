@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import logging
+
+import os
 from datetime import UTC, date, datetime, time, timedelta
 from uuid import UUID
 import secrets
@@ -27,6 +30,7 @@ from .attendance_protocol import (
     sign,
     verify,
 )
+from .assurance_service import apply_assessment, record_evidence
 from .config import get_settings
 from .db import connect
 from .device_crypto import verify_signature
@@ -300,6 +304,16 @@ def get_faculty_session(faculty_id: UUID, session_id: UUID) -> dict:
         return session
 
 
+def _score_signals(conn, session_id: UUID) -> None:
+    """Score Wi-Fi signal evidence for the session. Failure here must never stop a class from closing."""
+    from . import signal_service
+    try:
+        with conn.transaction():
+            signal_service.score_session(conn, session_id)
+    except Exception:  # noqa: BLE001
+        logging.getLogger("offlineqr.signal").exception("signal scoring failed for session %s", session_id)
+
+
 def close_attendance_session(faculty_id: UUID, session_id: UUID) -> dict:
     with _connect() as conn:
         with conn.transaction():
@@ -317,6 +331,7 @@ def close_attendance_session(faculty_id: UUID, session_id: UUID) -> dict:
                 [session_id],
             )
             _audit(conn, "ATTENDANCE_SESSION_CLOSED", "attendance_session", session_id, str(faculty_id))
+            _score_signals(conn, session_id)
             session = _session_by_id(conn, session_id)
             session["authorization"] = _authorization_for_session(conn, session_id, include_private=True)
             return session
@@ -369,7 +384,8 @@ def faculty_roster(faculty_id: UUID, session_id: UUID) -> list[dict]:
                    r.student_name_snapshot AS display_name,
                    ar.status::text AS attendance_status,
                    ar.method::text AS attendance_method,
-                   ac.claim_state::text AS claim_state
+                   ac.claim_state::text AS claim_state,
+                   ar.assurance_level, COALESCE(ar.needs_review, false) AS needs_review
             FROM attendance_session_roster r
             LEFT JOIN attendance_records ar
               ON ar.attendance_session_id = r.attendance_session_id
@@ -929,6 +945,13 @@ def _reconcile_attendance_proof(conn, submission: dict) -> dict:
         )
         _audit(conn, "ATTENDANCE_PROOF_ACCEPTED", "attendance_proof", proof["proof_id"], str(proof["student_id"]))
     record = record_cursor.fetchone()
+    # Assurance evidence for native proofs: the device key signed the proof and the signed QR was current.
+    for kind, points in (("QR_EPOCH", 0), ("DEVICE_KEY", 50)):
+        record_evidence(
+            conn, session_id=proof["session_id"], student_id=proof["student_id"], kind=kind, verified=True,
+            points=points, signal={"source": "native_proof"}, proof_id=proof["proof_id"],
+        )
+    apply_assessment(conn, proof["session_id"], proof["student_id"])
     return {
         "proof_id": proof["proof_id"],
         "result": "ACCEPTED",
@@ -1187,6 +1210,10 @@ def _require_faculty_offering(conn, faculty_id: UUID, course_offering_id: UUID) 
         raise ApiError("FACULTY_NOT_AUTHORIZED", "Faculty cannot access this course.", 403)
 
 
+# Demo and test environments only (DEMO_NO_TIME_LIMITS=1): run any class at any hour. Never set this in production.
+NO_TIME_LIMITS = os.environ.get("DEMO_NO_TIME_LIMITS", "").lower() in {"1", "true", "yes"}
+
+
 def _ensure_authorization(conn, session_id: UUID, faculty_id: UUID, course_offering_id: UUID, scheduled_start: datetime, scheduled_end: datetime) -> dict:
     now = datetime.now(UTC)
     existing = _authorization_for_session(conn, session_id, include_private=True)
@@ -1194,15 +1221,19 @@ def _ensure_authorization(conn, session_id: UUID, faculty_id: UUID, course_offer
         valid_from = _aware(existing["valid_from"])
         valid_until = _aware(existing["valid_until"])
         maximum_lifetime = timedelta(seconds=SESSION_AUTHORIZATION_MAX_SECONDS)
-        if valid_until - valid_from <= maximum_lifetime:
+        if NO_TIME_LIMITS and valid_until < now + timedelta(hours=6):
+            # Testing only: a class can be run at any hour, so its credentials are renewed for the rest of the day.
+            valid_from = now - timedelta(minutes=1)
+            valid_until = now + timedelta(hours=11)
+        elif valid_until - valid_from <= maximum_lifetime:
             return existing
-
-        # Repair authorizations issued by older builds that exceeded the
-        # mobile verifier's bounded trust window.
-        valid_from = valid_until - maximum_lifetime
+        else:
+            # Repair authorizations issued by older builds that exceeded the
+            # mobile verifier's bounded trust window.
+            valid_from = valid_until - maximum_lifetime
         conn.execute(
-            "UPDATE session_authorizations SET valid_from = %s WHERE id = %s",
-            [valid_from, existing["authorization_id"]],
+            "UPDATE session_authorizations SET valid_from = %s, valid_until = %s WHERE id = %s",
+            [valid_from, valid_until, existing["authorization_id"]],
         )
         repaired = _authorization_for_session(conn, session_id, include_private=True)
         canonical = canonical_session_authorization(
@@ -1225,6 +1256,9 @@ def _ensure_authorization(conn, session_id: UUID, faculty_id: UUID, course_offer
     session_private_key = _b64(bytes(key))
     valid_from = min(scheduled_start - timedelta(minutes=15), now - timedelta(minutes=1))
     valid_until = max(scheduled_end + timedelta(minutes=15), now + timedelta(hours=2))
+    if NO_TIME_LIMITS:
+        valid_from = now - timedelta(minutes=1)
+        valid_until = now + timedelta(hours=11)
     maximum_lifetime = timedelta(seconds=SESSION_AUTHORIZATION_MAX_SECONDS)
     if valid_until - valid_from > maximum_lifetime:
         valid_from = valid_until - maximum_lifetime
