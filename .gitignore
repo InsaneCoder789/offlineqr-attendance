@@ -68,3 +68,7 @@ deploy/editorial/server-assets/
 /deploy/editorial/src/app/terms/
 /deploy/editorial/src/app/contact/
 /deploy/editorial/src/app/accessibility/
+security/out/
+
+deploy/demo/run/
+deploy/demo/signing-seed
