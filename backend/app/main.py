@@ -2,6 +2,7 @@ import logging
 import secrets
 import asyncio
 import psycopg
+from psycopg.rows import dict_row
 from contextlib import asynccontextmanager
 from time import perf_counter
 from uuid import UUID
@@ -100,6 +101,7 @@ from .admin_service import (
     admin_pending_replacements,
 )
 from .admin_overview_service import admin_faculty, admin_student_detail, admin_students, admin_system_overview
+from . import assurance_routes, presence_routes, web_auth_routes
 from .errors import ApiError, api_error_handler, invalid_input_handler
 from .repositories import (
     bootstrap_student_sync,
@@ -111,7 +113,8 @@ from .repositories import (
     student_enrollments,
 )
 from .redis_service import assert_available, faculty_session, publish_session_event, revoke_faculty_session, session_event_version, student_session
-from .redis_service import create_faculty_session, create_student_session
+from .redis_service import create_faculty_session, create_student_session, revoke_student_sessions
+from . import class_lock_service
 from .oidc_service import verify_oidc_identity
 from .security import BodySizeLimitMiddleware, RedisRateLimitMiddleware, SecurityHeadersMiddleware
 from .schemas import (
@@ -164,11 +167,15 @@ app.add_middleware(
     ]),
     allow_origin_regex=(r"http://(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+):\d+" if settings.development_enabled else None),
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "X-CSRF-Token", "X-Correlation-Id"],
 )
 app.add_middleware(BodySizeLimitMiddleware)  # added last = outermost: oversized bodies never reach any other layer
 logger = logging.getLogger("offlineqr_attendance.sync")
+
+app.include_router(web_auth_routes.router)
+app.include_router(presence_routes.router)
+app.include_router(assurance_routes.router)
 
 
 def _require_development_identity() -> None:
@@ -278,8 +285,26 @@ def dev_login(payload: DevLoginIn) -> dict:
 def student_login(payload: StudentLoginIn) -> dict:
     if not settings.password_auth_enabled:
         raise ApiError("PASSWORD_AUTH_DISABLED", "Use institutional sign-in.", 403)
-    profile, token = authenticate_student(payload.roll_number, payload.password)
+    profile, token = authenticate_student(payload.roll_number, payload.password, payload.device_credential_id)
     return {**profile, "access_token": token, "expires_in": get_settings().student_session_ttl_seconds}
+
+
+@app.get("/api/v1/student/class-lock")
+def student_class_lock(request: Request) -> dict:
+    """Whether this student's class is live, so the app can disable sign-out and explain why."""
+    student_id = _student_id_from_request(request)
+    with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:
+        return class_lock_service.lock_status(conn, student_id)
+
+
+@app.post("/api/v1/student/auth/logout")
+def student_logout(request: Request) -> dict:
+    """Server sign-out. Refused while the student's class is live, so a session cannot be handed over mid-class."""
+    student_id = _student_id_from_request(request)
+    with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:
+        class_lock_service.check_sign_out(conn, student_id)
+    revoke_student_sessions(student_id)
+    return {"result": "signed_out"}
 
 
 @app.post("/api/v1/student/auth/oidc", response_model=StudentLoginOut)

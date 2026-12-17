@@ -13,6 +13,7 @@ from psycopg.rows import dict_row
 from .config import get_settings
 from .db import connect
 from .errors import ApiError
+from . import class_lock_service
 from .redis_service import create_student_session, revoke_student_sessions
 
 
@@ -42,7 +43,7 @@ def _lockout_for(failures: int) -> timedelta | None:
     return _LOCKOUT_STEPS.get(failures, _LOCKOUT_MAX)
 
 
-def authenticate_student(roll_number: str, password: str) -> tuple[dict, str]:
+def authenticate_student(roll_number: str, password: str, device_credential_id: str | None = None) -> tuple[dict, str]:
     roll = _normalize_roll(roll_number)
     now = datetime.now(UTC)
     rejected = False
@@ -87,6 +88,14 @@ def authenticate_student(roll_number: str, password: str) -> tuple[dict, str]:
                     profile = _profile(dict(row))
     if rejected:
         raise ApiError("INVALID_CREDENTIALS", "Invalid roll number or password.", 401)
+    student_id = UUID(str(profile["id"]))
+    with _connect() as conn:
+        with conn.transaction():
+            refusal = class_lock_service.check_sign_in(conn, student_id, device_credential_id)
+    if refusal is not None:
+        raise refusal
+    # One session per student: a new sign-in ends every other one.
+    revoke_student_sessions(student_id)
     return profile, create_student_session(
         profile["id"], must_change_password=profile["must_change_password"]
     )

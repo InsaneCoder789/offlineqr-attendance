@@ -12,6 +12,8 @@ BASE = {
     "REDIS_URL": "redis://127.0.0.1:6379/0",
     "CORS_ALLOWED_ORIGINS": "https://faculty.example.edu",
     "INSTITUTION_TIMEZONE": "Asia/Kolkata",
+    "WEBAUTHN_RP_ID": "attendance.example.edu",
+    "WEBAUTHN_ORIGINS": "https://attendance.example.edu",
 }
 
 
@@ -34,6 +36,14 @@ class EnvironmentTierTest(unittest.TestCase):
             self._validate(APP_ENV="staging", INSTITUTION_SIGNING_SEED_B64URL="ERERERERERERERERERERERERERERERERERERERERERE")
         with self.assertRaises(RuntimeError):
             self._validate(APP_ENV="staging", CORS_ALLOWED_ORIGINS="")
+
+    def test_staging_refuses_missing_or_insecure_webauthn_settings(self) -> None:
+        for env in ({"WEBAUTHN_RP_ID": ""}, {"WEBAUTHN_ORIGINS": ""}, {"WEBAUTHN_ORIGINS": "http://attendance.example.edu"}):
+            with self.assertRaises(RuntimeError, msg=env):
+                self._validate(APP_ENV="staging", **env)
+        with mock.patch.dict(os.environ, {k: v for k, v in BASE.items() if not k.startswith("WEBAUTHN")} | {"APP_ENV": "staging"}, clear=True):
+            with self.assertRaises(RuntimeError):
+                validate_production_settings()
 
     def test_production_still_requires_oidc_attestation_and_no_passwords(self) -> None:
         with self.assertRaises(RuntimeError):

@@ -28,6 +28,11 @@ class Settings:
     device_attestation_required: bool
     device_attestation_verifier_url: str
     device_attestation_verifier_token: str
+    webauthn_rp_id: str = "localhost"
+    webauthn_rp_name: str = "OfflineQR Attendance"
+    webauthn_origins: tuple[str, ...] = ("http://localhost:5201", "http://localhost:3000")
+    webauthn_attestation_roots_dir: str = ""
+    webauthn_require_pq: bool = False
 
     @property
     def development_enabled(self) -> bool:
@@ -85,6 +90,15 @@ def get_settings() -> Settings:
         in {"1", "true", "yes"},
         device_attestation_verifier_url=os.environ.get("DEVICE_ATTESTATION_VERIFIER_URL", ""),
         device_attestation_verifier_token=os.environ.get("DEVICE_ATTESTATION_VERIFIER_TOKEN", ""),
+        webauthn_rp_id=os.environ.get("WEBAUTHN_RP_ID", "localhost"),
+        webauthn_rp_name=os.environ.get("WEBAUTHN_RP_NAME", "OfflineQR Attendance"),
+        webauthn_origins=tuple(
+            origin.strip()
+            for origin in os.environ.get("WEBAUTHN_ORIGINS", "http://localhost:5201,http://localhost:3000").split(",")
+            if origin.strip()
+        ),
+        webauthn_attestation_roots_dir=os.environ.get("WEBAUTHN_ATTESTATION_ROOTS_DIR", ""),
+        webauthn_require_pq=os.environ.get("WEBAUTHN_REQUIRE_PQ", "").lower() in {"1", "true", "yes"},
     )
 
 
@@ -113,6 +127,10 @@ def validate_production_settings() -> None:
         ZoneInfo(settings.institution_timezone)
     except ZoneInfoNotFoundError as exc:
         raise RuntimeError("INSTITUTION_TIMEZONE must be a valid IANA timezone") from exc
+    if not os.environ.get("WEBAUTHN_RP_ID") or not os.environ.get("WEBAUTHN_ORIGINS"):
+        raise RuntimeError("WEBAUTHN_RP_ID and WEBAUTHN_ORIGINS must be set outside development")
+    if any(not origin.startswith("https://") for origin in settings.webauthn_origins):
+        raise RuntimeError("WEBAUTHN_ORIGINS must use HTTPS outside development")
     if settings.app_env == "staging":
         # Staging and pilots may use password sign-in and skip device attestation, but keep every
         # other production control (no dev identity headers, secure cookies, Redis, real signing key).

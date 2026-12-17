@@ -133,6 +133,17 @@ def complete_enrollment(
                 )
             )
 
+            # A student may have one active device: a native registration or a browser passkey.
+            if conn.execute(
+                "SELECT 1 FROM webauthn_credentials WHERE student_id = %s AND status = 'ACTIVE'",
+                [student_id],
+            ).fetchone() is not None:
+                raise ApiError(
+                    "ACTIVE_PASSKEY_EXISTS",
+                    "This student already uses a passkey. Ask ICT to revoke it before enrolling a device.",
+                    409,
+                )
+
             active = _active_device(conn, student_id)
             if active is not None:
                 _audit(

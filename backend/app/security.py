@@ -73,6 +73,7 @@ class RedisRateLimitMiddleware(BaseHTTPMiddleware):
 
     protected_prefixes = (
         "/api/v1/attendance",
+        "/api/v1/web",
         "/api/v1/devices",
         "/api/v1/faculty",
         "/api/v1/student/auth",
@@ -90,7 +91,7 @@ class RedisRateLimitMiddleware(BaseHTTPMiddleware):
             scope, limit = "faculty-auth", 120
         elif path.startswith("/api/v1/student/auth"):
             scope, limit = "student-auth", 120
-        elif path.startswith("/api/v1/attendance"):
+        elif path.startswith(("/api/v1/attendance", "/api/v1/web/proofs", "/api/v1/web/spot-checks")):
             scope, limit = "attendance", ATTENDANCE_RATE_PER_MIN
         else:
             scope, limit = path.split("/")[3], 180

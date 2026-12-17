@@ -108,6 +108,8 @@ class RosterStudentOut(BaseModel):
     attendance_status: str | None
     attendance_method: str | None
     claim_state: str | None
+    assurance_level: str | None = None
+    needs_review: bool = False
 
 
 class FacultyCourseOut(BaseModel):

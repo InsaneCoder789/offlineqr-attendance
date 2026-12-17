@@ -92,3 +92,9 @@ class InputAndSurfaceHardeningTest(unittest.TestCase):
 
         response = TestClient(app).get("/api/v1/health")
         self.assertEqual(response.headers["content-security-policy"], "default-src 'none'; frame-ancestors 'none'")
+
+
+class WebRateLimitScopeTest(unittest.TestCase):
+    def test_web_proof_paths_use_the_attendance_bucket(self) -> None:
+        from backend.app.security import RedisRateLimitMiddleware
+        self.assertIn("/api/v1/web", RedisRateLimitMiddleware.protected_prefixes)

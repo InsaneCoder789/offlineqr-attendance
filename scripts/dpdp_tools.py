@@ -67,6 +67,8 @@ ERASE_STEPS = [
     ("device activation tokens", "DELETE FROM device_activation_tokens WHERE student_id = %(sid)s"),
     ("device challenges", "DELETE FROM device_challenges WHERE student_id = %(sid)s"),
     ("sync cursors", "DELETE FROM sync_cursors WHERE student_id = %(sid)s"),
+    ("passkeys", "DELETE FROM webauthn_credentials WHERE student_id = %(sid)s"),
+    ("wi-fi association records", "DELETE FROM wifi_associations WHERE student_id = %(sid)s"),
     ("device details", "UPDATE device_registrations SET status = 'REVOKED', revoked_at = COALESCE(revoked_at, now()), "
                        "display_label = NULL, manufacturer = NULL, device_model = NULL, os_version = NULL, "
                        "app_instance_metadata = '{}'::jsonb, risk_flags = '[]'::jsonb WHERE student_id = %(sid)s"),
@@ -115,6 +117,7 @@ RETENTION_RULES = [
      "UPDATE device_registrations SET manufacturer = NULL, device_model = NULL, os_version = NULL, display_label = NULL, "
      "app_instance_metadata = '{}'::jsonb WHERE status = 'REVOKED' AND revoked_at < now() - interval '365 days' "
      "AND (manufacturer IS NOT NULL OR device_model IS NOT NULL OR os_version IS NOT NULL OR display_label IS NOT NULL)"),
+    ("wifi association records (30 days)", "DELETE FROM wifi_associations WHERE last_seen_at < now() - interval '30 days'"),
     ("audit log entries (730 days)", "DELETE FROM audit_logs WHERE occurred_at < now() - interval '730 days'"),
 ]
 

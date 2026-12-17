@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict
 
 
 class StudentOut(BaseModel):
@@ -18,6 +18,8 @@ class DevLoginIn(BaseModel):
 class StudentLoginIn(BaseModel):
     roll_number: str
     password: str
+    # The passkey this phone holds, remembered by the app across sign-outs. Used by the class-time lock.
+    device_credential_id: str | None = Field(default=None, max_length=1400)
 
 
 class OidcTokenIn(BaseModel):
