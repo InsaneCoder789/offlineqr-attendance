@@ -1,0 +1,112 @@
+{
+  "generated_at": "2026-12-12T19:12:15.913748+00:00",
+  "base": "http://127.0.0.1:8231",
+  "database": "offlineqr_test_gate_43077",
+  "origin": "https://localhost",
+  "ingest_token_given": true,
+  "summary": {
+    "PASS": 14,
+    "FAIL": 0,
+    "SKIP": 0
+  },
+  "results": [
+    {
+      "id": "a",
+      "title": "Bot signs without user verification",
+      "status": "PASS",
+      "detail": "rejected: REJECTED USER_NOT_VERIFIED",
+      "seconds": 0.35
+    },
+    {
+      "id": "b",
+      "title": "Assertion replay and counter rollback",
+      "status": "PASS",
+      "detail": "identical resubmit -> ALREADY_ACCEPTED; captured assertion on new session rejected; counter rollback -> REJECTED COUNTER_ROLLBACK",
+      "seconds": 0.43
+    },
+    {
+      "id": "c",
+      "title": "Tampered and stale QR",
+      "status": "PASS",
+      "detail": "tampered epoch/challenge/signature/session id rejected; stale QR (40s) -> ACCEPTED flagged",
+      "seconds": 40.36
+    },
+    {
+      "id": "d",
+      "title": "QR relayed to an off-campus student",
+      "status": "PASS",
+      "detail": "ACCEPTED and flagged (REVIEW, reasons: Scanned the live QR code, Phone was unlocked with biometrics, No campus network evidence)",
+      "seconds": 0.27
+    },
+    {
+      "id": "e",
+      "title": "Off-campus emulator style client",
+      "status": "PASS",
+      "detail": "accepted but flagged for review (REVIEW); spoofed 10.20.0.1 headers and a junk beacon token gave no credit",
+      "seconds": 0.26
+    },
+    {
+      "id": "f",
+      "title": "Another student's credential",
+      "status": "PASS",
+      "detail": "all three cross-student variants rejected: PASSKEY_NOT_OWNER, PASSKEY_NOT_OWNER, PASSKEY_NOT_OWNER",
+      "seconds": 0.45
+    },
+    {
+      "id": "g",
+      "title": "Revoked credential",
+      "status": "PASS",
+      "detail": "post-revocation proof rejected PASSKEY_REVOKED; proof captured before revocation accepted and flagged for review",
+      "seconds": 0.76
+    },
+    {
+      "id": "h",
+      "title": "Storage wipe recovery",
+      "status": "PASS",
+      "detail": "direct re-enrolment blocked (409 REPLACEMENT_REQUIRED); request, approval and new registration worked, new passkey scanned (ACCEPTED), old passkey refused (PASSKEY_REVOKED), approval not reusable",
+      "seconds": 0.78
+    },
+    {
+      "id": "i",
+      "title": "Beacon token relay, forgery, wrong room",
+      "status": "PASS",
+      "detail": "valid token -> OK; delayed, forged and wrong-room tokens gave no credit (all flagged)",
+      "seconds": 1.35
+    },
+    {
+      "id": "j",
+      "title": "Wi-Fi ingest abuse",
+      "status": "PASS",
+      "detail": "missing, wrong and empty tokens rejected; 20000-event batch -> 413; future-dated events earned no credit",
+      "seconds": 0.6
+    },
+    {
+      "id": "k",
+      "title": "Spot check selection and non-responders",
+      "status": "PASS",
+      "detail": "3 of 10 selected; responder -> 200 ACCEPTED; 2 non-responders marked NO_RESPONSE, records stay PRESENT, level REVIEW, reasons: Scanned the live QR code | Phone was unlocked with biometrics | No campus network evidence | 7057590036 did not respond  (anomaly_scan --apply exit 0)",
+      "seconds": 3.86
+    },
+    {
+      "id": "l",
+      "title": "Co-scan anomaly detection",
+      "status": "PASS",
+      "detail": "pair flagged as CO_SCAN severity 2 (anomaly_scan --apply exit 0); 0 CO_SCAN anomalies touch honest students only (other kinds, such as room changes from the harness reusing students across rooms, are not counted)",
+      "seconds": 123.17
+    },
+    {
+      "id": "m",
+      "title": "Honest high-assurance student",
+      "status": "PASS",
+      "detail": "passkey with verification, Wi-Fi association and beacon token gave HIGH with no review",
+      "seconds": 0.32
+    },
+    {
+      "id": "n",
+      "title": "Enrolment rate limits",
+      "status": "PASS",
+      "detail": "429 after 11 requests",
+      "seconds": 0.46
+    }
+  ]
+}

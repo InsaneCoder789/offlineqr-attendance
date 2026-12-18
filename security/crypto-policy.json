@@ -1,0 +1,287 @@
+{
+  "owner": "security",
+  "note": "Every quantum-breakable or SHA-256 use must be listed here with a reason, a mitigation and a review date. scripts/crypto_inventory.py fails CI on anything unlisted.",
+  "entries": [
+    {
+      "category": "BROKEN",
+      "algorithm": "MD5",
+      "file": "scripts/radius_ingest.py",
+      "protocol_mandated": true,
+      "reason": "RADIUS accounting (RFC 2866) defines its request and response authenticators with MD5. The access points speak it and cannot be changed.",
+      "mitigation": "MD5 is used only to check packet authenticators with a long shared secret, never for passwords or stored data. Run accounting over a private management network or RadSec (RFC 6614). The Wi-Fi evidence is one scored signal, not an identity.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "ECDSA/P-256",
+      "file": "backend/app/oidc_service.py",
+      "reason": "Verifies the college identity provider's JWT signatures (RS256 or ES256). The algorithm is the provider's choice.",
+      "mitigation": "Tokens live minutes and are verified server-side only. Ask the provider for ML-DSA JOSE tokens when offered; no sign-in secret is stored.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "ECDSA/P-256",
+      "file": "faculty-portal/src/components/demo/DemoSandbox.tsx",
+      "reason": "The browser sandbox simulates a passkey and a hash for teaching.",
+      "mitigation": "No production path and no real data. Runs only in the browser.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "ECDSA/P-256",
+      "file": "faculty-portal/src/lib/demo/sandbox.ts",
+      "reason": "The browser sandbox simulates a passkey and a hash for teaching.",
+      "mitigation": "No production path and no real data. Runs only in the browser.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "ECDSA/P-256",
+      "file": "scripts/attack_suite.py",
+      "reason": "Test and load tooling that plays the part of a phone or authenticator.",
+      "mitigation": "Never deployed. Uses throwaway keys on scratch databases.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": ".github/workflows/operations-readiness.yml",
+      "reason": "Signs or checks the institution root and the Android update manifest.",
+      "mitigation": "Offline, operator-run release step. Plan: move release signing to ML-DSA or SLH-DSA before the updater ships.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "backend/app/attendance_service.py",
+      "reason": "Institution QR root signing and native device keys use Ed25519.",
+      "mitigation": "The QR lives about 40 seconds and is also matched to a stored per-session challenge. Web proofs add ML-DSA-65. Planned: ML-DSA institution root and server-verified QR challenge.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "backend/app/device_crypto.py",
+      "reason": "Institution QR root signing and native device keys use Ed25519.",
+      "mitigation": "The QR lives about 40 seconds and is also matched to a stored per-session challenge. Web proofs add ML-DSA-65. Planned: ML-DSA institution root and server-verified QR challenge.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "backend/app/device_schemas.py",
+      "reason": "Institution QR root signing and native device keys use Ed25519.",
+      "mitigation": "The QR lives about 40 seconds and is also matched to a stored per-session challenge. Web proofs add ML-DSA-65. Planned: ML-DSA institution root and server-verified QR challenge.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "client/lib/core/attendance/attendance_qr_protocol.dart",
+      "reason": "Flutter app, kept in the repository but no longer shipped.",
+      "mitigation": "Not deployed. Web app is the product; its proofs carry a hybrid ML-DSA-65 signature.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "client/lib/core/security/device_crypto.dart",
+      "reason": "Flutter app, kept in the repository but no longer shipped.",
+      "mitigation": "Not deployed. Web app is the product; its proofs carry a hybrid ML-DSA-65 signature.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "client/lib/core/security/secure_device_key_store.dart",
+      "reason": "Flutter app, kept in the repository but no longer shipped.",
+      "mitigation": "Not deployed. Web app is the product; its proofs carry a hybrid ML-DSA-65 signature.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "faculty-portal/src/protocol.ts",
+      "reason": "Institution QR root signing and native device keys use Ed25519.",
+      "mitigation": "The QR lives about 40 seconds and is also matched to a stored per-session challenge. Web proofs add ML-DSA-65. Planned: ML-DSA institution root and server-verified QR challenge.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "scripts/bootstrap_demo.py",
+      "reason": "Test and load tooling that plays the part of a phone or authenticator.",
+      "mitigation": "Never deployed. Uses throwaway keys on scratch databases.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "scripts/generate_signing_root.py",
+      "reason": "Signs or checks the institution root and the Android update manifest.",
+      "mitigation": "Offline, operator-run release step. Plan: move release signing to ML-DSA or SLH-DSA before the updater ships.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "scripts/load_smoke.py",
+      "reason": "Test and load tooling that plays the part of a phone or authenticator.",
+      "mitigation": "Never deployed. Uses throwaway keys on scratch databases.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "scripts/sign_update_manifest.py",
+      "reason": "Signs or checks the institution root and the Android update manifest.",
+      "mitigation": "Offline, operator-run release step. Plan: move release signing to ML-DSA or SLH-DSA before the updater ships.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "scripts/stress_attendance.py",
+      "reason": "Test and load tooling that plays the part of a phone or authenticator.",
+      "mitigation": "Never deployed. Uses throwaway keys on scratch databases.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "RSA",
+      "file": "backend/app/oidc_service.py",
+      "reason": "Verifies the college identity provider's JWT signatures (RS256 or ES256). The algorithm is the provider's choice.",
+      "mitigation": "Tokens live minutes and are verified server-side only. Ask the provider for ML-DSA JOSE tokens when offered; no sign-in secret is stored.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "RSA",
+      "file": "backend/app/webauthn_service.py",
+      "reason": "Passkeys may use RS256 or ES256, which is what phones offer.",
+      "mitigation": "Every proof also needs an ML-DSA-65 signature bound to the passkey signature, so breaking RSA or ECDSA alone is not enough.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "backend/app/device_crypto.py",
+      "reason": "Used for preimage resistance only: token and key lookups, checksums, HMAC tokens and file integrity. Nothing signed depends on SHA-256 collision resistance.",
+      "mitigation": "Grover's algorithm leaves 128-bit preimage security, which is adequate. Signature-binding hashes were moved to SHA-384.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "backend/app/device_service.py",
+      "reason": "Used for preimage resistance only: token and key lookups, checksums, HMAC tokens and file integrity. Nothing signed depends on SHA-256 collision resistance.",
+      "mitigation": "Grover's algorithm leaves 128-bit preimage security, which is adequate. Signature-binding hashes were moved to SHA-384.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "backend/app/migrate.py",
+      "reason": "Used for preimage resistance only: token and key lookups, checksums, HMAC tokens and file integrity. Nothing signed depends on SHA-256 collision resistance.",
+      "mitigation": "Grover's algorithm leaves 128-bit preimage security, which is adequate. Signature-binding hashes were moved to SHA-384.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "backend/app/presence_network.py",
+      "reason": "Used for preimage resistance only: token and key lookups, checksums, HMAC tokens and file integrity. Nothing signed depends on SHA-256 collision resistance.",
+      "mitigation": "Grover's algorithm leaves 128-bit preimage security, which is adequate. Signature-binding hashes were moved to SHA-384.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "backend/app/redis_service.py",
+      "reason": "Used for preimage resistance only: token and key lookups, checksums, HMAC tokens and file integrity. Nothing signed depends on SHA-256 collision resistance.",
+      "mitigation": "Grover's algorithm leaves 128-bit preimage security, which is adequate. Signature-binding hashes were moved to SHA-384.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "backend/app/security.py",
+      "reason": "Used for preimage resistance only: token and key lookups, checksums, HMAC tokens and file integrity. Nothing signed depends on SHA-256 collision resistance.",
+      "mitigation": "Grover's algorithm leaves 128-bit preimage security, which is adequate. Signature-binding hashes were moved to SHA-384.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "backend/app/webauthn_service.py",
+      "reason": "rpIdHash and the client data hash are fixed to SHA-256 by the WebAuthn standard.",
+      "mitigation": "Standard-mandated and not collision-sensitive here. The attendance binding itself uses SHA-384.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "beacon/beacon_server.py",
+      "reason": "Used for preimage resistance only: token and key lookups, checksums, HMAC tokens and file integrity. Nothing signed depends on SHA-256 collision resistance.",
+      "mitigation": "Grover's algorithm leaves 128-bit preimage security, which is adequate. Signature-binding hashes were moved to SHA-384.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "client/lib/core/security/device_crypto.dart",
+      "reason": "Flutter app, kept in the repository but no longer shipped.",
+      "mitigation": "Not deployed. Web app is the product; its proofs carry a hybrid ML-DSA-65 signature.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "faculty-portal/src/lib/demo/sandbox.ts",
+      "reason": "The browser sandbox simulates a passkey and a hash for teaching.",
+      "mitigation": "No production path and no real data. Runs only in the browser.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "scripts/attack_suite.py",
+      "reason": "Test and load tooling that plays the part of a phone or authenticator.",
+      "mitigation": "Never deployed. Uses throwaway keys on scratch databases.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "scripts/backup_postgres.sh",
+      "reason": "Used for preimage resistance only: token and key lookups, checksums, HMAC tokens and file integrity. Nothing signed depends on SHA-256 collision resistance.",
+      "mitigation": "Grover's algorithm leaves 128-bit preimage security, which is adequate. Signature-binding hashes were moved to SHA-384.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "scripts/restore_postgres.sh",
+      "reason": "Used for preimage resistance only: token and key lookups, checksums, HMAC tokens and file integrity. Nothing signed depends on SHA-256 collision resistance.",
+      "mitigation": "Grover's algorithm leaves 128-bit preimage security, which is adequate. Signature-binding hashes were moved to SHA-384.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "scripts/sign_update_manifest.py",
+      "reason": "Signs or checks the institution root and the Android update manifest.",
+      "mitigation": "Offline, operator-run release step. Plan: move release signing to ML-DSA or SLH-DSA before the updater ships.",
+      "review_by": "2027-06-30"
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "scripts/stress_attendance.py",
+      "reason": "Test and load tooling that plays the part of a phone or authenticator.",
+      "mitigation": "Never deployed. Uses throwaway keys on scratch databases.",
+      "review_by": "2027-06-30"
+    }
+  ]
+}

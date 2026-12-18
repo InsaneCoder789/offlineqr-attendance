@@ -1,0 +1,674 @@
+INFO:     Started server process [45060]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8231 (Press CTRL+C to quit)
+INFO:     127.0.0.1:50927 - "GET /api/v1/health/ready HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50929 - "GET /openapi.json HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50930 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/web/passkeys/current HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/web/passkeys/replacement HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/web/proofs HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/web/proofs/batch HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/admin/web/passkey-replacements HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/admin/web/passkey-replacements/00000000-0000-4000-8000-000000000001/approve HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50930 - "POST /api/v1/admin/web/passkey-replacements/00000000-0000-4000-8000-000000000001/reject HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50930 - "POST /api/v1/admin/web/passkeys/%7Bcredential_row_id%7D/revoke HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50930 - "POST /api/v1/presence/wifi-events HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/admin/presence/access-points HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "PUT /api/v1/admin/presence/access-points/%7Bap_mac%7D HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "DELETE /api/v1/admin/presence/access-points/%7Bap_mac%7D HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/admin/presence/rooms HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/admin/presence/rooms/%7Broom%7D/beacon-key HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/admin/assurance/policy HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "PUT /api/v1/admin/assurance/policy HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50930 - "DELETE /api/v1/admin/assurance/policy/70000000-0000-4000-8000-000000000001 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/admin/assurance/summary HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/faculty/attendance-sessions/80000000-0000-4000-8000-000000000001/review HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/attendance-sessions/80000000-0000-4000-8000-000000000001/review/%7Bstudent_id%7D HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/admin/assurance/anomalies HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/admin/assurance/anomalies/%7Banomaly_id%7D/resolve HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/attendance-sessions/80000000-0000-4000-8000-000000000001/spot-check HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/web/spot-checks/pending HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/web/spot-checks/%7Bspot_check_id%7D/respond HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/password HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50930 - "GET /api/v1/faculty/profile HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "PATCH /api/v1/faculty/profile HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/password HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50930 - "GET /api/v1/sync/bootstrap HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/me/enrollments HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/me/attendance HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/me/attendance/summary HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/me/timetable HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/faculty/classes/today HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/faculty/courses HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/faculty/attendance-sessions HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/faculty/course-offerings/70000000-0000-4000-8000-000000000001/register HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/attendance-sessions/offline-package HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/faculty/attendance-sessions/80000000-0000-4000-8000-000000000001 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/attendance-sessions/80000000-0000-4000-8000-000000000001/close HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/attendance-sessions/80000000-0000-4000-8000-000000000001/reconcile HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/faculty/attendance-sessions/80000000-0000-4000-8000-000000000001/roster HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/attendance-sessions/80000000-0000-4000-8000-000000000001/attest HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50930 - "GET /api/v1/faculty/attendance-sessions/80000000-0000-4000-8000-000000000001/qr HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/attendance-claims HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50930 - "POST /api/v1/attendance/proofs HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50930 - "POST /api/v1/attendance/proofs/batch HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50930 - "POST /api/v1/devices/enrollment/challenge HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/devices/enrollment/complete HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50930 - "GET /api/v1/devices/current HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/devices/verification/challenge HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50930 - "POST /api/v1/devices/verification/complete HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50930 - "POST /api/v1/devices/replacement/challenge HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/devices/replacement-requests HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50930 - "GET /api/v1/devices/replacement-requests/current HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/admin/device-stats HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/admin/devices HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/admin/devices/00000000-0000-4000-8000-000000000001 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/admin/devices/00000000-0000-4000-8000-000000000001/history HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/admin/device-replacements HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/admin/device-replacements/00000000-0000-4000-8000-000000000001/approve HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50930 - "POST /api/v1/admin/device-replacements/00000000-0000-4000-8000-000000000001/activation-qr HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/admin/device-replacements/00000000-0000-4000-8000-000000000001/reject HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50930 - "POST /api/v1/admin/devices/00000000-0000-4000-8000-000000000001/revoke HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50930 - "POST /api/v1/admin/students/DEV24155001/password-reset HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/admin/system HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/admin/students HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/admin/students/DEV24155001 HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/admin/faculty HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/auth/dev-login HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:50930 - "GET /api/v1/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/sync/bootstrap HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/faculty/profile HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/admin/system HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "GET /api/v1/faculty/profile HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 413 Request Entity Too Large
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50934 - "POST /api/v1/faculty/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50936 - "POST /api/v1/faculty/auth/password HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:50937 - "POST /api/v1/faculty/auth/password HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:50938 - "POST /api/v1/faculty/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50940 - "POST /api/v1/faculty/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50938 - "GET /api/v1/admin/system HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:50938 - "GET /api/v1/admin/students HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:50938 - "GET /api/v1/admin/faculty HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:50938 - "GET /api/v1/admin/devices HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:50938 - "GET /api/v1/admin/device-stats HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:50938 - "GET /api/v1/admin/students/DEV24155001 HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:50938 - "POST /api/v1/admin/students/DEV24155001/password-reset HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:50938 - "GET /api/v1/faculty/attendance-sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50938 - "GET /api/v1/faculty/attendance-sessions/80000000-0000-4000-8000-000000000004 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50940 - "GET /api/v1/faculty/attendance-sessions/80000000-0000-4000-8000-000000000004 HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:50940 - "GET /api/v1/faculty/attendance-sessions/80000000-0000-4000-8000-000000000004/roster HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:50940 - "GET /api/v1/faculty/attendance-sessions/80000000-0000-4000-8000-000000000004/qr HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:50940 - "POST /api/v1/faculty/attendance-sessions/80000000-0000-4000-8000-000000000004/close HTTP/1.1" 403 Forbidden
+INFO:     127.0.0.1:50968 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50968 - "GET /api/v1/admin/system HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50968 - "GET /api/v1/faculty/profile HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50968 - "GET /api/v1/faculty/attendance-sessions HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50968 - "GET /api/v1/admin/devices HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?q=%27+OR+%271%27%3D%271 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?section=%27+OR+%271%27%3D%271 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?status=%27+OR+%271%27%3D%271 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?sort=%27+OR+%271%27%3D%271 HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/faculty?q=%27+OR+%271%27%3D%271 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/devices?q=%27+OR+%271%27%3D%271 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?q=%27%3B+DROP+TABLE+students%3B-- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?section=%27%3B+DROP+TABLE+students%3B-- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?status=%27%3B+DROP+TABLE+students%3B-- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?sort=%27%3B+DROP+TABLE+students%3B-- HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/faculty?q=%27%3B+DROP+TABLE+students%3B-- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/devices?q=%27%3B+DROP+TABLE+students%3B-- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?q=%25%27+UNION+SELECT+NULL-- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?section=%25%27+UNION+SELECT+NULL-- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?status=%25%27+UNION+SELECT+NULL-- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?sort=%25%27+UNION+SELECT+NULL-- HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/faculty?q=%25%27+UNION+SELECT+NULL-- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/devices?q=%25%27+UNION+SELECT+NULL-- HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?q=%5C HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?section=%5C HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?status=%5C HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?sort=%5C HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/faculty?q=%5C HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/devices?q=%5C HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?q=%2500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?section=%2500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?status=%2500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?sort=%2500 HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/faculty?q=%2500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/devices?q=%2500 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?q=%00 HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?section=%00 HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?status=%00 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?sort=%00 HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/faculty?q=%00 HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/devices?q=%00 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?section=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?status=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?sort=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/faculty?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/devices?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?q=%24%7Bjndi%3Aldap%3A%2F%2Fx%7D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?section=%24%7Bjndi%3Aldap%3A%2F%2Fx%7D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?status=%24%7Bjndi%3Aldap%3A%2F%2Fx%7D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?sort=%24%7Bjndi%3Aldap%3A%2F%2Fx%7D HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/faculty?q=%24%7Bjndi%3Aldap%3A%2F%2Fx%7D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/devices?q=%24%7Bjndi%3Aldap%3A%2F%2Fx%7D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?q=%7B%7B7%2A7%7D%7D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?section=%7B%7B7%2A7%7D%7D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?status=%7B%7B7%2A7%7D%7D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?sort=%7B%7B7%2A7%7D%7D HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/faculty?q=%7B%7B7%2A7%7D%7D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/devices?q=%7B%7B7%2A7%7D%7D HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students/%27%20OR%201%3D1-- HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?q=%27+OR+%271%27%3D%271 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?limit=-1&offset=-1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?limit=0&offset=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?limit=99999999&offset=99999999 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?limit=abc&offset=abc HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?limit=1e9&offset=1e9 HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students?q=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50930 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50930 - "OPTIONS /api/v1/faculty/profile HTTP/1.1" 400 Bad Request
+INFO:     127.0.0.1:50930 - "TRACE /api/v1/health HTTP/1.1" 405 Method Not Allowed
+INFO:     127.0.0.1:50934 - "GET /api/v1/nope HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50934 - "POST /api/v1/attendance/proofs HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50934 - "GET /api/v1/admin/students/%EF%BF%BD HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:50934 - "POST /api/v1/attendance/proofs/batch HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:50930 - "POST /api/v1/attendance/proofs/batch HTTP/1.1" 422 Unprocessable Entity
+INFO:     127.0.0.1:51145 - "WebSocket /api/v1/faculty/attendance-sessions/80000000-0000-4000-8000-000000000001/events" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:51146 - "WebSocket /api/v1/faculty/attendance-sessions/80000000-0000-4000-8000-000000000001/events" 403
+INFO:     connection rejected (403 Forbidden)
+INFO:     connection closed
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/faculty/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50930 - "POST /api/v1/student/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51160 - "POST /api/v1/faculty/auth/logout HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51161 - "GET /api/v1/faculty/profile HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51165 - "POST /api/v1/faculty/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51165 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "GET /api/v1/faculty/attendance-sessions/4d3d3ff8-3ad1-46a9-bad0-06dac47914e4/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "POST /api/v1/web/proofs HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51165 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "GET /api/v1/faculty/attendance-sessions/f4727c03-5b04-424d-af20-e3192e8283fe/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "GET /api/v1/faculty/attendance-sessions/4c134db3-8117-4bd2-8e1f-940111fd9521/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "GET /api/v1/faculty/attendance-sessions/4c134db3-8117-4bd2-8e1f-940111fd9521/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "GET /api/v1/faculty/attendance-sessions/2b1db52b-cb97-4cc0-8bcb-d65aa95d2336/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "GET /api/v1/faculty/attendance-sessions/2b1db52b-cb97-4cc0-8bcb-d65aa95d2336/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "GET /api/v1/faculty/attendance-sessions/2b1db52b-cb97-4cc0-8bcb-d65aa95d2336/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "GET /api/v1/faculty/attendance-sessions/2b1db52b-cb97-4cc0-8bcb-d65aa95d2336/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "GET /api/v1/faculty/attendance-sessions/2b1db52b-cb97-4cc0-8bcb-d65aa95d2336/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51165 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/7e1b2772-c3ec-4536-b73f-6c9a3ca2875d/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/9cf800de-dcc4-49bc-b168-34b3757746c8/qr HTTP/1.1" 200 OK
+INFO:     10.20.0.1:0 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/84dd873d-4d13-436b-9e00-e0752f907530/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/efe43fae-2e3e-49ca-8864-cd2509d5c594/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/e361e2d5-7ce7-4ed7-a0f7-d4a23b5d11bf/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/admin/web/passkeys/b440bd98-1701-4c13-a5ad-ab53aabb4e9a/revoke HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/87516d3e-e985-4891-98d9-49b7d4626602/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:51227 - "GET /api/v1/web/passkeys/current HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/replacement HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/replacement HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/admin/web/passkey-replacements/537d4080-3e1f-4fb6-bd16-913570f23ad6/approve HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/cc628b3b-e75d-4b7b-8567-ca9524a422ae/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/08f0b509-8230-4c81-8223-f9d5cb43c76b/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/admin/presence/rooms/ATK-1C61A1-28/beacon-key HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/admin/presence/rooms/ATK-1C61A1-28-OTHER/beacon-key HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/10d118c8-a3ce-4026-b578-c518cb57cf29/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/10d118c8-a3ce-4026-b578-c518cb57cf29/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/10d118c8-a3ce-4026-b578-c518cb57cf29/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/10d118c8-a3ce-4026-b578-c518cb57cf29/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/10d118c8-a3ce-4026-b578-c518cb57cf29/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/presence/wifi-events HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/presence/wifi-events HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51227 - "POST /api/v1/presence/wifi-events HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51227 - "POST /api/v1/presence/wifi-events HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51227 - "PUT /api/v1/admin/presence/access-points/02%3Aac%3Afe%3A1a%3Abf%3Acf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/presence/wifi-events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/presence/wifi-events HTTP/1.1" 413 Request Entity Too Large
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "PUT /api/v1/admin/presence/access-points/02%3Aac%3Afe%3A1a%3Abf%3Acf HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/presence/wifi-events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/db9c9ed8-abc9-4de4-bff0-a0c9524fa443/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/web/spot-checks/pending HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/b65be008-fd24-41b3-9b1e-4c0032758fd1/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/b65be008-fd24-41b3-9b1e-4c0032758fd1/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/b65be008-fd24-41b3-9b1e-4c0032758fd1/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/b65be008-fd24-41b3-9b1e-4c0032758fd1/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/b65be008-fd24-41b3-9b1e-4c0032758fd1/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/b65be008-fd24-41b3-9b1e-4c0032758fd1/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/b65be008-fd24-41b3-9b1e-4c0032758fd1/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/b65be008-fd24-41b3-9b1e-4c0032758fd1/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/b65be008-fd24-41b3-9b1e-4c0032758fd1/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/b65be008-fd24-41b3-9b1e-4c0032758fd1/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/faculty/attendance-sessions/b65be008-fd24-41b3-9b1e-4c0032758fd1/spot-check HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/web/spot-checks/pending HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/web/spot-checks/pending HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/web/spot-checks/pending HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/web/spot-checks/pending HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/web/spot-checks/pending HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/web/spot-checks/pending HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/web/spot-checks/pending HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/web/spot-checks/pending HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/web/spot-checks/pending HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/web/spot-checks/pending HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/b65be008-fd24-41b3-9b1e-4c0032758fd1/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/spot-checks/a0506efe-c285-4818-91a3-45b489345b79/respond HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/b65be008-fd24-41b3-9b1e-4c0032758fd1/review HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/admin/assurance/anomalies HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/46e97b44-15dd-4770-8d0a-06fd635b2567/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51507 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/46e97b44-15dd-4770-8d0a-06fd635b2567/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/46e97b44-15dd-4770-8d0a-06fd635b2567/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/46e97b44-15dd-4770-8d0a-06fd635b2567/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/46e97b44-15dd-4770-8d0a-06fd635b2567/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/46e97b44-15dd-4770-8d0a-06fd635b2567/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/46e97b44-15dd-4770-8d0a-06fd635b2567/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/ee307027-5e7e-4c62-a251-0cd0f41114bd/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51542 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/ee307027-5e7e-4c62-a251-0cd0f41114bd/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/ee307027-5e7e-4c62-a251-0cd0f41114bd/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/ee307027-5e7e-4c62-a251-0cd0f41114bd/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/ee307027-5e7e-4c62-a251-0cd0f41114bd/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/ee307027-5e7e-4c62-a251-0cd0f41114bd/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/ee307027-5e7e-4c62-a251-0cd0f41114bd/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/fbef20dc-64d6-4edf-8432-b4494d6bd122/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51574 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/fbef20dc-64d6-4edf-8432-b4494d6bd122/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/fbef20dc-64d6-4edf-8432-b4494d6bd122/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/fbef20dc-64d6-4edf-8432-b4494d6bd122/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/fbef20dc-64d6-4edf-8432-b4494d6bd122/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/fbef20dc-64d6-4edf-8432-b4494d6bd122/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/fbef20dc-64d6-4edf-8432-b4494d6bd122/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/427e54f6-be29-4dbf-b8f0-2c59da619cf0/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51608 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/427e54f6-be29-4dbf-b8f0-2c59da619cf0/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/427e54f6-be29-4dbf-b8f0-2c59da619cf0/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/427e54f6-be29-4dbf-b8f0-2c59da619cf0/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/427e54f6-be29-4dbf-b8f0-2c59da619cf0/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/427e54f6-be29-4dbf-b8f0-2c59da619cf0/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/427e54f6-be29-4dbf-b8f0-2c59da619cf0/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/ac2ce355-567f-4dcf-9018-f79ef3ca3a8f/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51644 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/ac2ce355-567f-4dcf-9018-f79ef3ca3a8f/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/ac2ce355-567f-4dcf-9018-f79ef3ca3a8f/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/ac2ce355-567f-4dcf-9018-f79ef3ca3a8f/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/ac2ce355-567f-4dcf-9018-f79ef3ca3a8f/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/ac2ce355-567f-4dcf-9018-f79ef3ca3a8f/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/ac2ce355-567f-4dcf-9018-f79ef3ca3a8f/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/admin/assurance/anomalies?state=open HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/faculty/attendance-sessions/start HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/admin/presence/rooms/ATK-1C61A1-58/beacon-key HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "PUT /api/v1/admin/presence/access-points/02%3Ade%3A51%3Ad3%3Ac5%3A71 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/presence/wifi-events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "GET /api/v1/faculty/attendance-sessions/5bf1687f-f18c-4268-af56-36d415355534/qr HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/proofs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/student/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/options HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     127.0.0.1:51227 - "POST /api/v1/web/passkeys/register/verify HTTP/1.1" 429 Too Many Requests
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [45060]

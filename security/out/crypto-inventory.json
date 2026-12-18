@@ -1,0 +1,575 @@
+{
+  "date": "2026-12-13",
+  "summary": {
+    "QUANTUM": 19,
+    "SHORT_HASH": 15,
+    "SAFE": 10,
+    "BROKEN": 1
+  },
+  "findings": [
+    {
+      "category": "BROKEN",
+      "algorithm": "MD5",
+      "file": "scripts/radius_ingest.py",
+      "lines": [
+        54,
+        55,
+        80,
+        87
+      ],
+      "listed": true,
+      "reason": "RADIUS accounting (RFC 2866) defines its request and response authenticators with MD5. The access points speak it and cannot be changed.",
+      "mitigation": "MD5 is used only to check packet authenticators with a long shared secret, never for passwords or stored data. Run accounting over a private management network or RadSec (RFC 6614). The Wi-Fi evidence is one scored signal, not an identity."
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": ".github/workflows/operations-readiness.yml",
+      "lines": [
+        61
+      ],
+      "listed": true,
+      "reason": "Signs or checks the institution root and the Android update manifest.",
+      "mitigation": "Offline, operator-run release step. Plan: move release signing to ML-DSA or SLH-DSA before the updater ships."
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "backend/app/attendance_service.py",
+      "lines": [
+        1151
+      ],
+      "listed": true,
+      "reason": "Institution QR root signing and native device keys use Ed25519.",
+      "mitigation": "The QR lives about 40 seconds and is also matched to a stored per-session challenge. Web proofs add ML-DSA-65. Planned: ML-DSA institution root and server-verified QR challenge."
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "backend/app/device_crypto.py",
+      "lines": [
+        12,
+        32
+      ],
+      "listed": true,
+      "reason": "Institution QR root signing and native device keys use Ed25519.",
+      "mitigation": "The QR lives about 40 seconds and is also matched to a stored per-session challenge. Web proofs add ML-DSA-65. Planned: ML-DSA institution root and server-verified QR challenge."
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "backend/app/device_schemas.py",
+      "lines": [
+        36,
+        86
+      ],
+      "listed": true,
+      "reason": "Institution QR root signing and native device keys use Ed25519.",
+      "mitigation": "The QR lives about 40 seconds and is also matched to a stored per-session challenge. Web proofs add ML-DSA-65. Planned: ML-DSA institution root and server-verified QR challenge."
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "ECDSA/P-256",
+      "file": "backend/app/oidc_service.py",
+      "lines": [
+        32
+      ],
+      "listed": true,
+      "reason": "Verifies the college identity provider's JWT signatures (RS256 or ES256). The algorithm is the provider's choice.",
+      "mitigation": "Tokens live minutes and are verified server-side only. Ask the provider for ML-DSA JOSE tokens when offered; no sign-in secret is stored."
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "RSA",
+      "file": "backend/app/oidc_service.py",
+      "lines": [
+        32
+      ],
+      "listed": true,
+      "reason": "Verifies the college identity provider's JWT signatures (RS256 or ES256). The algorithm is the provider's choice.",
+      "mitigation": "Tokens live minutes and are verified server-side only. Ask the provider for ML-DSA JOSE tokens when offered; no sign-in secret is stored."
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "RSA",
+      "file": "backend/app/webauthn_service.py",
+      "lines": [
+        63
+      ],
+      "listed": true,
+      "reason": "Passkeys may use RS256 or ES256, which is what phones offer.",
+      "mitigation": "Every proof also needs an ML-DSA-65 signature bound to the passkey signature, so breaking RSA or ECDSA alone is not enough."
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "client/lib/core/attendance/attendance_qr_protocol.dart",
+      "lines": [
+        599,
+        605
+      ],
+      "listed": true,
+      "reason": "Flutter app, kept in the repository but no longer shipped.",
+      "mitigation": "Not deployed. Web app is the product; its proofs carry a hybrid ML-DSA-65 signature."
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "client/lib/core/security/device_crypto.dart",
+      "lines": [
+        8,
+        57,
+        100
+      ],
+      "listed": true,
+      "reason": "Flutter app, kept in the repository but no longer shipped.",
+      "mitigation": "Not deployed. Web app is the product; its proofs carry a hybrid ML-DSA-65 signature."
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "client/lib/core/security/secure_device_key_store.dart",
+      "lines": [
+        12,
+        26
+      ],
+      "listed": true,
+      "reason": "Flutter app, kept in the repository but no longer shipped.",
+      "mitigation": "Not deployed. Web app is the product; its proofs carry a hybrid ML-DSA-65 signature."
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "ECDSA/P-256",
+      "file": "faculty-portal/src/components/demo/DemoSandbox.tsx",
+      "lines": [
+        255
+      ],
+      "listed": true,
+      "reason": "The browser sandbox simulates a passkey and a hash for teaching.",
+      "mitigation": "No production path and no real data. Runs only in the browser."
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "ECDSA/P-256",
+      "file": "faculty-portal/src/lib/demo/sandbox.ts",
+      "lines": [
+        3,
+        114,
+        119,
+        168,
+        172,
+        244,
+        246,
+        248
+      ],
+      "listed": true,
+      "reason": "The browser sandbox simulates a passkey and a hash for teaching.",
+      "mitigation": "No production path and no real data. Runs only in the browser."
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "faculty-portal/src/protocol.ts",
+      "lines": [
+        1,
+        67
+      ],
+      "listed": true,
+      "reason": "Institution QR root signing and native device keys use Ed25519.",
+      "mitigation": "The QR lives about 40 seconds and is also matched to a stored per-session challenge. Web proofs add ML-DSA-65. Planned: ML-DSA institution root and server-verified QR challenge."
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "ECDSA/P-256",
+      "file": "scripts/attack_suite.py",
+      "lines": [
+        59,
+        148,
+        201,
+        219,
+        1006,
+        1007
+      ],
+      "listed": true,
+      "reason": "Test and load tooling that plays the part of a phone or authenticator.",
+      "mitigation": "Never deployed. Uses throwaway keys on scratch databases."
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "scripts/bootstrap_demo.py",
+      "lines": [
+        201
+      ],
+      "listed": true,
+      "reason": "Test and load tooling that plays the part of a phone or authenticator.",
+      "mitigation": "Never deployed. Uses throwaway keys on scratch databases."
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "scripts/generate_signing_root.py",
+      "lines": [
+        43
+      ],
+      "listed": true,
+      "reason": "Signs or checks the institution root and the Android update manifest.",
+      "mitigation": "Offline, operator-run release step. Plan: move release signing to ML-DSA or SLH-DSA before the updater ships."
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "scripts/load_smoke.py",
+      "lines": [
+        101
+      ],
+      "listed": true,
+      "reason": "Test and load tooling that plays the part of a phone or authenticator.",
+      "mitigation": "Never deployed. Uses throwaway keys on scratch databases."
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "scripts/sign_update_manifest.py",
+      "lines": [
+        10,
+        91,
+        98
+      ],
+      "listed": true,
+      "reason": "Signs or checks the institution root and the Android update manifest.",
+      "mitigation": "Offline, operator-run release step. Plan: move release signing to ML-DSA or SLH-DSA before the updater ships."
+    },
+    {
+      "category": "QUANTUM",
+      "algorithm": "Ed25519",
+      "file": "scripts/stress_attendance.py",
+      "lines": [
+        112
+      ],
+      "listed": true,
+      "reason": "Test and load tooling that plays the part of a phone or authenticator.",
+      "mitigation": "Never deployed. Uses throwaway keys on scratch databases."
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "backend/app/device_crypto.py",
+      "lines": [
+        33
+      ],
+      "listed": true,
+      "reason": "Used for preimage resistance only: token and key lookups, checksums, HMAC tokens and file integrity. Nothing signed depends on SHA-256 collision resistance.",
+      "mitigation": "Grover's algorithm leaves 128-bit preimage security, which is adequate. Signature-binding hashes were moved to SHA-384."
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "backend/app/device_service.py",
+      "lines": [
+        4,
+        483,
+        517
+      ],
+      "listed": true,
+      "reason": "Used for preimage resistance only: token and key lookups, checksums, HMAC tokens and file integrity. Nothing signed depends on SHA-256 collision resistance.",
+      "mitigation": "Grover's algorithm leaves 128-bit preimage security, which is adequate. Signature-binding hashes were moved to SHA-384."
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "backend/app/migrate.py",
+      "lines": [
+        70
+      ],
+      "listed": true,
+      "reason": "Used for preimage resistance only: token and key lookups, checksums, HMAC tokens and file integrity. Nothing signed depends on SHA-256 collision resistance.",
+      "mitigation": "Grover's algorithm leaves 128-bit preimage security, which is adequate. Signature-binding hashes were moved to SHA-384."
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "backend/app/presence_network.py",
+      "lines": [
+        74,
+        104,
+        108,
+        114,
+        118,
+        315
+      ],
+      "listed": true,
+      "reason": "Used for preimage resistance only: token and key lookups, checksums, HMAC tokens and file integrity. Nothing signed depends on SHA-256 collision resistance.",
+      "mitigation": "Grover's algorithm leaves 128-bit preimage security, which is adequate. Signature-binding hashes were moved to SHA-384."
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "backend/app/redis_service.py",
+      "lines": [
+        4,
+        56
+      ],
+      "listed": true,
+      "reason": "Used for preimage resistance only: token and key lookups, checksums, HMAC tokens and file integrity. Nothing signed depends on SHA-256 collision resistance.",
+      "mitigation": "Grover's algorithm leaves 128-bit preimage security, which is adequate. Signature-binding hashes were moved to SHA-384."
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "backend/app/security.py",
+      "lines": [
+        6,
+        129
+      ],
+      "listed": true,
+      "reason": "Used for preimage resistance only: token and key lookups, checksums, HMAC tokens and file integrity. Nothing signed depends on SHA-256 collision resistance.",
+      "mitigation": "Grover's algorithm leaves 128-bit preimage security, which is adequate. Signature-binding hashes were moved to SHA-384."
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "backend/app/webauthn_service.py",
+      "lines": [
+        58,
+        122,
+        539
+      ],
+      "listed": true,
+      "reason": "rpIdHash and the client data hash are fixed to SHA-256 by the WebAuthn standard.",
+      "mitigation": "Standard-mandated and not collision-sensitive here. The attendance binding itself uses SHA-384."
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "beacon/beacon_server.py",
+      "lines": [
+        58
+      ],
+      "listed": true,
+      "reason": "Used for preimage resistance only: token and key lookups, checksums, HMAC tokens and file integrity. Nothing signed depends on SHA-256 collision resistance.",
+      "mitigation": "Grover's algorithm leaves 128-bit preimage security, which is adequate. Signature-binding hashes were moved to SHA-384."
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "client/lib/core/security/device_crypto.dart",
+      "lines": [
+        47
+      ],
+      "listed": true,
+      "reason": "Flutter app, kept in the repository but no longer shipped.",
+      "mitigation": "Not deployed. Web app is the product; its proofs carry a hybrid ML-DSA-65 signature."
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "faculty-portal/src/lib/demo/sandbox.ts",
+      "lines": [
+        84,
+        85,
+        167,
+        168,
+        243,
+        244
+      ],
+      "listed": true,
+      "reason": "The browser sandbox simulates a passkey and a hash for teaching.",
+      "mitigation": "No production path and no real data. Runs only in the browser."
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "scripts/attack_suite.py",
+      "lines": [
+        161,
+        201,
+        218,
+        219
+      ],
+      "listed": true,
+      "reason": "Test and load tooling that plays the part of a phone or authenticator.",
+      "mitigation": "Never deployed. Uses throwaway keys on scratch databases."
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "scripts/backup_postgres.sh",
+      "lines": [
+        14
+      ],
+      "listed": true,
+      "reason": "Used for preimage resistance only: token and key lookups, checksums, HMAC tokens and file integrity. Nothing signed depends on SHA-256 collision resistance.",
+      "mitigation": "Grover's algorithm leaves 128-bit preimage security, which is adequate. Signature-binding hashes were moved to SHA-384."
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "scripts/restore_postgres.sh",
+      "lines": [
+        8
+      ],
+      "listed": true,
+      "reason": "Used for preimage resistance only: token and key lookups, checksums, HMAC tokens and file integrity. Nothing signed depends on SHA-256 collision resistance.",
+      "mitigation": "Grover's algorithm leaves 128-bit preimage security, which is adequate. Signature-binding hashes were moved to SHA-384."
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "scripts/sign_update_manifest.py",
+      "lines": [
+        10,
+        48,
+        66
+      ],
+      "listed": true,
+      "reason": "Signs or checks the institution root and the Android update manifest.",
+      "mitigation": "Offline, operator-run release step. Plan: move release signing to ML-DSA or SLH-DSA before the updater ships."
+    },
+    {
+      "category": "SHORT_HASH",
+      "algorithm": "SHA-256",
+      "file": "scripts/stress_attendance.py",
+      "lines": [
+        64
+      ],
+      "listed": true,
+      "reason": "Test and load tooling that plays the part of a phone or authenticator.",
+      "mitigation": "Never deployed. Uses throwaway keys on scratch databases."
+    },
+    {
+      "category": "SAFE",
+      "algorithm": "ML-DSA",
+      "file": "backend/app/pq_service.py",
+      "lines": [
+        1,
+        4,
+        21,
+        25,
+        37,
+        59
+      ],
+      "listed": false,
+      "reason": "",
+      "mitigation": ""
+    },
+    {
+      "category": "SAFE",
+      "algorithm": "SHA-384/512",
+      "file": "backend/app/pq_service.py",
+      "lines": [
+        51
+      ],
+      "listed": false,
+      "reason": "",
+      "mitigation": ""
+    },
+    {
+      "category": "SAFE",
+      "algorithm": "SHA-384/512",
+      "file": "backend/app/webauthn_service.py",
+      "lines": [
+        58,
+        59,
+        109
+      ],
+      "listed": false,
+      "reason": "",
+      "mitigation": ""
+    },
+    {
+      "category": "SAFE",
+      "algorithm": "ML-DSA",
+      "file": "backend/app/webauthn_service.py",
+      "lines": [
+        250,
+        271
+      ],
+      "listed": false,
+      "reason": "",
+      "mitigation": ""
+    },
+    {
+      "category": "SAFE",
+      "algorithm": "ML-DSA",
+      "file": "faculty-portal/src/components/demo/DemoSandbox.tsx",
+      "lines": [
+        255
+      ],
+      "listed": false,
+      "reason": "",
+      "mitigation": ""
+    },
+    {
+      "category": "SAFE",
+      "algorithm": "ML-DSA",
+      "file": "faculty-portal/src/lib/demo/sandbox.ts",
+      "lines": [
+        4,
+        7,
+        180,
+        181,
+        255,
+        260,
+        263
+      ],
+      "listed": false,
+      "reason": "",
+      "mitigation": ""
+    },
+    {
+      "category": "SAFE",
+      "algorithm": "ML-DSA",
+      "file": "faculty-portal/src/lib/student/pq.ts",
+      "lines": [
+        1,
+        4,
+        9,
+        10,
+        18,
+        36,
+        45,
+        49
+      ],
+      "listed": false,
+      "reason": "",
+      "mitigation": ""
+    },
+    {
+      "category": "SAFE",
+      "algorithm": "SHA-384/512",
+      "file": "faculty-portal/src/lib/student/pq.ts",
+      "lines": [
+        22,
+        23,
+        41
+      ],
+      "listed": false,
+      "reason": "",
+      "mitigation": ""
+    },
+    {
+      "category": "SAFE",
+      "algorithm": "SHA-384/512",
+      "file": "faculty-portal/src/lib/student/protocol.ts",
+      "lines": [
+        53
+      ],
+      "listed": false,
+      "reason": "",
+      "mitigation": ""
+    },
+    {
+      "category": "SAFE",
+      "algorithm": "SHA-384/512",
+      "file": "scripts/attack_suite.py",
+      "lines": [
+        233
+      ],
+      "listed": false,
+      "reason": "",
+      "mitigation": ""
+    }
+  ],
+  "problems": []
+}
