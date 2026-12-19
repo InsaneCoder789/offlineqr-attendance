@@ -9,6 +9,7 @@ import { useMinWidth } from "./PortalUI";
 import { initials, useChunked } from "./LiveWidgets";
 import { Drawer } from "./faculty/Drawer";
 import { useState } from "react";
+import { AssuranceBadge } from "./AssuranceBadge";
 import { Pill, silk as styles, SkeletonRows, StateBlock } from "./faculty/FacultyKit";
 
 const CHUNK = 60;
@@ -18,6 +19,12 @@ function StatusPill({ student }: { student: RosterStudent }) {
   const attested = student.attendance_method === "FACULTY_ATTESTATION" && student.attendance_status === "PRESENT";
   const Icon = attested ? ShieldCheck : status.tone === "success" ? CheckCircle2 : status.tone === "warning" ? Clock3 : CircleDashed;
   return <Pill tone={status.tone === "success" ? "good" : status.tone === "warning" ? "warn" : status.tone === "error" ? "bad" : "neutral"} icon={Icon}>{status.label}</Pill>;
+}
+
+/** The status pill, plus how sure we are the student was in the room once they are marked present. */
+function StatusCell({ student }: { student: RosterStudent }) {
+  const present = student.attendance_status === "PRESENT";
+  return <span style={{ display: "inline-flex", flexWrap: "wrap", gap: "0.375rem", alignItems: "center" }}><StatusPill student={student} />{present ? <AssuranceBadge level={student.assurance_level} needsReview={student.needs_review} /> : null}</span>;
 }
 
 function RosterSkeleton() {
@@ -65,7 +72,7 @@ export function RosterTable({ attestedOnly = false }: { attestedOnly?: boolean }
                     <span className={styles.avatar} aria-hidden="true">{initials(student.display_name)}</span>
                     <div><button type="button" className={styles.rowBtn} onClick={() => setDetailId(student.student_id)}>{student.display_name}</button><span className={`${styles.mono} ${styles.muted}`}>{student.roll_number}</span></div>
                   </div>
-                  <StatusPill student={student} />
+                  <StatusCell student={student} />
                 </div>
                 {!isPresent && <button type="button" className={styles.btn} disabled={loading} aria-label={labelFor(student)} onClick={() => attest(student)}>
                   <Check aria-hidden="true" />Attest present
@@ -92,7 +99,7 @@ export function RosterTable({ attestedOnly = false }: { attestedOnly?: boolean }
                   <tr key={student.student_id}>
                     <td className={`${styles.mono} ${styles.num}`} style={{ whiteSpace: "nowrap" }}>{student.roll_number}</td>
                     <td className={styles.nameCell}><div className={styles.person}><span className={styles.avatar} aria-hidden="true">{initials(student.display_name)}</span><button type="button" className={styles.rowBtn} onClick={() => setDetailId(student.student_id)}>{student.display_name}</button></div></td>
-                    <td><StatusPill student={student} /></td>
+                    <td><StatusCell student={student} /></td>
                     <td className={styles.right}>
                       {!isPresent && <button type="button" className={styles.btn} disabled={loading} aria-label={labelFor(student)} onClick={() => attest(student)}>
                         <Check aria-hidden="true" />Attest
@@ -128,6 +135,7 @@ export function RosterTable({ attestedOnly = false }: { attestedOnly?: boolean }
             {student && status ? (
               <dl className={styles.facts}>
                 <div className={styles.fact}><dt>Status</dt><dd><StatusPill student={student} /></dd></div>
+                {student.attendance_status === "PRESENT" && (student.assurance_level || student.needs_review) ? <div className={styles.fact}><dt>In the room?</dt><dd><AssuranceBadge level={student.assurance_level} needsReview={student.needs_review} /></dd></div> : null}
                 <div className={styles.fact}><dt>Recorded</dt><dd>{student.attendance_status === "PRESENT" ? "Present" : "Not yet"}</dd></div>
                 <div className={styles.fact}><dt>Method</dt><dd>{student.attendance_method === "FACULTY_ATTESTATION" ? "Faculty attestation" : student.attendance_status === "PRESENT" ? "QR scan" : "None yet"}</dd></div>
               </dl>

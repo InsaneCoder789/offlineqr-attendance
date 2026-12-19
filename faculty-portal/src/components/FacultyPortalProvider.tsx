@@ -532,6 +532,37 @@ function FacultyPortalDataProvider({ children }: { children: React.ReactNode }) 
     }
   }, [preparing, reportFailure, touchData]);
 
+  // Keep today's classes ready for offline use without anyone pressing "Prepare now". Every two minutes, and the moment the
+  // connection returns, renew the package if it has never been saved, is older than 20 minutes, or a class's signed
+  // credentials would run out within the next 30 minutes. It stays quiet: no message unless the person asks.
+  const autoPrepareState = useRef({ classes, offlinePackage, packageSavedAt });
+  autoPrepareState.current = { classes, offlinePackage, packageSavedAt };
+  useEffect(() => {
+    if (!facultyIdentity) return;
+    let busy = false;
+    const tick = async () => {
+      if (busy || !isOnline()) return;
+      const { classes: today, offlinePackage: pkg, packageSavedAt: savedAt } = autoPrepareState.current;
+      const soon = Date.now() + 30 * 60_000;
+      const stale = savedAt === null || Date.now() - savedAt > 20 * 60_000 || today.some((item) => !packageStatus(pkg, item.course_offering_id, soon).ready);
+      if (!stale) return;
+      busy = true;
+      try {
+        const prepared = await prepareOfflineSessions();
+        await Promise.all(prepared.map((item) => fetchRoster(item.id)));
+        setOfflinePackage(cachedOfflineSessions());
+        setPackageSavedAt(offlinePackageSavedAt());
+        try { setClasses(await fetchTodayClasses()); } catch { /* keep cached */ }
+      } catch { /* try again at the next tick */ } finally { busy = false; }
+    };
+    void tick();
+    const timer = window.setInterval(() => { void tick(); }, 120_000);
+    const onBack = () => { void tick(); };
+    window.addEventListener("online", onBack);
+    return () => { window.clearInterval(timer); window.removeEventListener("online", onBack); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [facultyIdentity]);
+
   const packageFor = useCallback((courseOfferingId: string) => packageStatus(offlinePackage, courseOfferingId, Date.now()), [offlinePackage]);
 
   // Reconnect: flush immediately (forced), then refresh. Backoff retries run from the effect below.

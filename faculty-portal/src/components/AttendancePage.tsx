@@ -7,6 +7,7 @@ import { presentCount } from "@/lib/format";
 import { timeAgo } from "@/lib/offline-queue";
 import { usePortalData } from "./FacultyPortalProvider";
 import { usePortalUiActions, useRosterFilters } from "./PortalUiState";
+import { AttendanceReviewPanel } from "./AttendanceReviewPanel";
 import { QrPanel } from "./QrPanel";
 import { RosterTable } from "./RosterTable";
 import { Count, ErrorState, NetworkSkeleton, PageHead, Pill, silk as styles, SkeletonRows, StateBlock } from "./faculty/FacultyKit";
@@ -83,6 +84,7 @@ function LiveSession() {
         <Count label="Faculty attested" value={attestedCount} />
       </section>
       </NetworkSkeleton>
+      {session.offline_pending_activation ? null : <AttendanceReviewPanel sessionId={session.id} />}
       <div className={styles.liveGrid}>
         <div className={styles.qrSticky}><QrPanel /></div>
         <NetworkSkeleton busy={refreshing} className={styles.card}><section aria-labelledby="roster-heading" style={{ minWidth: 0 }}>

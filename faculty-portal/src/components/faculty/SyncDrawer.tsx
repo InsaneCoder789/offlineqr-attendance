@@ -37,10 +37,10 @@ export function OfflineReadiness({ compact = false }: { compact?: boolean }) {
       {!compact ? (
         <ul className={styles.queueList}>
           {rows.map(({ item, ready: isReady, validUntil }, index) => (
-            <li key={`${item.course_offering_id}:${item.start_time}:${index}`} className={styles.readyRow}>
+            <li key={`${item.course_offering_id}:${item.start_time}:${index}`} className={styles.readyClassRow}>
               <span>{item.course_code}, section {item.section_code}</span>
               <Pill tone={isReady ? "good" : "warn"} icon={isReady ? CheckCircle2 : CloudOff}>{isReady ? "Ready" : "Not prepared"}</Pill>
-              {isReady && validUntil ? <span className={styles.stamp}>Signed credentials valid until {new Intl.DateTimeFormat("en-IN", { timeStyle: "short" }).format(new Date(validUntil))}</span> : null}
+              {isReady && validUntil ? <span className={`${styles.stamp} ${styles.readyStamp}`}>Signed credentials valid until {new Intl.DateTimeFormat("en-IN", { timeStyle: "short" }).format(new Date(validUntil))}</span> : <span className={styles.readyStamp} aria-hidden="true" />}
             </li>
           ))}
         </ul>

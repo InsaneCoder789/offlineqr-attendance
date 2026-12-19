@@ -38,7 +38,7 @@ function useQrCanvas(canvasRef: React.RefObject<HTMLCanvasElement | null>, autho
             width,
             margin: 2,
             color: { dark: "#0b1510", light: "#ffffff" },
-            errorCorrectionLevel: "M",
+            errorCorrectionLevel: "L",
           });
           if (!cancelled) {
             drawnEpoch = epoch;
