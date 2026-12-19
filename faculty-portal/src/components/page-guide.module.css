@@ -1,4 +1,4 @@
-.dialog { padding: 0 !important; gap: 0 !important; max-width: min(60rem, calc(100% - 2rem)) !important; }
+.dialog { z-index: 70 !important; padding: 0 !important; gap: 0 !important; max-width: min(60rem, calc(100% - 2rem)) !important; }
 .close { position: absolute; top: 0.85rem; right: 0.85rem; z-index: 2; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--border); border-radius: 50%; background: #fff; color: #0b7d44; cursor: pointer; box-shadow: 0 1px 2px rgb(20 58 40 / 6%), 0 8px 18px -12px rgb(20 58 40 / 45%); transition: background-color 0.15s, color 0.15s, border-color 0.15s; }
 .close:hover { background: #0b7d44; border-color: #0b7d44; color: #fff; }
 .close:focus-visible { outline: 3px solid #1d5fb4; outline-offset: 2px; }

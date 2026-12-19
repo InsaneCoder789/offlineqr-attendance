@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Gauge, LogOut, ShieldCheck, Smartphone, UsersRound, GraduationCap } from "lucide-react";
+import { Gauge, LogOut, ScanEye, ShieldCheck, Smartphone, UsersRound, GraduationCap } from "lucide-react";
 import "@fontsource-variable/manrope";
 import { usePortalData } from "../FacultyPortalProvider";
 import { initials } from "@/lib/admin-format";
@@ -15,6 +15,7 @@ const nav = [
   { href: "/admin/students", label: "Students", icon: GraduationCap },
   { href: "/admin/devices", label: "Devices", icon: Smartphone },
   { href: "/admin/faculty", label: "Faculty", icon: UsersRound },
+  { href: "/admin/assurance", label: "Assurance", icon: ScanEye },
 ] as const;
 
 export function adminNavActive(pathname: string, href: string): boolean {

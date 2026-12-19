@@ -30,7 +30,8 @@ export function PageGuide() {
   useEffect(() => {
     setOpen(false);
     setStep(0);
-    if (!id || id === "sign-in") return;
+    // Record drawers open on top of their list page, which already showed its own guide; never stack a second one.
+    if (!id || id === "sign-in" || id === "admin-student" || id === "admin-device") return;
     try {
       if (!window.localStorage.getItem(key(id))) setOpen(true);
     } catch { /* Storage blocked: the button still works. */ }

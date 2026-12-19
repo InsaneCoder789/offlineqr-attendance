@@ -36,12 +36,14 @@ export const guides: Array<PageGuide & { match: RegExp }> = [
   },
   {
     id: "attendance", match: /^\/attendance$/, title: "Live attendance",
-    layout: [["stats", "1 / 7", "1"], ["qr", "1 / 3", "2 / 4"], ["table", "3 / 7", "2"], ["action", "3 / 7", "3"]],
+    layout: [["stats", "1 / 7", "1"], ["cards", "1 / 7", "2"], ["qr", "1 / 3", "3 / 5"], ["table", "3 / 7", "3"], ["action", "3 / 5", "4"], ["action", "5 / 7", "4"]],
     purpose: "The classroom screen while a session is open. Students scan the rotating QR code and the roster fills in.",
     sections: [
       { name: "Session counters", shows: "Present, not recorded, waiting to sync and marked by you.", why: "You can tell at a glance whether the count matches the room." },
+      { name: "Check who was really here", shows: "Students marked present whom we are less sure were in the room, with the reasons in plain words and Confirm and Reject buttons. Each decision asks for a short note.", why: "A scan is never thrown away automatically. You know the room, so you make the call on the doubtful ones." },
       { name: "QR code", shows: "A signed code that changes continually, with a projector view.", why: "A photo of an old code stops working, which makes sharing it harder. Close the session here when done." },
-      { name: "Student roster", shows: "Each enrolled student’s status, with search and filters.", why: "Lets you spot who is missing before the class leaves." },
+      { name: "Student roster", shows: "Each enrolled student’s status, with search and filters. Students marked present also show High, OK or Review: how sure we are they were in the room.", why: "Lets you spot who is missing before the class leaves, and who may need a second look." },
+      { name: "Spot check", shows: "Pick a small percentage. That many present students are chosen at random and asked to scan again.", why: "Someone who scanned and left cannot pass a second scan. It also discourages sharing the code outside the room." },
       { name: "Faculty attestation", shows: "A way to mark one student present with a reason.", why: "For a dead or broken phone. It is labelled separately from scans so it can be audited." },
     ],
   },
@@ -80,6 +82,18 @@ export const guides: Array<PageGuide & { match: RegExp }> = [
     ],
   },
   {
+    id: "admin-assurance", match: /^\/admin\/assurance$/, title: "Assurance",
+    layout: [["stats", "1 / 7", "1"], ["form", "1 / 4", "2"], ["table", "4 / 7", "2"], ["table", "1 / 7", "3"], ["action", "1 / 7", "4"]],
+    purpose: "How sure are we that students who marked attendance were really in the room, and the settings that decide it.",
+    sections: [
+      { name: "Summary", shows: "How many attendance records were rated High, OK or Review over the range you pick, a chart by day, and which kinds of evidence were used. A table with the same numbers sits under the chart.", why: "A shift towards Review, or evidence that is easy to fake, is the early sign that something needs fixing." },
+      { name: "Policy", shows: "The score needed for OK and for High, and any evidence that must be present. Set it for the whole institution, then for single courses if needed. Saving asks you to confirm.", why: "Courses differ. A lab with no Wi-Fi coverage should not flag every student, while an exam should be strict." },
+      { name: "Unusual patterns", shows: "Things the server noticed, such as several students scanning from one phone. Resolving one needs a note.", why: "These are leads to check, not proof of cheating. The note shows the next person what was done." },
+      { name: "Access points and rooms", shows: "Which Wi-Fi access point covers which room. Add, edit or delete each link.", why: "Without this link, a phone on the campus Wi-Fi cannot be tied to a room, so that evidence is missing." },
+      { name: "Room beacons", shows: "Whether each room beacon has been heard from lately, and a button to make a new key. The key is shown once with a copy button.", why: "A beacon proves a phone was close to the room. A replaced or leaked beacon needs a new key, and the old one stops working at once." },
+    ],
+  },
+  {
     id: "admin-students", match: /^\/admin\/students$/, title: "Students",
     layout: [["search", "1 / 5", "1"], ["table", "1 / 7", "2"], ["action", "5 / 7", "1"], ["person", "1 / 7", "3"]],
     purpose: "The student directory, for help-desk requests about sign-in, devices and attendance.",
@@ -103,13 +117,14 @@ export const guides: Array<PageGuide & { match: RegExp }> = [
   },
   {
     id: "admin-devices", match: /^\/admin\/devices$/, title: "Devices",
-    layout: [["stats", "1 / 7", "1"], ["cards", "1 / 5", "2"], ["qr", "5 / 7", "2"], ["table", "1 / 7", "3"]],
+    layout: [["stats", "1 / 7", "1"], ["cards", "1 / 5", "2"], ["qr", "5 / 7", "2"], ["table", "1 / 7", "3"], ["action", "1 / 7", "4"]],
     purpose: "Control over which phone may mark attendance for each student.",
     sections: [
       { name: "Summary", shows: "Pending replacements, active, revoked and flagged devices.", why: "Shows how much needs attention." },
       { name: "Replacement approvals", shows: "Old and new phone side by side, the reason and any risk flags.", why: "A person checks the change so an account cannot quietly move to a friend’s phone." },
       { name: "Activation QR", shows: "A single-use code issued after approval.", why: "Only the reviewed phone should become active." },
       { name: "Registered devices", shows: "Searchable list with integrity and last use.", why: "For investigating a lost or suspicious phone. Hardware identifiers and location are not collected." },
+      { name: "Passkey requests", shows: "Students who mark attendance from a web browser and ask for a new passkey, with their reason and time. Approve or reject, each with a note.", why: "A passkey is the web version of the registered phone. The same human check stops an account moving to someone else." },
     ],
   },
   {
