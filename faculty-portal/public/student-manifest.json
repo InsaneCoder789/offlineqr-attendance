@@ -1,0 +1,17 @@
+{
+  "id": "/student",
+  "name": "OfflineQR attendance",
+  "short_name": "Attendance",
+  "description": "Mark your class attendance from your phone, even with no signal.",
+  "start_url": "/student",
+  "scope": "/student",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f7f3",
+  "theme_color": "#f4f7f3",
+  "icons": [
+    { "src": "/student-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/student-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/student-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
