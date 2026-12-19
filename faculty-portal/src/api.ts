@@ -64,6 +64,9 @@ export type RosterStudent = {
   attendance_status: string | null;
   attendance_method: string | null;
   claim_state: string | null;
+  /** Added by the assurance service: how sure we are the student was in the room. */
+  assurance_level?: "HIGH" | "OK" | "REVIEW" | null;
+  needs_review?: boolean;
 };
 
 export type FacultyCourse = {

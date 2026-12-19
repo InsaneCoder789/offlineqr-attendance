@@ -45,9 +45,16 @@
     ".next-image-build/types/**/*.ts",
     ".next-image-build/dev/types/**/*.ts",
     ".next-image-dev/types/**/*.ts",
-    ".next-image-dev/dev/types/**/*.ts"
+    ".next-image-dev/dev/types/**/*.ts",
+    ".next-demo/types/**/*.ts",
+    ".next-demo/dev/types/**/*.ts",
+    ".next-e2e/types/**/*.ts",
+    ".next-e2e/dev/types/**/*.ts",
+    ".next-passkey/types/**/*.ts",
+    ".next-passkey/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    ".next*"
   ]
 }
