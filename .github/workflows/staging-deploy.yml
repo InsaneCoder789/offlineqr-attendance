@@ -31,7 +31,7 @@ jobs:
       # Registry names must be lowercase; the owner name may not be.
       - id: registry
         run: echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
