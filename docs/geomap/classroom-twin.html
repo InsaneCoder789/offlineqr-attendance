@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classroom digital twin</title>
+<style>
+  :root { --ink: #0e1a14; --ink2: #425248; --jade: #006c43; --line: #dbe6df; --panel: rgba(255,255,255,0.9); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0c1511; font-family: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif; color: var(--ink); overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+  canvas.drag { cursor: grabbing; }
+  .panel { position: fixed; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 16px 40px -18px rgba(0,0,0,0.5); backdrop-filter: blur(8px); padding: 14px 16px; font-size: 13px; line-height: 1.45; }
+  #left { left: 16px; top: 16px; width: 270px; display: grid; gap: 12px; max-height: calc(100% - 32px); overflow: auto; }
+  #left h1 { margin: 0; font-size: 17px; letter-spacing: -0.02em; }
+  #left p { margin: 2px 0 0; color: var(--ink2); }
+  .group { display: grid; gap: 6px; }
+  .group > b { font-size: 12px; color: var(--ink2); font-weight: 650; }
+  .views { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  button { font: inherit; font-size: 13px; font-weight: 650; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+  button:hover { background: #eef6f1; }
+  button.on { background: var(--jade); border-color: var(--jade); color: #fff; }
+  label { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 2px 0; }
+  input[type=checkbox] { accent-color: var(--jade); width: 16px; height: 16px; }
+  #hud { left: 16px; bottom: 16px; font-variant-numeric: tabular-nums; display: flex; gap: 18px; padding: 10px 16px; }
+  #hud span { display: grid; }
+  #hud small { color: var(--ink2); font-size: 11px; }
+  #hud strong { font-size: 15px; }
+  #facts { right: 16px; bottom: 16px; width: 300px; display: grid; gap: 6px; }
+  #facts h2 { margin: 0 0 2px; font-size: 14px; }
+  #facts dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; margin: 0; }
+  #facts dt { color: var(--ink2); } #facts dd { margin: 0; font-weight: 700; text-align: right; }
+  #facts .note { color: var(--ink2); font-size: 12px; margin-top: 4px; }
+  #tag { position: fixed; pointer-events: none; display: none; background: #0e1a14; color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 12px; line-height: 1.35; white-space: nowrap; }
+  #tools { right: 16px; top: 16px; display: flex; gap: 6px; padding: 8px; }
+  @media (max-width: 820px) { #facts { display: none; } #left { width: 220px; } }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="tag"></div>
+
+<div id="left" class="panel">
+  <div><h1>Classroom digital twin</h1><p id="sub"></p></div>
+  <div class="group"><b>View</b>
+    <div class="views">
+      <button data-view="drone" class="on">Drone flight</button>
+      <button data-view="back">From the back</button>
+      <button data-view="front">From the front</button>
+      <button data-view="plan">Plan view</button>
+    </div>
+    <p style="font-size:12px">Drag to look around, scroll to zoom. Dragging pauses the flight.</p>
+  </div>
+  <div class="group"><b>Layers</b>
+    <label><input type="checkbox" data-layer="furn" checked> Desks and benches</label>
+    <label><input type="checkbox" data-layer="people" checked> Students (5 per desk at most)</label>
+    <label><input type="checkbox" data-layer="zones"> Seat segments (one phone each)</label>
+    <label><input type="checkbox" data-layer="phones"> Phones and a flagged phone</label>
+    <label><input type="checkbox" data-layer="grid"> Reference grid</label>
+    <label><input type="checkbox" data-layer="aps"> Wi-Fi access points (planned)</label>
+    <label><input type="checkbox" data-layer="labels"> Seat labels</label>
+  </div>
+  <div class="group"><b>Occupancy</b>
+    <div class="views"><button data-occ="0.35">35%</button><button data-occ="0.7" class="on">70%</button><button data-occ="1">Full</button><button data-occ="0">Empty</button></div>
+  </div>
+</div>
+
+<div id="tools" class="panel"><button id="save">Save picture</button><button id="json">Download room model</button></div>
+
+<div id="hud" class="panel">
+  <span><small>Altitude</small><strong id="alt">0.0 m</strong></span>
+  <span><small>Speed</small><strong id="spd">0.0 m/s</strong></span>
+  <span><small>Heading</small><strong id="hdg">0°</strong></span>
+  <span><small>Over cell</small><strong id="cell">A1</strong></span>
+</div>
+
+<div id="facts" class="panel"></div>
+
+<script src="room-model.js"></script>
+<script>
+(() => {
+  const room = RoomModel.buildRoom();
+  const C = room.cfg, W = C.width, L = C.length, H = C.height;
+  const cv = document.getElementById("c"), g = cv.getContext("2d");
+  let DPR = 1, SW = 0, SH = 0;
+  function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); SW = innerWidth; SH = innerHeight; cv.width = SW * DPR; cv.height = SH * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); }
+  addEventListener("resize", resize); resize();
+
+  // ---------- vector helpers ----------
+  const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+  const add = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
+  const mul = (a, s) => [a[0]*s, a[1]*s, a[2]*s];
+  const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+  const len = (a) => Math.hypot(a[0], a[1], a[2]);
+  const norm = (a) => { const l = len(a) || 1; return [a[0]/l, a[1]/l, a[2]/l]; };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  // ---------- static scene ----------
+  // groups: 0 shell, 1 wall details, 2 furniture and people, 3 overlays
+  const items = [];
+  let curWall = null;   // which wall or the ceiling an item belongs to, so it can be hidden when the camera is outside
+  const lightFor = (n) => 0.58 + 0.24 * Math.abs(n[1]) + 0.12 * Math.abs(n[2]);
+  function poly(group, layer, pts, col, o = {}) {
+    const n = norm(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0])));
+    const sh = o.flat ? 1 : lightFor(n);
+    items.push({ t: "poly", wall: curWall, group, layer, pts, col: col.map((c) => Math.round(clamp(c * sh, 0, 255))), edge: o.edge === undefined ? true : o.edge, alpha: o.alpha === undefined ? 1 : o.alpha, glow: !!o.glow, stroke: o.stroke });
+  }
+  function box(group, layer, x0, y0, z0, x1, y1, z1, colTop, colSide, o = {}) {
+    const q = [[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+    poly(group, layer, [q[3], q[2], q[6], q[7]], colTop, o);          // top
+    poly(group, layer, [q[0], q[1], q[2], q[3]], colSide, o);         // front (toward z0)
+    poly(group, layer, [q[4], q[5], q[6], q[7]], colSide, o);         // back
+    poly(group, layer, [q[0], q[4], q[7], q[3]], colSide, o);         // left
+    poly(group, layer, [q[1], q[5], q[6], q[2]], colSide, o);         // right
+  }
+  function disc(group, layer, c, r, col, o = {}) {
+    const pts = []; const n = o.n || 12;
+    for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; pts.push([c[0] + Math.cos(a) * r, c[1], c[2] + Math.sin(a) * r]); }
+    poly(group, layer, pts, col, Object.assign({ flat: true }, o));
+  }
+  function ring(group, layer, c, r, col, o = {}) {
+    const pts = []; const n = o.n || 28;
+    for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2; pts.push([c[0] + Math.cos(a) * r, c[1], c[2] + Math.sin(a) * r]); }
+    items.push({ t: "line", wall: curWall, group, layer, pts, col, w: o.w || 1.5, dash: o.dash });
+  }
+  function line(group, layer, a, b, col, w = 1, dash) { items.push({ t: "line", wall: curWall, group, layer, pts: [a, b], col, w, dash }); }
+  function text(group, layer, p, str, o = {}) { items.push({ t: "text", wall: curWall, group, layer, p, str, size: o.size || 0.32, col: o.col || "#0e1a14", bold: !!o.bold, bg: o.bg }); }
+
+  const CREAM = [236, 229, 212], FLOOR = [214, 205, 186], CEIL = [247, 247, 244], NAVY = [44, 60, 120], NAVYSIDE = [58, 74, 134];
+  const GREY = [138, 144, 151], DGREY = [74, 79, 86], WOOD = [139, 90, 43], WOODD = [112, 70, 32];
+
+  // shell
+  curWall = "floor";
+  poly(0, "shell", [[0,0,0],[W,0,0],[W,0,L],[0,0,L]], FLOOR, { edge: false });
+  curWall = "ceil";
+  poly(0, "shell", [[0,H,0],[0,H,L],[W,H,L],[W,H,0]], CEIL, { edge: false });
+  curWall = "front";
+  poly(0, "shell", [[0,0,0],[W,0,0],[W,H,0],[0,H,0]], CREAM, { edge: false });          // front wall
+  curWall = "back";
+  poly(0, "shell", [[0,0,L],[0,H,L],[W,H,L],[W,0,L]], CREAM, { edge: false });          // back wall
+  curWall = "left";
+  poly(0, "shell", [[0,0,0],[0,H,0],[0,H,L],[0,0,L]], CREAM.map((v) => v - 4), { edge: false }); // left wall
+  curWall = "right";
+  poly(0, "shell", [[W,0,0],[W,0,L],[W,H,L],[W,H,0]], CREAM.map((v) => v - 4), { edge: false }); // right wall
+  curWall = "floor";
+  // floor tile joints (60 cm tiles)
+  for (let x = 0.6; x < W; x += 0.6) line(0, "tiles", [x, 0.002, 0], [x, 0.002, L], "rgba(120,108,86,0.28)", 1);
+  for (let z = 0.6; z < L; z += 0.6) line(0, "tiles", [0, 0.002, z], [W, 0.002, z], "rgba(120,108,86,0.28)", 1);
+  // skirting
+  const SK = [186, 176, 156];
+  curWall = "front";
+  poly(1, "shell", [[0,0,0.004],[W,0,0.004],[W,0.12,0.004],[0,0.12,0.004]], SK, { edge: false });
+  curWall = "back";
+  poly(1, "shell", [[0,0,L-0.004],[0,0.12,L-0.004],[W,0.12,L-0.004],[W,0,L-0.004]], SK, { edge: false });
+  curWall = "left";
+  poly(1, "shell", [[0.004,0,0],[0.004,0.12,0],[0.004,0.12,L],[0.004,0,L]], SK, { edge: false });
+  curWall = "right";
+  poly(1, "shell", [[W-0.004,0,0],[W-0.004,0,L],[W-0.004,0.12,L],[W-0.004,0.12,0]], SK, { edge: false });
+
+  const f = room.features;
+  // front wall: screen between the two doors
+  curWall = "front";
+  const sc = f.screen;
+  poly(1, "shell", [[sc.x - sc.w/2 - 0.05, sc.y - sc.h/2 - 0.05, 0.01],[sc.x + sc.w/2 + 0.05, sc.y - sc.h/2 - 0.05, 0.01],[sc.x + sc.w/2 + 0.05, sc.y + sc.h/2 + 0.05, 0.01],[sc.x - sc.w/2 - 0.05, sc.y + sc.h/2 + 0.05, 0.01]], [30, 32, 36], { edge: false });
+  poly(1, "shell", [[sc.x - sc.w/2, sc.y - sc.h/2, 0.015],[sc.x + sc.w/2, sc.y - sc.h/2, 0.015],[sc.x + sc.w/2, sc.y + sc.h/2, 0.015],[sc.x - sc.w/2, sc.y + sc.h/2, 0.015]], [28, 96, 190], { flat: true, glow: true, edge: false });
+  for (const d of f.doors) {
+    poly(1, "shell", [[d.x - d.w/2 - 0.05, 0, 0.01],[d.x + d.w/2 + 0.05, 0, 0.01],[d.x + d.w/2 + 0.05, d.h + 0.05, 0.01],[d.x - d.w/2 - 0.05, d.h + 0.05, 0.01]], WOODD, { edge: false });
+    poly(1, "shell", [[d.x - d.w/2, 0, 0.02],[d.x + d.w/2, 0, 0.02],[d.x + d.w/2, d.h, 0.02],[d.x - d.w/2, d.h, 0.02]], WOOD, { edge: true });
+    poly(1, "shell", [[d.x - 0.08, 0.9, 0.025],[d.x + 0.08, 0.9, 0.025],[d.x + 0.08, 1.7, 0.025],[d.x - 0.08, 1.7, 0.025]], [190, 205, 215], { flat: true, edge: true });   // glass strip
+    line(1, "shell", [d.x + d.w/2 - 0.12, 1.0, 0.03], [d.x + d.w/2 - 0.12, 1.15, 0.03], "#cfd4d8", 3);
+  }
+  // left wall: whiteboard and wall display
+  curWall = "left";
+  const wb = f.whiteboard;
+  poly(1, "shell", [[0.01, wb.y0 - 0.04, wb.z0 - 0.04],[0.01, wb.y1 + 0.04, wb.z0 - 0.04],[0.01, wb.y1 + 0.04, wb.z1 + 0.04],[0.01, wb.y0 - 0.04, wb.z1 + 0.04]], [160, 166, 172], { edge: false });
+  poly(1, "shell", [[0.02, wb.y0, wb.z0],[0.02, wb.y1, wb.z0],[0.02, wb.y1, wb.z1],[0.02, wb.y0, wb.z1]], [248, 248, 246], { edge: false, flat: true });
+  box(1, "shell", 0, 2.1, 5.2, 0.14, 2.4, 5.9, [40, 40, 44], [30, 30, 34]);
+  // windows with curtains
+  function windowOn(wall, pos, w) {
+    const y0 = 0.9, y1 = 2.7; curWall = wall === "back" ? "back" : wall;
+    if (wall === "back") {
+      poly(1, "shell", [[pos - w/2, y0, L-0.01],[pos - w/2, y1, L-0.01],[pos + w/2, y1, L-0.01],[pos + w/2, y0, L-0.01]], [176, 208, 232], { flat: true, glow: true });
+      poly(1, "shell", [[pos - w/2 - 0.35, 0.5, L-0.02],[pos - w/2 - 0.35, 2.9, L-0.02],[pos - w/2 + 0.12, 2.9, L-0.02],[pos - w/2 + 0.12, 0.5, L-0.02]], [214, 200, 170], { edge: true });
+      poly(1, "shell", [[pos + w/2 - 0.12, 0.5, L-0.02],[pos + w/2 - 0.12, 2.9, L-0.02],[pos + w/2 + 0.35, 2.9, L-0.02],[pos + w/2 + 0.35, 0.5, L-0.02]], [214, 200, 170], { edge: true });
+      line(1, "shell", [pos, y0, L-0.015], [pos, y1, L-0.015], "#5b6770", 2);
+    } else {
+      const x = wall === "left" ? 0.01 : W - 0.01, s = wall === "left" ? 1 : -1;
+      poly(1, "shell", [[x, y0, pos - w/2],[x, y1, pos - w/2],[x, y1, pos + w/2],[x, y0, pos + w/2]], [176, 208, 232], { flat: true, glow: true });
+      poly(1, "shell", [[x + s*0.01, 0.5, pos - w/2 - 0.3],[x + s*0.01, 2.9, pos - w/2 - 0.3],[x + s*0.01, 2.9, pos - w/2 + 0.1],[x + s*0.01, 0.5, pos - w/2 + 0.1]], [214, 200, 170], { edge: true });
+      poly(1, "shell", [[x + s*0.01, 0.5, pos + w/2 - 0.1],[x + s*0.01, 2.9, pos + w/2 - 0.1],[x + s*0.01, 2.9, pos + w/2 + 0.3],[x + s*0.01, 0.5, pos + w/2 + 0.3]], [214, 200, 170], { edge: true });
+      line(1, "shell", [x, y0, pos], [x, y1, pos], "#5b6770", 2);
+    }
+  }
+  for (const w of f.windows) windowOn(w.wall, w.x !== undefined ? w.x : w.z, w.w);
+  // ceiling: air-conditioning grilles, hatch, downlights, projector, fans
+  curWall = "ceil";
+  for (const b of f.ventBands) {
+    poly(1, "shell", [[b.x0, H - 0.01, 1.4],[b.x0, H - 0.01, L - 1.4],[b.x1, H - 0.01, L - 1.4],[b.x1, H - 0.01, 1.4]], [96, 100, 106], { edge: true });
+    for (let z = 1.55; z < L - 1.4; z += 0.16) line(1, "shell", [b.x0 + 0.04, H - 0.012, z], [b.x1 - 0.04, H - 0.012, z], "rgba(30,32,36,0.55)", 1);
+  }
+  poly(1, "shell", [[f.hatch.x - 0.4, H - 0.01, f.hatch.z - 0.4],[f.hatch.x - 0.4, H - 0.01, f.hatch.z + 0.4],[f.hatch.x + 0.4, H - 0.01, f.hatch.z + 0.4],[f.hatch.x + 0.4, H - 0.01, f.hatch.z - 0.4]], [226, 226, 222], { edge: true });
+  line(1, "shell", [f.hatch.x - 0.4, H - 0.012, f.hatch.z - 0.4], [f.hatch.x + 0.4, H - 0.012, f.hatch.z + 0.4], "#9aa0a6", 1);
+  line(1, "shell", [f.hatch.x - 0.4, H - 0.012, f.hatch.z + 0.4], [f.hatch.x + 0.4, H - 0.012, f.hatch.z - 0.4], "#9aa0a6", 1);
+  for (const x of [1.0, 3.3, W / 2, W - 3.3, W - 1.0]) for (const z of [1.2, 3.2, 5.2, 7.2, 9.2, 11.2]) disc(1, "shell", [x, H - 0.012, z], 0.1, [255, 252, 235], { glow: true, edge: false, n: 10 });
+  box(1, "shell", f.projector.x - 0.18, f.projector.y - 0.1, f.projector.z - 0.15, f.projector.x + 0.18, f.projector.y + 0.1, f.projector.z + 0.15, [200, 202, 206], [170, 172, 178]);
+  line(1, "shell", [f.projector.x, f.projector.y + 0.1, f.projector.z], [f.projector.x, H, f.projector.z], "#888", 3);
+  curWall = null;
+  for (const s of f.speakers) box(1, "shell", s.x - 0.11, s.y - 0.16, s.z - 0.1, s.x + 0.11, s.y + 0.16, s.z + 0.1, [38, 38, 42], [24, 24, 28]);
+  disc(1, "shell", [W - 0.6, 2.9, 3.6], 0.08, [30, 30, 34], { n: 8 });   // dome camera on the right wall side
+  // teacher area
+  const tt = f.teacherTable;
+  box(2, "furn", tt.x - tt.w/2, tt.h - 0.05, tt.z - tt.d/2, tt.x + tt.w/2, tt.h, tt.z + tt.d/2, WOOD, WOODD);
+  box(2, "furn", tt.x - tt.w/2 + 0.04, 0, tt.z - tt.d/2 + 0.04, tt.x - tt.w/2 + 0.1, tt.h - 0.05, tt.z + tt.d/2 - 0.04, WOODD, WOODD);
+  box(2, "furn", tt.x + tt.w/2 - 0.1, 0, tt.z - tt.d/2 + 0.04, tt.x + tt.w/2 - 0.04, tt.h - 0.05, tt.z + tt.d/2 - 0.04, WOODD, WOODD);
+  const tc = f.teacherChair;
+  box(2, "furn", tc.x - 0.25, 0.42, tc.z - 0.25, tc.x + 0.25, 0.48, tc.z + 0.25, [40, 40, 44], [30, 30, 34]);
+  box(2, "furn", tc.x - 0.25, 0.48, tc.z + 0.2, tc.x + 0.25, 1.0, tc.z + 0.26, [40, 40, 44], [30, 30, 34]);
+  box(2, "furn", tc.x - 0.03, 0, tc.z - 0.03, tc.x + 0.03, 0.42, tc.z + 0.03, [60, 60, 64], [50, 50, 54]);
+  box(2, "furn", f.bin.x - 0.14, 0, f.bin.z - 0.14, f.bin.x + 0.14, 0.34, f.bin.z + 0.14, [88, 190, 60], [70, 160, 46]);
+
+  // desks, benches
+  const DESKTOP = NAVY, DESKSIDE = [56, 70, 130];
+  for (const d of room.desks) {
+    box(2, "furn", d.x0, d.top - C.deskThick, d.zFront, d.x1, d.top, d.zBack, DESKTOP, DESKSIDE);
+    box(2, "furn", d.x0 + 0.02, 0.32, d.zFront + 0.01, d.x1 - 0.02, d.top - C.deskThick, d.zFront + 0.035, GREY, GREY);
+    for (let i = 0; i < 4; i++) { const px = d.x0 + 0.18 + (d.x1 - d.x0 - 0.36) * (i / 3); line(2, "furn", [px, 0.4, d.zFront + 0.037], [px, 0.46, d.zFront + 0.037], "rgba(40,44,50,0.6)", 2); }
+    for (const lx of [d.x0 + 0.02, d.x1 - 0.06]) box(2, "furn", lx, 0, d.zFront + 0.04, lx + 0.04, d.top - C.deskThick, d.zBack - 0.04, DGREY, DGREY);
+    const bz0 = d.zBack + C.benchGap, bz1 = bz0 + C.benchDepth;
+    box(2, "furn", d.x0 + 0.05, C.benchHeight - 0.04, bz0, d.x1 - 0.05, C.benchHeight, bz1, NAVY, DESKSIDE);
+    for (const lx of [d.x0 + 0.1, d.x1 - 0.14]) box(2, "furn", lx, 0, bz0 + 0.04, lx + 0.04, C.benchHeight - 0.04, bz1 - 0.04, DGREY, DGREY);
+  }
+
+  // people (rebuilt when occupancy changes)
+  let people = [];     // item indices for removal handled by layer flag
+  const shirts = [[206,90,80],[70,120,190],[96,160,110],[230,190,80],[150,110,180],[220,220,220],[60,60,70],[200,120,60]];
+  const seatOcc = new Map();
+  function rebuildPeople(frac) {
+    for (let i = items.length - 1; i >= 0; i--) if (items[i].layer === "people") items.splice(i, 1);
+    seed = 11; seatOcc.clear();
+    for (const s of room.seats) {
+      const occ = rnd() < frac; seatOcc.set(s.id, occ);
+      if (!occ) continue;
+      const bx = s.bench.x, bz = s.bench.z, col = shirts[Math.floor(rnd() * shirts.length)];
+      box(2, "people", bx - 0.17, 0.45, bz - 0.1, bx + 0.17, 0.95, bz + 0.1, col, col.map((v) => v * 0.9));          // torso
+      box(2, "people", bx - 0.15, 0.42, bz - 0.38, bx + 0.15, 0.5, bz + 0.1, [56, 70, 100], [46, 58, 86]);          // thighs
+      box(2, "people", bx - 0.2, 0.62, bz - 0.34, bx - 0.15, 0.92, bz - 0.06, col, col.map((v) => v * 0.85));       // arms resting forward
+      box(2, "people", bx + 0.15, 0.62, bz - 0.34, bx + 0.2, 0.92, bz - 0.06, col, col.map((v) => v * 0.85));
+      box(2, "people", bx - 0.09, 0.95, bz - 0.09, bx + 0.09, 1.16, bz + 0.09, [226, 180, 142], [208, 160, 124]);    // head
+      box(2, "people", bx - 0.1, 1.12, bz - 0.1, bx + 0.1, 1.18, bz + 0.1, [40, 32, 28], [34, 28, 24]);             // hair
+    }
+  }
+
+  // overlays: seat segments, phones, grid, access points
+  const ZONE_OK = "rgba(0,160,96,0.95)", ZONE_FREE = "rgba(70,100,140,0.8)";
+  for (const s of room.seats) {
+    ring(3, "zones", [s.x, s.y + 0.004, s.z], s.radius, ZONE_FREE, { w: 1.5, n: 24 });
+    text(3, "labels", [s.x, s.y + 0.01, s.z - 0.02], `${s.col}-${s.seat}`, { size: 0.13, col: "#10233a" });
+  }
+  for (const d of room.desks) {
+    text(3, "labels", [d.x0 + (d.x1 - d.x0) / 2, d.top + 0.01, d.zFront - 0.18], d.id, { size: 0.2, bold: true, col: "#06553a" });
+    line(3, "zones", [d.x0, d.top + 0.003, d.zFront], [d.x1, d.top + 0.003, d.zFront], "rgba(0,108,67,0.8)", 2);
+  }
+  // grid
+  for (let x = 0; x <= W + 0.001; x += C.fineGrid) line(3, "grid", [x, 0.012, 0], [x, 0.012, L], Math.abs(x / C.gridCell - Math.round(x / C.gridCell)) < 1e-6 ? "rgba(0,108,67,0.75)" : "rgba(0,108,67,0.22)", Math.abs(x / C.gridCell - Math.round(x / C.gridCell)) < 1e-6 ? 2 : 1);
+  for (let z = 0; z <= L + 0.001; z += C.fineGrid) line(3, "grid", [0, 0.012, z], [W, 0.012, z], Math.abs(z / C.gridCell - Math.round(z / C.gridCell)) < 1e-6 ? "rgba(0,108,67,0.75)" : "rgba(0,108,67,0.22)", Math.abs(z / C.gridCell - Math.round(z / C.gridCell)) < 1e-6 ? 2 : 1);
+  for (const cell of room.cells) {
+    const ci = cell.charCodeAt(0) - 65, ri = parseInt(cell.slice(1), 10) - 1;
+    text(3, "grid", [Math.min(W - 0.4, (ci + 0.5) * C.gridCell), 0.02, Math.min(L - 0.4, (ri + 0.5) * C.gridCell)], cell, { size: 0.34, col: "rgba(0,80,50,0.85)", bold: true });
+  }
+  // access points
+  for (const a of room.aps) {
+    disc(3, "aps", [a.x, a.y, a.z], 0.2, [255, 255, 255], { edge: true, glow: true, n: 14 });
+    disc(3, "aps", [a.x, a.y - 0.03, a.z], 0.13, [0, 160, 220], { edge: true, glow: true, n: 14 });
+    line(3, "aps", [a.x, a.y, a.z], [a.x, 0.02, a.z], "rgba(0,150,210,0.5)", 1, [4, 4]);
+    for (const r of [2.0, 3.5]) ring(3, "aps", [a.x, 0.02, a.z], r, "rgba(0,150,210,0.55)", { w: 1.5, dash: [6, 6], n: 40 });
+    text(3, "aps", [a.x, a.y + 0.0, a.z + 0.35], `${a.id} (planned)`, { size: 0.28, col: "#005a82", bold: true });
+  }
+  // a flagged phone, as an illustration
+  const strayAt = [(room.colX0[0] + C.deskLen + room.colX0[1]) / 2, 0.04, C.firstRowZ + 4 * C.rowPitch];
+  const nearest = RoomModel.nearestSeat(room, strayAt[0], strayAt[2]);
+  box(3, "phones", strayAt[0] - 0.04, 0.0, strayAt[2] - 0.08, strayAt[0] + 0.04, 0.012, strayAt[2] + 0.08, [220, 40, 40], [180, 30, 30], { flat: true });
+  ring(3, "phones", [strayAt[0], 0.015, strayAt[2]], 0.34, "rgba(220,40,40,0.95)", { w: 2.5, n: 24 });
+  line(3, "phones", [strayAt[0], 0.02, strayAt[2]], [nearest.seat.x, nearest.seat.y, nearest.seat.z], "rgba(220,40,40,0.9)", 2, [5, 4]);
+  text(3, "phones", [strayAt[0], 0.9, strayAt[2]], `Flagged: ${nearest.distance.toFixed(1)} m from the nearest seat segment`, { size: 0.26, col: "#b01818", bold: true });
+  // phones on desks (rebuilt with the people)
+  function rebuildPhones() {
+    for (let i = items.length - 1; i >= 0; i--) if (items[i].tag === "deskphone") items.splice(i, 1);
+    for (const s of room.seats) if (seatOcc.get(s.id)) {
+      const n0 = items.length;
+      box(3, "phones", s.x - 0.035, s.y, s.z - 0.075, s.x + 0.035, s.y + 0.012, s.z + 0.075, [20, 22, 26], [14, 16, 20], { flat: true });
+      for (let i = n0; i < items.length; i++) items[i].tag = "deskphone";
+      const rr = items.length;
+      ring(3, "phones", [s.x, s.y + 0.006, s.z], s.radius, ZONE_OK, { w: 2, n: 24 }); items[rr].tag = "deskphone";
+    }
+  }
+  function setOccupancy(frac) { rebuildPeople(frac); rebuildPhones(); }
+  setOccupancy(0.7);
+
+  // ---------- camera ----------
+  const cam = { pos: [W * 0.1, 2.9, L - 0.8], target: [W / 2, 1.0, 3.5], fov: 62 };
+  let mode = "drone", t0 = performance.now(), lastPos = cam.pos.slice(), lastT = t0;
+  const orbit = { az: 0.4, el: 0.5, r: 17, c: [W / 2, 0.9, L / 2] };
+  const key = [
+    { p: [0.7, 2.9, L - 0.9], t: [W / 2, 1.0, 4.0] },
+    { p: [W * 0.5, 2.8, L - 1.6], t: [W / 2, 0.8, 3.0] },
+    { p: [W - 1.2, 2.6, 8.5], t: [W * 0.3, 0.9, 5.0] },
+    { p: [W - 1.0, 2.2, 2.4], t: [W * 0.4, 0.9, 8.0] },
+    { p: [W * 0.55, 1.7, 2.3], t: [W * 0.5, 0.9, 9.0] },
+    { p: [W * 0.25, 1.8, 5.0], t: [W * 0.5, 0.8, 10.0] },
+    { p: [W * 0.5, 3.1, 9.5], t: [W / 2, 0.0, 4.0] },
+    { p: [1.2, 2.7, L - 1.0], t: [W * 0.6, 0.9, 2.0] },
+  ];
+  const cr = (a, b, c, d, u) => 0.5 * ((2 * b) + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (-a + 3 * b - 3 * c + d) * u * u * u);
+  function droneAt(s) {
+    const n = key.length, i = Math.floor(s) % n, u = s - Math.floor(s), e = u * u * (3 - 2 * u) * 0.35 + u * 0.65;
+    const k = (j) => key[(i + j + n) % n];
+    const out = { p: [0, 0, 0], t: [0, 0, 0] };
+    for (let a = 0; a < 3; a++) { out.p[a] = cr(k(-1).p[a], k(0).p[a], k(1).p[a], k(2).p[a], e); out.t[a] = cr(k(-1).t[a], k(0).t[a], k(1).t[a], k(2).t[a], e); }
+    return out;
+  }
+  const presets = {
+    back: { p: [W / 2, 2.6, L - 0.7], t: [W / 2, 0.9, 3.0] },
+    front: { p: [W / 2, 2.4, 0.7], t: [W / 2, 0.9, 10.0] },
+    plan: { p: [W / 2, 15.5, L / 2 + 0.01], t: [W / 2, 0, L / 2], fov: 50 },
+  };
+  function setMode(m) {
+    mode = m; document.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("on", b.dataset.view === m));
+    if (presets[m]) { cam.pos = presets[m].p.slice(); cam.target = presets[m].t.slice(); cam.fov = presets[m].fov || 62; }
+    if (m === "drone") cam.fov = 62;
+    if (m === "orbit") { cam.fov = 55; }
+  }
+  document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => { setMode(b.dataset.view); t0 = performance.now(); }));
+
+  // mouse: drag to orbit around the room, wheel to zoom
+  let dragging = false, lx = 0, ly = 0;
+  cv.addEventListener("pointerdown", (e) => { dragging = true; lx = e.clientX; ly = e.clientY; cv.classList.add("drag"); cv.setPointerCapture(e.pointerId);
+    if (mode !== "orbit") { // start the orbit from where the camera is now
+      const d = sub(cam.pos, orbit.c); orbit.r = clamp(len(d), 3, 30); orbit.az = Math.atan2(d[0], d[2]); orbit.el = Math.asin(clamp(d[1] / orbit.r, -1, 1)); setMode("orbit"); document.querySelectorAll("[data-view]").forEach((b) => b.classList.remove("on")); } });
+  cv.addEventListener("pointermove", (e) => {
+    if (dragging) { orbit.az -= (e.clientX - lx) * 0.006; orbit.el = clamp(orbit.el + (e.clientY - ly) * 0.005, 0.05, 1.5); lx = e.clientX; ly = e.clientY; }
+    hover = { x: e.clientX, y: e.clientY };
+  });
+  cv.addEventListener("pointerup", () => { dragging = false; cv.classList.remove("drag"); });
+  cv.addEventListener("pointerleave", () => { hover = null; tag.style.display = "none"; });
+  cv.addEventListener("wheel", (e) => { e.preventDefault(); orbit.r = clamp(orbit.r * (1 + e.deltaY * 0.001), 3, 30); if (mode !== "orbit") { const d = sub(cam.pos, orbit.c); orbit.az = Math.atan2(d[0], d[2]); orbit.el = Math.asin(clamp(d[1] / Math.max(1, len(d)), -1, 1)); setMode("orbit"); document.querySelectorAll("[data-view]").forEach((b) => b.classList.remove("on")); } }, { passive: false });
+
+  // layers
+  const layerOn = { shell: true, tiles: true, furn: true, people: true, zones: false, phones: false, grid: false, aps: false, labels: false };
+  document.querySelectorAll("[data-layer]").forEach((el) => { layerOn[el.dataset.layer] = el.checked; el.addEventListener("change", () => { layerOn[el.dataset.layer] = el.checked; }); });
+  document.querySelectorAll("[data-occ]").forEach((b) => b.addEventListener("click", () => { document.querySelectorAll("[data-occ]").forEach((x) => x.classList.toggle("on", x === b)); setOccupancy(parseFloat(b.dataset.occ)); }));
+
+  // ---------- projection and drawing ----------
+  let basis = null, FOCAL = 600;
+  function setupCamera() {
+    const fwd = norm(sub(cam.target, cam.pos));
+    let upHint = Math.abs(fwd[1]) > 0.98 ? [0, 0, -1] : [0, 1, 0];
+    const right = norm(cross(fwd, upHint)); const up = cross(right, fwd);
+    basis = { fwd, right, up }; FOCAL = (SH / 2) / Math.tan((cam.fov * Math.PI / 180) / 2);
+  }
+  const NEAR = 0.12;
+  function toCam(p) { const d = sub(p, cam.pos); return [dot(d, basis.right), dot(d, basis.up), dot(d, basis.fwd)]; }
+  function screen(c) { return [SW / 2 + FOCAL * c[0] / c[2], SH / 2 - FOCAL * c[1] / c[2]]; }
+  function clipPoly(cs) {
+    const out = [];
+    for (let i = 0; i < cs.length; i++) {
+      const a = cs[i], b = cs[(i + 1) % cs.length], ain = a[2] >= NEAR, bin = b[2] >= NEAR;
+      if (ain) out.push(a);
+      if (ain !== bin) { const t = (NEAR - a[2]) / (b[2] - a[2]); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, NEAR]); }
+    }
+    return out;
+  }
+  const FOG = [226, 230, 232];
+  function fogged(col, dist) { const k = clamp((dist - 6) / 40, 0, 0.3); return `rgb(${Math.round(col[0] + (FOG[0] - col[0]) * k)},${Math.round(col[1] + (FOG[1] - col[1]) * k)},${Math.round(col[2] + (FOG[2] - col[2]) * k)})`; }
+
+  const tag = document.getElementById("tag"); let hover = null;
+  const seatScreen = [];
+  function draw(now) {
+    // camera update
+    if (mode === "drone") { const s = ((now - t0) / 1000) / 5.2; const d = droneAt(s); cam.pos = d.p; cam.target = d.t; }
+    else if (mode === "orbit") { cam.pos = [orbit.c[0] + orbit.r * Math.cos(orbit.el) * Math.sin(orbit.az), orbit.c[1] + orbit.r * Math.sin(orbit.el), orbit.c[2] + orbit.r * Math.cos(orbit.el) * Math.cos(orbit.az)]; cam.target = orbit.c.slice(); }
+    setupCamera();
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    g.fillStyle = "#cfd6d3"; g.fillRect(0, 0, SW, SH);
+
+    const cut = { front: cam.pos[2] < 0, back: cam.pos[2] > L, left: cam.pos[0] < 0, right: cam.pos[0] > W, ceil: cam.pos[1] > H, floor: cam.pos[1] < 0 };
+    const list = [];
+    for (const it of items) {
+      if (!layerOn[it.layer]) continue;
+      if (it.wall && cut[it.wall]) continue;
+      if (it.t === "poly") {
+        let cs = it.pts.map(toCam);
+        if (!cs.some((c) => c[2] >= NEAR)) continue;
+        if (cs.some((c) => c[2] < NEAR)) cs = clipPoly(cs);
+        if (cs.length < 3) continue;
+        let cx = 0, cy = 0, cz = 0; for (const c of cs) { cx += c[0]; cy += c[1]; cz += c[2]; } const n = cs.length;
+        const dist = Math.hypot(cx / n, cy / n, cz / n);
+        list.push({ it, cs, d: dist, key: it.group * 1e4 - dist });
+      } else if (it.t === "line") {
+        let cs = it.pts.map(toCam); if (!cs.some((c) => c[2] >= NEAR)) continue;
+        if (cs.some((c) => c[2] < NEAR)) { if (cs.length === 2) { const [a, b] = cs; if (a[2] < NEAR && b[2] < NEAR) continue; const t = (NEAR - a[2]) / (b[2] - a[2]); const m = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, NEAR]; cs = a[2] < NEAR ? [m, b] : [a, m]; } else cs = cs.filter((c) => c[2] >= NEAR); }
+        if (cs.length < 2) continue;
+        const dist = Math.min(...cs.map((c) => c[2]));
+        list.push({ it, cs, d: dist, key: it.group * 1e4 - dist + 0.0 });
+      } else if (it.t === "text") {
+        const c = toCam(it.p); if (c[2] < NEAR) continue;
+        list.push({ it, cs: [c], d: c[2], key: 4e4 - c[2] });
+      }
+    }
+    list.sort((a, b) => a.key - b.key);
+    for (const e of list) {
+      const it = e.it;
+      if (it.t === "poly") {
+        const pts = e.cs.map(screen);
+        g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.closePath();
+        if (it.alpha < 1) g.globalAlpha = it.alpha;
+        g.fillStyle = it.glow ? `rgb(${it.col[0]},${it.col[1]},${it.col[2]})` : fogged(it.col, e.d);
+        g.fill(); g.globalAlpha = 1;
+        if (it.edge) { g.strokeStyle = it.stroke || "rgba(20,26,34,0.28)"; g.lineWidth = 0.8; g.stroke(); }
+      } else if (it.t === "line") {
+        const pts = e.cs.map(screen);
+        g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+        g.strokeStyle = it.col; g.lineWidth = it.w; g.setLineDash(it.dash || []); g.stroke(); g.setLineDash([]);
+      } else if (it.t === "text") {
+        const p = screen(e.cs[0]); const px = clamp(FOCAL * it.size / e.d, 0, 40); if (px < (it.layer === "labels" ? 11 : 6)) continue;
+        g.font = `${it.bold ? 700 : 600} ${px}px "Manrope", ui-sans-serif, system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+        g.lineWidth = Math.max(2, px / 5); g.strokeStyle = "rgba(255,255,255,0.85)"; g.strokeText(it.str, p[0], p[1]); g.fillStyle = it.col; g.fillText(it.str, p[0], p[1]);
+      }
+    }
+    // spinning fans
+    for (const fan of (cut.ceil ? [] : f.fans)) {
+      const c0 = [fan.x, H - 0.38, fan.z]; const a0 = (now / 1000) * 5;
+      for (let b = 0; b < 3; b++) {
+        const a = a0 + (b * Math.PI * 2) / 3, w = 0.07;
+        const dir = [Math.cos(a), 0, Math.sin(a)], side = [-Math.sin(a), 0, Math.cos(a)];
+        const quad = [add(c0, mul(side, w * 0.4)), add(add(c0, mul(dir, 0.62)), mul(side, w)), add(add(c0, mul(dir, 0.62)), mul(side, -w)), add(c0, mul(side, -w * 0.4))].map(toCam);
+        if (quad.some((c) => c[2] < NEAR)) continue;
+        const pts = quad.map(screen); g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach((p) => g.lineTo(p[0], p[1])); g.closePath(); g.fillStyle = "#f4f4f2"; g.fill(); g.strokeStyle = "rgba(20,26,34,0.35)"; g.lineWidth = 0.8; g.stroke();
+      }
+      const rod = [toCam([fan.x, H, fan.z]), toCam(c0)]; if (rod[0][2] >= NEAR && rod[1][2] >= NEAR) { g.beginPath(); const a = screen(rod[0]), b = screen(rod[1]); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.strokeStyle = "#999"; g.lineWidth = 2; g.stroke(); }
+    }
+    // hover on seat segments
+    seatScreen.length = 0;
+    if (layerOn.zones || layerOn.labels || layerOn.phones) for (const s of room.seats) { const c = toCam([s.x, s.y, s.z]); if (c[2] > NEAR) { const p = screen(c); seatScreen.push({ s, x: p[0], y: p[1], r: FOCAL * s.radius / c[2] }); } }
+    if (hover && seatScreen.length) {
+      let best = null, bd = 1e9; for (const q of seatScreen) { const d = Math.hypot(hover.x - q.x, hover.y - q.y); if (d < Math.max(10, q.r) && d < bd) { bd = d; best = q; } }
+      if (best) { const s = best.s; tag.style.display = "block"; tag.style.left = hover.x + 14 + "px"; tag.style.top = hover.y + 14 + "px"; tag.innerHTML = `<b>${s.id}</b><br>Cell ${s.cell}, desk ${s.desk}<br>Phone zone radius ${(s.radius * 100).toFixed(0)} cm${seatOcc.get(s.id) ? "<br>Occupied" : "<br>Free"}`; } else tag.style.display = "none";
+    } else tag.style.display = "none";
+    // telemetry
+    const dt = Math.max(0.001, (now - lastT) / 1000);
+    const spd = len(sub(cam.pos, lastPos)) / dt; lastPos = cam.pos.slice(); lastT = now;
+    document.getElementById("alt").textContent = cam.pos[1].toFixed(1) + " m";
+    document.getElementById("spd").textContent = (mode === "drone" ? Math.min(spd, 9) : 0).toFixed(1) + " m/s";
+    document.getElementById("hdg").textContent = Math.round((Math.atan2(basis.fwd[0], -basis.fwd[2]) * 180 / Math.PI + 360) % 360) + "°";
+    document.getElementById("cell").textContent = room.cellOf(clamp(cam.pos[0], 0, W - 0.01), clamp(cam.pos[2], 0, L - 0.01));
+    requestAnimationFrame(draw);
+  }
+
+  // ---------- panels ----------
+  const m = room.meta;
+  document.getElementById("sub").textContent = `Lecture room, ${m.rows} rows of ${m.columns} desks, ${m.seats} seats (estimated from photos)`;
+  document.getElementById("facts").innerHTML = `<h2>Room model</h2><dl>
+    <dt>Floor</dt><dd>${W} m by ${L} m, ${H} m high</dd><dt>Desks</dt><dd>${m.desks} (${m.rows} rows by ${m.columns})</dd>
+    <dt>Seats per desk</dt><dd>${C.seatsPerDesk} at most</dd><dt>Desk length</dt><dd>${C.deskLen} m (46 cm per person)</dd>
+    <dt>Seats in the room</dt><dd>${m.seats}</dd><dt>Phone zone</dt><dd>${(C.seatZoneRadius * 100).toFixed(0)} cm radius</dd>
+    <dt>Reference grid</dt><dd>${C.gridCell} m cells, A1 to ${room.cells[room.cells.length - 1]}</dd><dt>Access points</dt><dd>${room.aps.length} planned</dd></dl>
+    <div class="note">Sizes are estimated from the photos. Measure the room and edit room-model.js to make this exact.</div>`;
+  document.getElementById("save").onclick = () => { const a = document.createElement("a"); a.download = "classroom-twin.png"; a.href = cv.toDataURL("image/png"); a.click(); };
+  document.getElementById("json").onclick = () => {
+    const out = { units: "metres", origin: "front-left floor corner; x across, z toward the back wall, y up", cfg: C, desks: room.desks, seats: room.seats.map(({ bench, ...s }) => Object.assign(s, { bench })), accessPoints: room.aps, features: f, cells: room.cells };
+    const a = document.createElement("a"); a.download = "room-model.json"; a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" })); a.click();
+  };
+  // address options for screenshots: #view=plan&layers=zones,grid
+  const hash = new URLSearchParams(location.hash.slice(1));
+  if (hash.get("view")) setMode(hash.get("view"));
+  if (hash.get("layers")) { const on = hash.get("layers").split(","); document.querySelectorAll("[data-layer]").forEach((el) => { el.checked = on.includes(el.dataset.layer); layerOn[el.dataset.layer] = el.checked; }); }
+  if (hash.get("t")) t0 = performance.now() - parseFloat(hash.get("t")) * 1000;
+  if (hash.get("occ")) setOccupancy(parseFloat(hash.get("occ")));
+  if (hash.get("az")) { orbit.az = parseFloat(hash.get("az")); orbit.el = parseFloat(hash.get("el") || "0.6"); orbit.r = parseFloat(hash.get("r") || "17"); setMode("orbit"); document.querySelectorAll("[data-view]").forEach((b) => b.classList.remove("on")); }
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

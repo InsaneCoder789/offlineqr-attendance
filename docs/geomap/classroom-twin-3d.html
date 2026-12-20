@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classroom digital twin, 3D</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0e1116; color: #e9edf2; font: 14px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  canvas#stage { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; cursor: grab; }
+  canvas#stage:active { cursor: grabbing; }
+  .panel { position: fixed; top: 14px; left: 14px; width: 252px; background: rgba(16,20,27,0.78); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 14px; box-sizing: border-box; max-height: calc(100vh - 28px); overflow: auto; }
+  h1 { font-size: 15px; margin: 0 0 2px; font-weight: 600; }
+  #meta { color: #9aa6b5; font-size: 12px; margin-bottom: 12px; }
+  h2 { font-size: 12px; font-weight: 600; margin: 14px 0 6px; color: #b7c2d0; }
+  .views { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  button { font: inherit; color: #e9edf2; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; padding: 7px 8px; cursor: pointer; transition: background .15s, transform .1s; }
+  button:hover { background: rgba(255,255,255,0.14); }
+  button:active { transform: scale(0.97); }
+  button.on, button.primary { background: #2d6ef0; border-color: #2d6ef0; }
+  button.wide { width: 100%; margin-top: 6px; }
+  label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+  input[type=range] { width: 100%; }
+  .row { display: flex; justify-content: space-between; font-size: 12px; color: #9aa6b5; margin-top: 8px; }
+  #hud { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 1px 6px #000; }
+  .help { position: fixed; right: 14px; bottom: 12px; color: rgba(255,255,255,0.75); font-size: 12px; text-shadow: 0 1px 4px #000; text-align: right; }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div class="panel">
+  <h1>Classroom digital twin</h1>
+  <div id="meta"></div>
+  <button id="b-fly" class="primary wide" style="margin-top:0">Start drone flight</button>
+  <h2>Views</h2>
+  <div class="views">
+    <button data-view="front">From the screen</button>
+    <button data-view="back">From the back</button>
+    <button data-view="seat">From a bench</button>
+    <button data-view="corner">High corner</button>
+    <button data-view="plan">Plan</button>
+    <button data-view="cutaway">Cutaway</button>
+  </div>
+  <h2>Show</h2>
+  <label><input type="checkbox" id="t-ceiling" checked> Ceiling</label>
+  <label><input type="checkbox" id="t-ao" checked> Contact shadows</label>
+  <label><input type="checkbox" id="t-grid"> 2 m reference grid</label>
+  <label><input type="checkbox" id="t-seats"> Seat zones</label>
+  <label><input type="checkbox" id="t-aps"> Access points</label>
+  <h2>Light</h2>
+  <div class="row"><span>Daylight</span></div><input type="range" id="t-sun" min="0" max="5" step="0.1" value="2.6">
+  <div class="row"><span>Ceiling lamps</span></div><input type="range" id="t-lamps" min="0" max="2" step="0.05" value="1">
+  <div class="row"><span>Flight speed</span></div><input type="range" id="t-speed" min="0.3" max="3" step="0.1" value="1">
+  <button id="b-shot" class="wide">Save picture</button>
+  <button id="b-json" class="wide">Download room data</button>
+</div>
+<div id="hud"></div>
+<div class="help">Drag to look, right-drag or shift-drag to pan, scroll to zoom, W A S D to move</div>
+<script src="twin3d.bundle.js"></script>
+</body>
+</html>
