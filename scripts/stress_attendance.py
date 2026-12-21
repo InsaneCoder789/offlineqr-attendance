@@ -1005,6 +1005,95 @@ def phase_pentest(args):
     _finish(R)
 
 
+def _signal_fixture(per: int):
+    """A synthetic room: `per` seats on a 6 m wide grid and four access points (the room's own plus three neighbours)."""
+    from backend.app import signal_service as sig
+    aps = ["aa:00:00:00:00:01", "aa:00:00:00:00:02", "aa:00:00:00:00:03", "aa:00:00:00:00:04"]
+    spots = {}
+    for k in range(per):
+        x, z = (k % 6) * 1.0, (k // 6) * 1.0
+        base = {aps[0]: -48.0, aps[1]: -70.0 - 0.6 * x + 0.4 * z, aps[2]: -74.0 + 0.5 * x - 0.5 * z, aps[3]: -77.0 - 0.3 * x + 0.8 * z}
+        spots[f"S{k}"] = {"x": x, "z": z, "samples": [{m: v + j for m, v in base.items()} for j in (-1.5, 0.0, 1.5)]}
+    fp = sig.build_from_survey("fixture", aps, aps[0], spots)
+    return aps, spots, fp
+
+
+def phase_signal(args):
+    """New-evidence load and close-time scoring: seat tags, controller readings and fingerprints for every class,
+    then the real close_attendance_session for a sample of classes, timed. Run after `burst` (scans already saved)."""
+    guard()
+    import random as _random
+    from backend.app import signal_service as sig
+    from backend.app.attendance_service import close_attendance_session
+    from backend.app import presence_network as pn
+    state = load_state()
+    per, classes = state["per"], state["classes"]
+    aps, spots, fp = _signal_fixture(per)
+    rng = _random.Random(7)
+    fp_json = json.dumps(sig.fingerprint_to_json(fp))
+    mean = {k: v for k, v in fp.seat_means.items()}
+    t0 = time.time()
+    n_ev = n_rd = 0
+    with psycopg.connect(get_settings().database_url) as conn:
+        cur = conn.cursor()
+        with cur.copy("COPY room_fingerprints (room, fingerprint, profile) FROM STDIN") as cp:
+            for c in range(classes):
+                cp.write_row((pn.room_key(f"STR-{c}"), fp_json, "strict"))
+        now = datetime.now(UTC)
+        with cur.copy("COPY presence_evidence (session_id, student_id, kind, verified, points, signal, observed_at) FROM STDIN") as ev, \
+             cur.copy("COPY wifi_signal_readings (identity, student_id, observed_at, readings) FROM STDIN") as rd:
+            for c in range(classes):
+                sid = state["sessions"][c]["session_id"]
+                for k in range(per):
+                    n = c * per + k
+                    st = uid("student", n)
+                    seat = f"S{k}"
+                    ev.write_row((sid, st, "QR_EPOCH", True, 0, "{}", now))
+                    ev.write_row((sid, st, "DEVICE_KEY", True, 50, "{}", now))
+                    ev.write_row((sid, st, "SEAT_TAG", True, 10, json.dumps({"seat_id": seat, "mode": "nfc"}), now))
+                    n_ev += 3
+                    roll = rng.random()
+                    if roll < 0.03:      # a phone that is not where it says (next-room style signals)
+                        rel = [rng.uniform(8, 20), rng.uniform(10, 22), rng.uniform(12, 24)]
+                    else:
+                        rel = [m + rng.gauss(0, 2.0) for m in mean[seat]]
+                    reading = {aps[0]: -48 + rng.gauss(0, 1)}
+                    for j in range(1, 4):
+                        reading[aps[j]] = int(round(reading[aps[0]] + rel[j - 1]))
+                    reading[aps[0]] = int(round(reading[aps[0]]))
+                    rd.write_row((f"str{n}@example.edu", st, now, json.dumps(reading)))
+                    n_rd += 1
+        conn.commit()
+    load_s = round(time.time() - t0, 1)
+    sample = args.limit or min(classes, 300)
+    step = max(1, classes // sample)
+    picked = list(range(0, classes, step))[:sample]
+    times, scored, penalised = [], 0, 0
+    for c in picked:
+        t = time.perf_counter()
+        close_attendance_session(uid("faculty", c), uuid.UUID(state["sessions"][c]["session_id"]))
+        times.append(time.perf_counter() - t)
+    with psycopg.connect(get_settings().database_url) as conn:
+        sids = [state["sessions"][c]["session_id"] for c in picked]
+        rows = dict(conn.execute(
+            "SELECT kind, count(*) FROM presence_evidence WHERE session_id = ANY(%s) AND kind IN ('WIFI_SIGNAL','SIGNAL_MISMATCH','SEAT_MISMATCH','STACKED') GROUP BY kind",
+            [sids]).fetchall())
+        levels = dict(conn.execute(
+            "SELECT assurance_level, count(*) FROM attendance_records WHERE attendance_session_id = ANY(%s) GROUP BY 1", [sids]).fetchall())
+        sizes = {t: conn.execute("SELECT pg_size_pretty(pg_total_relation_size(%s))", [t]).fetchone()[0]
+                 for t in ("presence_evidence", "wifi_signal_readings", "attendance_records")}
+        ver = verify_counts(state, None, "signal")
+    times.sort()
+    report = {"phase": "signal", "classes": classes, "students": classes * per, "evidence_rows_loaded": n_ev, "readings_loaded": n_rd,
+              "load_s": load_s, "closed_classes_timed": len(picked), "close_p50_s": round(times[len(times) // 2], 3),
+              "close_p95_s": round(times[int(len(times) * 0.95) - 1], 3), "close_max_s": round(times[-1], 3),
+              "classes_over_2s": sum(1 for x in times if x > 2.0), "signal_evidence": rows, "levels_after_close": levels,
+              "table_sizes": sizes, "verify": ver}
+    report["ok"] = ver["ok"] and report["classes_over_2s"] == 0
+    print(json.dumps(report, indent=2))
+    sys.exit(0 if report["ok"] else 1)
+
+
 def phase_verify(args):
     guard()
     state = load_state()
@@ -1022,7 +1111,7 @@ def main() -> None:
     pv.add_argument("--students", type=int, default=100)
     pv.set_defaults(fn=provision)
     for name, fn in (("burst", phase_burst), ("duplicates", phase_duplicates), ("chaos", phase_chaos), ("offline", phase_offline),
-                     ("security", phase_security), ("stateless", phase_stateless), ("pentest", phase_pentest), ("ws", phase_ws), ("natburst", phase_natburst), ("natfix", phase_natburst), ("finalize", phase_finalize), ("verify", phase_verify)):
+                     ("security", phase_security), ("stateless", phase_stateless), ("pentest", phase_pentest), ("ws", phase_ws), ("natburst", phase_natburst), ("natfix", phase_natburst), ("finalize", phase_finalize), ("signal", phase_signal), ("verify", phase_verify)):
         sp = sub.add_parser(name)
         sp.add_argument("--base-url", default="http://127.0.0.1:8100")
         sp.add_argument("--concurrency", type=int, default=1000)
